@@ -44,8 +44,16 @@
   {{- end -}}
   <link rel="alternate" hreflang="x-default" href="{{ $xHref }}" />
 {{- end -}}
-{{ template "_internal/opengraph.html" . }}
-{{ template "_internal/twitter_cards.html" . }}
+{{/* RSS feed, on the pages that have one (home, sections, terms) */}}
+{{- with .OutputFormats.Get "rss" }}
+  <link
+    rel="alternate"
+    type="application/rss+xml"
+    href="{{ .RelPermalink }}"
+    title="{{ site.Title }}"
+  />
+{{- end }}
+{{ partial "head/social.html" . }}
 {{ partial "head/schema.html" . }}
 
 

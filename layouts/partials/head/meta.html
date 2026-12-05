@@ -15,26 +15,13 @@
   media="(prefers-color-scheme: dark)"
 />
 <title>
-  {{ if .IsHome }}
-    {{ .Site.Title }}
-  {{ else }}
-    {{ .Title }} |
-    {{ .Site.Title }}
-  {{ end }}
-</title>
-{{/* Build a sanitized meta description: prefer .Description, else page .Summary, else site param. */}}
-{{- $desc := "" -}}
-{{- with .Description -}}
-  {{- $desc = . -}}
-{{- else -}}
-  {{- if .IsPage -}}
-    {{- $desc = .Summary -}}
+  {{- if .IsHome -}}
+    {{ site.Title }}
   {{- else -}}
-    {{- with .Site.Params.description -}}{{ $desc = . }}{{- end -}}
+    {{ printf "%s | %s" .Title site.Title }}
   {{- end -}}
-{{- end -}}
-{{- $descSan := $desc | plainify | htmlUnescape | replaceRE "\\s+" " " | truncate 160 -}}
-<meta name="description" content="{{- $descSan -}}" />
+</title>
+<meta name="description" content="{{- partial "head/description.html" . -}}" />
 <meta
   name="keywords"
   content="{{- $tags := slice -}}{{- range .GetTerms "tags" -}}

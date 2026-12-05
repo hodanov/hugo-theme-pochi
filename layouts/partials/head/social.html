@@ -1,0 +1,58 @@
+{{/* Open Graph and Twitter card. Replaces Hugo's _internal/opengraph.html
+  and _internal/twitter_cards.html: those read the image from
+  .Params.images / site.Params.images, while this theme uses featuredImage
+  and keeps site.Params.images for image settings.
+*/}}
+{{- $desc := partial "head/description.html" . -}}
+{{- $img := partial "head/og_image.html" . -}}
+{{- $title := cond .IsHome site.Title .Title -}}
+<meta property="og:url" content="{{ .Permalink }}" />
+<meta property="og:site_name" content="{{ site.Title }}" />
+<meta property="og:title" content="{{ $title }}" />
+{{- with $desc }}
+  <meta property="og:description" content="{{ . }}" />
+{{- end }}
+{{- with site.Language.Locale | default site.Language.Lang }}
+  <meta property="og:locale" content="{{ . }}" />
+{{- end }}
+{{- if .IsPage }}
+  <meta property="og:type" content="article" />
+  {{- with .Section }}
+    <meta property="article:section" content="{{ . }}" />
+  {{- end }}
+  {{- if not .PublishDate.IsZero }}
+    <meta
+      property="article:published_time"
+      {{ printf `content="%s"` (.PublishDate.Format "2006-01-02T15:04:05-07:00") | safeHTMLAttr }}
+    />
+  {{- end }}
+  {{- if not .Lastmod.IsZero }}
+    <meta
+      property="article:modified_time"
+      {{ printf `content="%s"` (.Lastmod.Format "2006-01-02T15:04:05-07:00") | safeHTMLAttr }}
+    />
+  {{- end }}
+  {{- range first 6 (.GetTerms "tags") }}
+    <meta property="article:tag" content="{{ .LinkTitle }}" />
+  {{- end }}
+{{- else }}
+  <meta property="og:type" content="website" />
+{{- end }}
+{{- with $img.url }}
+  <meta property="og:image" content="{{ . }}" />
+  {{- with $img.width }}
+    <meta property="og:image:width" content="{{ . }}" />
+  {{- end }}
+  {{- with $img.height }}
+    <meta property="og:image:height" content="{{ . }}" />
+  {{- end }}
+  <meta property="og:image:alt" content="{{ $img.alt }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="{{ . }}" />
+{{- else }}
+  <meta name="twitter:card" content="summary" />
+{{- end }}
+<meta name="twitter:title" content="{{ $title }}" />
+{{- with $desc }}
+  <meta name="twitter:description" content="{{ . }}" />
+{{- end }}
