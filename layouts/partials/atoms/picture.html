@@ -4,7 +4,8 @@
 {{ $alt := .alt | default "" }}
 {{ $displayWidth := int (or .displayWidth 0) }}
 {{ $displayHeight := int (or .displayHeight 0) }}
-{{ $sizesAttr := or .sizes (cond (gt $displayWidth 0) (printf "%dpx" $displayWidth) "(min-width: 1200px) 1200px, 100vw") }}
+{{/* Without sizes or a width hint, the image fills the content column */}}
+{{ $sizesAttr := or .sizes (cond (gt $displayWidth 0) (printf "%dpx" $displayWidth) (partial "atoms/content_sizes.html" .)) }}
 {{ $priority := .priority }}
 
 {{ $ext := lower (path.Ext $imgParam) }}

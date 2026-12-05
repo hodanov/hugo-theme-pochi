@@ -1,0 +1,16 @@
+{{/* The `sizes` of an image as wide as the content column (Markdown images
+  and the post's featured image), so the browser picks the file it needs.
+
+  The column is 8 of the 12 grid columns (layout/shell.css), less the card
+  padding on both sides (--pochi-card-padding in tokens.css):
+  - 1200px and wider: the container stops at 1200px, so 672px.
+  - 768px to 1199px: (100vw - 2 * 1rem container padding - 11 * 2rem gaps)
+  * 8/12 + 7 * 2rem gaps - 2 * 3rem card padding
+  = (100vw - 384px) * 2/3 + 128px.
+  - Narrower: one column, 0.75rem of gutter and of card padding on each
+  side, so 100vw - 48px.
+
+  Change it together with those values. tests/e2e/f-23-cwv-layout.spec.js
+  checks it against the rendered column.
+*/}}
+{{- return "(min-width: 1200px) 672px, (min-width: 768px) calc((100vw - 384px) * 2 / 3 + 128px), calc(100vw - 48px)" -}}
