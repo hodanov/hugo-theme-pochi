@@ -91,9 +91,25 @@ article h6 {
   border-left: 4px solid var(--pochi-accent);
 }
 
-/* Ad slot between the article and the related posts */
+/* Ad slot at the end of the post. The space is kept before the ad loads,
+   so the footer does not jump down when it arrives (CLS). 280px is the
+   usual height of a responsive ad. When AdSense has no ad to show, it marks
+   the unit unfilled and the slot goes away, leaving no blank card. */
 .adsense {
   overflow: hidden;
+  min-block-size: 280px;
+}
+
+.ads-wrapper:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none;
+}
+
+/* Giscus: the comment form is loaded lazily (comment.html) and grows to
+   its height when it arrives. Keep that height of the form with no
+   comments yet (372px at 375 and 1280px, measured on hodalog on
+   2026-12-05), so the cards below do not move while scrolling. */
+.comments .giscus {
+  min-block-size: 372px;
 }
 
 /* Forced colors drop the card shadow: draw a frame instead */

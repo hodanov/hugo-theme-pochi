@@ -25,9 +25,14 @@
           data-input-position="{{ $g.inputPosition | default "bottom" }}"
           data-theme="{{ $g.theme | default "preferred_color_scheme" }}"
           data-lang="{{ .Site.Language.Lang }}"
+          data-loading="{{ $g.loading | default "lazy" }}"
           crossorigin="anonymous"
           async
         ></script>
+        {{/* client.js puts the iframe here. It is in the markup so the space
+          for the iframe (article.css) is there before the script runs.
+        */}}
+        <div class="giscus"></div>
         <noscript>Enable JavaScript to view comments.</noscript>
       {{ else }}
         {{/* Legacy fallback: Disqus via Hugo internal template */}}

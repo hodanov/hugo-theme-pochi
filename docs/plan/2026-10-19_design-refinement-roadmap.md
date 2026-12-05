@@ -218,7 +218,7 @@ pochi テーマのデザインを、デザイナー／FE エンジニアが実�
 ### P7 パフォーマンス・SEO メタ（M・P1 以降なら並行して進められる）
 
 - P-01〜P-06 と L-07 を対応する。`sizes` を実際のカラム幅に合わせる。og:image を生成して `summary_large_image` にする。JSON-LD を修正する。RSS の link を追加する。Giscus を lazy にし、AdSense の枠を予約する。Chroma の CSS をテーマに同梱してから、サイト側で `noClasses: false` に切り替える。CSP は Report-Only で始める（任意）。
-- PR は 3 本に分ける（7A SEO メタ → 7B CWV → 7C アイコンと Chroma）。7A の詳細は `2026-12-05_p7a-seo-meta.md`。
+- PR は 3 本に分ける（7A SEO メタ → 7B CWV → 7C アイコンと Chroma）。7A の詳細は `2026-12-05_p7a-seo-meta.md`。7B の詳細は `2026-12-05_p7b-cwv.md`。
 - **完了条件**：`npm run lighthouse` で Perf ≥ 95、A11y = 100、BP ≥ 95、SEO = 100。gzip 後の予算は CSS ≤ 12KB、JS ≤ 25KB。フィールドデータは LCP ≤ 2.0s、INP ≤ 150ms、CLS ≤ 0.05。
 
 ### P8（任意・ADR）PJAX を廃止するかどうかの判断
