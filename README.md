@@ -87,3 +87,15 @@ related:
 ```
 
 Lower `threshold` (for example to 40) to fill in posts that share only a category.
+
+### SNS cards and structured data
+
+The theme writes Open Graph, the Twitter card and JSON-LD itself (`partials/head/social.html` and `schema.html`), instead of Hugo's `_internal/opengraph.html` and `_internal/twitter_cards.html`. Those read `params.images` as a list of images, while this theme uses `params.images` for image settings.
+
+`og:image` comes from the first of these that exists. With an image the card is `summary_large_image`, without one it is `summary`.
+
+1. `featuredImage` as a page resource. AVIF and WebP fall back to the JPG / PNG of the same name, since not every SNS crawler reads them. Images wider than 1200px are scaled down to 1200px, keeping the aspect ratio.
+2. `featuredImage` as a path under `static/`, with the same fallback.
+3. `params.logo` (JPG or PNG).
+
+SVG is never used. JSON-LD marks posts in `mainSections` as `BlogPosting` and other pages as `WebPage`, and adds a `BreadcrumbList` to every page but the home page.

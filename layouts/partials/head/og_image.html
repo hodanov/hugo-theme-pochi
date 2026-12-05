@@ -1,0 +1,97 @@
+{{/* The image for SNS cards and JSON-LD. Returns a dict with url, width,
+  height and alt, or an empty dict when there is none.
+
+  1. featuredImage as a page resource. JPG and PNG are used as they are;
+  AVIF and WebP fall back to the JPG / PNG of the same name (the sidecar
+  convention of atoms/picture.html), since SNS crawlers do not all read
+  them. Wider than 1200px is scaled down, keeping the aspect ratio.
+  2. featuredImage as a path under static/, with the same fallback.
+  3. site.Params.logo.
+
+  SVG is never used: SNS crawlers do not render it.
+*/}}
+{{- $page := . -}}
+{{- $maxW := 1200 -}}
+{{- $raster := slice ".jpg" ".jpeg" ".png" -}}
+{{- $url := "" -}}
+{{- $w := 0 -}}
+{{- $h := 0 -}}
+
+{{- $fi := "" -}}
+{{- if .IsPage -}}
+  {{- with .Params.featuredImage -}}{{- $fi = . -}}{{- end -}}
+{{- end -}}
+
+{{- if $fi -}}
+  {{- $ext := lower (path.Ext $fi) -}}
+  {{- $stem := strings.TrimSuffix (path.Ext $fi) $fi -}}
+
+  {{/* 1. Page resource */}}
+  {{- $res := false -}}
+  {{- if in $raster $ext -}}
+    {{- $res = $page.Resources.GetMatch $fi -}}
+  {{- else if in (slice ".avif" ".webp") $ext -}}
+    {{- range $raster -}}
+      {{- if not $res -}}
+        {{- $res = $page.Resources.GetMatch (printf "%s%s" $stem .) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and $res (eq $res.MediaType.MainType "image") -}}
+    {{- if gt $res.Width $maxW -}}
+      {{- $res = $res.Resize (printf "%dx" $maxW) -}}
+    {{- end -}}
+    {{- $url = $res.Permalink -}}
+    {{- $w = $res.Width -}}
+    {{- $h = $res.Height -}}
+  {{- end -}}
+
+  {{/* 2. Path under static/ */}}
+  {{- if and (not $url) (not ($page.Resources.GetMatch $fi)) -}}
+    {{- $candidates := slice -}}
+    {{- if in $raster $ext -}}
+      {{- $candidates = slice $fi -}}
+    {{- else if in (slice ".avif" ".webp") $ext -}}
+      {{- range $raster -}}
+        {{- $candidates = $candidates | append (printf "%s%s" $stem .) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- range $candidates -}}
+      {{- $rel := strings.TrimPrefix "/" . -}}
+      {{- $fs := printf "static/%s" $rel -}}
+      {{- if and (not $url) (fileExists $fs) -}}
+        {{- $url = absURL $rel -}}
+        {{- with imageConfig $fs -}}
+          {{- $w = .Width -}}
+          {{- $h = .Height -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{/* 3. Site logo */}}
+{{- if not $url -}}
+  {{- with site.Params.logo -}}
+    {{- $rel := strings.TrimPrefix "/" . -}}
+    {{- if in $raster (lower (path.Ext $rel)) -}}
+      {{- $url = absURL $rel -}}
+      {{- $fs := printf "static/%s" $rel -}}
+      {{- if fileExists $fs -}}
+        {{- with imageConfig $fs -}}
+          {{- $w = .Width -}}
+          {{- $h = .Height -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $out := dict -}}
+{{- with $url -}}
+  {{- $out = dict "url" . "alt" ($page.Params.featuredImageAlt | default $page.Title | default site.Title) -}}
+  {{- if and (gt $w 0) (gt $h 0) -}}
+    {{- $out = merge $out (dict "width" $w "height" $h) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

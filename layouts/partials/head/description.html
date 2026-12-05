@@ -1,0 +1,15 @@
+{{/* The page description shared by <meta name="description">, the SNS card
+  and JSON-LD: .Description, else the page .Summary, else the site
+  description. Plain text on one line, at most 160 characters.
+*/}}
+{{- $desc := "" -}}
+{{- with .Description -}}
+  {{- $desc = . -}}
+{{- else -}}
+  {{- if .IsPage -}}
+    {{- $desc = .Summary -}}
+  {{- else -}}
+    {{- with site.Params.description -}}{{ $desc = . }}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return ($desc | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace | truncate 160) -}}
