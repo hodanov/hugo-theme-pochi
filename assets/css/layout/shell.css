@@ -61,3 +61,10 @@
     grid-template-areas: "contents contents contents contents contents contents contents contents contents right right right";
   }
 }
+
+/* Search: the results arrive after the index loads. Until then the column
+   holds one screen, so the sidebar and the footer start below the fold and
+   do not move into view when the results push them down (CLS). */
+.l-shell--search #contents {
+  min-block-size: 100svh;
+}
