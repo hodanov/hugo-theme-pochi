@@ -1,11 +1,18 @@
 {{ $clipboard := resources.Get "js/clipboard.js" }}
 {{ $main := resources.Get "js/main.js" }}
 {{ $nav := resources.Get "js/navigation.js" }}
+{{/* SPIKE (P8): params.navigation.mode "mpa" drops PJAX; the browser
+  navigates, with speculation rules (head/speculation_rules.html)
+*/}}
+{{ $mpa := eq (site.Params.navigation.mode | default "pjax") "mpa" }}
 {{ $archives := resources.Get "js/archives-toggle.js" }}
 {{ $scrollspy := resources.Get "js/scrollspy.js" }}
 {{ $like := resources.Get "js/like-button.js" }}
 {{ $share := resources.Get "js/share-button.js" }}
 {{ $lightbox := resources.Get "js/lightbox.js" }}
 {{ $codeCopy := resources.Get "js/code-copy.js" }}
-{{ $bundle := slice $clipboard $main $nav $archives $scrollspy $like $share $lightbox $codeCopy | resources.Concat "js/bundle.js" | resources.Minify | fingerprint }}
+{{ $parts := slice $clipboard $main }}
+{{ if not $mpa }}{{ $parts = $parts | append $nav }}{{ end }}
+{{ $parts = $parts | append (slice $archives $scrollspy $like $share $lightbox $codeCopy) }}
+{{ $bundle := $parts | resources.Concat "js/bundle.js" | resources.Minify | fingerprint }}
 <script defer src="{{ $bundle.RelPermalink }}"></script>

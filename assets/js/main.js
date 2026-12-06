@@ -181,6 +181,18 @@ function applyTheme(pref) {
   } catch (_) {}
 }
 
+// A page restored from the back/forward cache keeps the theme it had when
+// it was left; another page may have changed it since. Apply the stored one.
+window.addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  let pref = "system";
+  try {
+    const stored = localStorage.getItem("pref-theme");
+    if (stored === "light" || stored === "dark") pref = stored;
+  } catch (_) {}
+  if (pref !== getThemePref()) applyTheme(pref);
+});
+
 // The theme-color metas carry one color per OS scheme (media queries). A
 // chosen theme overrides the OS, so both get that theme's color; "system"
 // puts the originals back.
