@@ -63,8 +63,18 @@ Set `ALLOWED_ORIGIN` in `wrangler.toml` to match your blog domain for CORS prote
 
 ## Template Contract
 
-- Each page template must render exactly one `.main-content` wrapper. PJAX navigation relies on swapping this node.
-- Put everything that changes per page inside `.main-content`, including the hero of a fixed page (`molecules/hero.html`, rendered as the first child of `<main>`), so one swap replaces it.
+- Each page template renders exactly one `.main-content` wrapper (`<main>`), the target of the skip link.
+
+## Navigation
+
+Pages are plain documents and the browser navigates between them. Speculation rules (`layouts/partials/head/speculation_rules.html`) let Chromium browsers prerender a same-site page when the reader is about to open it (hover on desktop, the links in view on mobile), so the click shows it at once; other browsers ignore the rules. The back button restores the page where it was left (back/forward cache). Search results, links with a query and nofollow links are not prerendered.
+
+```yaml
+navigation:
+  speculation: prerender # or "prefetch" (the HTML only), or "none"
+```
+
+Why there is no PJAX, with measurements: `docs/plan/2026-12-06_p8-pjax-decision.md`.
 
 ## Site Configuration
 

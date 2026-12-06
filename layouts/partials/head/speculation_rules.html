@@ -1,0 +1,27 @@
+{{/* Speculation rules: the browser loads the next page ahead, so a click
+  shows it at once (Chromium; other browsers ignore the rules and navigate
+  as usual). Same-site links only; search results, links with a query and
+  nofollow / download links are left out. The query check is a selector:
+  the URL pattern "/*\\?*" matches every URL.
+
+  params.navigation.speculation: "prerender" (default), "prefetch", or
+  "none" to leave the rules out.
+  Decision and measurements: docs/plan/2026-12-06_p8-pjax-decision.md
+*/}}
+{{- $action := site.Params.navigation.speculation | default "prerender" -}}
+{{- if in (slice "prerender" "prefetch") $action -}}
+  {{- $rules := dict $action (slice (dict
+    "source" "document"
+    "where" (dict "and" (slice
+    (dict "href_matches" "/*")
+    (dict "not" (dict "href_matches" "/search/*"))
+    (dict "not" (dict "selector_matches" "[rel~=nofollow], [download], [href*='?']"))
+    ))
+    "eagerness" "moderate"
+    ))
+    -}}
+  {{/* html/template does not treat this script type as JS and would
+    escape the JSON, so the element is written as a whole
+  */}}
+  {{- printf `<script type="speculationrules">%s</script>` ($rules | jsonify) | safeHTML -}}
+{{- end -}}
