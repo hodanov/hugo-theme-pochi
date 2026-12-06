@@ -121,17 +121,6 @@
       recomputePositions();
       onScroll();
     });
-
-    // Expose cleanup handle for PJAX swaps
-    try {
-      if (window.__pochiScrollSpy && window.__pochiScrollSpy.disconnect)
-        window.__pochiScrollSpy.disconnect();
-    } catch (_) {}
-    window.__pochiScrollSpy = {
-      disconnect: () => {
-        window.removeEventListener("scroll", onScroll);
-      },
-    };
   }
 
   function boot() {
@@ -145,7 +134,4 @@
   } else {
     boot();
   }
-
-  // Re-initialize after PJAX swaps
-  document.addEventListener("pochi:afterSwap", boot);
 })();

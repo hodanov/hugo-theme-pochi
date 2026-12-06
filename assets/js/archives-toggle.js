@@ -1,4 +1,4 @@
-// Delegate clicks so it keeps working across PJAX swaps
+// Delegate clicks: one listener for every toggle on the page
 (function initArchivesToggleDelegation() {
   function onClick(e) {
     // Left sidebar year toggle
@@ -118,12 +118,11 @@
     }
   }
 
-  // Initial run and listeners for hash changes and PJAX swaps
+  // Initial run, and again when the hash changes
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", showFromHash, { once: true });
   } else {
     showFromHash();
   }
   window.addEventListener("hashchange", showFromHash);
-  document.addEventListener("pochi:afterSwap", showFromHash);
 })();

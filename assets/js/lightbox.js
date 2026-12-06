@@ -1,5 +1,5 @@
 // Lightbox — click-to-expand for article images
-// Uses event delegation on document so it survives PJAX swaps.
+// Uses event delegation on document: one listener for every image.
 
 (function () {
   var overlay = null;

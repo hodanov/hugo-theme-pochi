@@ -5,8 +5,7 @@ function smoothScroll() {
 
   // Scroll to the target and move focus there, as a native in-page link
   // would (the skip link relies on it). html's scroll-padding keeps the target
-  // clear of the fixed nav bar. The URL hash is left alone: changing it fires
-  // popstate, which navigation.js answers by reloading the page.
+  // clear of the fixed nav bar. The URL hash is left alone.
   function scrollToTarget(targetEl) {
     if (!targetEl) return; // guard missing target
     const reduceMotion = window.matchMedia?.(
@@ -111,16 +110,16 @@ function toggleSideNav() {
       if (!inside) sideNav.close();
       return;
     }
-    // Close on the close button and on links (navigation.js or the browser
-    // follows the link)
+    // Close on the close button and on links (the browser follows the link;
+    // a page back from the back/forward cache must not show it open)
     if (target.closest("[data-pochi-side-nav-close], #side-nav-close, a")) {
       sideNav.close();
     }
   });
 }
 
-// View Transition for a theme change ("theme"; page changes swap at once,
-// navigation.js). <html data-vt> names the kind for the CSS
+// View Transition for a theme change ("theme"; page changes are plain
+// browser navigations, with no transition). <html data-vt> names the kind for the CSS
 // (components/view-transitions.css) while it runs; a data attribute rather
 // than transition types, which older browsers lack. Without the API or with
 // the site param off, update() runs at once and null is returned.
@@ -180,6 +179,18 @@ function applyTheme(pref) {
     }
   } catch (_) {}
 }
+
+// A page restored from the back/forward cache keeps the theme it had when
+// it was left; another page may have changed it since. Apply the stored one.
+window.addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  let pref = "system";
+  try {
+    const stored = localStorage.getItem("pref-theme");
+    if (stored === "light" || stored === "dark") pref = stored;
+  } catch (_) {}
+  if (pref !== getThemePref()) applyTheme(pref);
+});
 
 // The theme-color metas carry one color per OS scheme (media queries). A
 // chosen theme overrides the OS, so both get that theme's color; "system"
@@ -445,8 +456,8 @@ const onReady = (callback) => {
 };
 
 // Dropdowns in the top nav follow the disclosure pattern (WAI-ARIA APG):
-// the button next to a parent link shows or hides its list. PJAX replaces
-// the menu's contents, so the listeners sit on the list itself.
+// the button next to a parent link shows or hides its list. The listeners
+// sit on the list itself, one for all its buttons.
 function initDropdowns() {
   const menu = document.getElementById("menu-global-nav");
   if (!menu) return;
@@ -483,25 +494,6 @@ function initDropdowns() {
   });
 }
 
-// Intercept search form submission to use PJAX navigation (enables View Transitions)
-function handleSearchFormSubmit(e) {
-  var form = e.target.closest("#searchform");
-  if (!form || !window.__pochiNavigate) return;
-  e.preventDefault();
-  var params = new URLSearchParams(new FormData(form)).toString();
-  var action = form.getAttribute("action");
-  // Allow only safe relative paths
-  if (!action || !/^\/[0-9A-Za-z/_\-]*$/.test(action)) return;
-  // Ensure trailing slash for Hugo pretty URLs
-  if (!action.endsWith("/")) action += "/";
-  var url = action + "?" + params;
-  window.__pochiNavigate(url);
-}
-
-function setupSearchFormPjax() {
-  document.addEventListener("submit", handleSearchFormSubmit);
-}
-
 onReady(() => {
   smoothScroll();
   toggleSideNav();
@@ -509,7 +501,6 @@ onReady(() => {
   handleThemeChange();
   initSearch();
   initDropdowns();
-  setupSearchFormPjax();
   // Ensure Giscus theme matches current mode on initial load
   try {
     if (typeof updateGiscusThemeWithRetry === "function") {
