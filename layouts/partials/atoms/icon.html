@@ -1,6 +1,8 @@
 {{/* Decorative: whatever the icon stands for is said in text or in the
-  control's name
+  control's name. The symbols live in the cached sprite file
+  (atoms/icon_sprite.html).
 */}}
+{{- $sprite := partialCached "atoms/icon_sprite.html" . "sprite" -}}
 <svg class="icon {{ .id }}" aria-hidden="true" focusable="false">
-  <use href="#{{ .id }}"></use>
+  <use href="{{ $sprite.RelPermalink }}#{{ .id }}"></use>
 </svg>
