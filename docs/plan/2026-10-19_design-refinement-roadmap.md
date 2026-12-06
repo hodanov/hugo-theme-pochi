@@ -224,6 +224,10 @@ pochi テーマのデザインを、デザイナー／FE エンジニアが実�
 ### P8（任意・ADR）PJAX を廃止するかどうかの判断
 
 - ドキュメント間の View Transitions と Speculation Rules の prerender で代替し、`navigation.js`（572 行）を削除できるか、スパイクで計測してから判断する。
+- 2026-12-06 にスパイクで計測し、`2026-12-06_p8-pjax-decision.md` に ADR をまとめた。
+  - 提案：MPA と Speculation Rules（prerender、moderate）にして、PJAX をやめる。
+  - View Transitions は使わない（動きを少なくする方針のため）。
+  - 2026-12-06：ユーザーが実機で確かめ、PJAX をやめることに決めた。
 
 ## Risks and mitigations
 
