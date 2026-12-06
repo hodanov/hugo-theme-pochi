@@ -88,6 +88,17 @@ related:
 
 Lower `threshold` (for example to 40) to fill in posts that share only a category.
 
+### Comments (Giscus)
+
+The Giscus iframe loads lazily (`data-loading="lazy"`), when the comments come near the screen, and the theme keeps the height of an empty comment form before it arrives. To load it with the page instead, set:
+
+```yaml
+comment:
+  provider: giscus
+  giscus:
+    loading: eager
+```
+
 ### SNS cards and structured data
 
 The theme writes Open Graph, the Twitter card and JSON-LD itself (`partials/head/social.html` and `schema.html`), instead of Hugo's `_internal/opengraph.html` and `_internal/twitter_cards.html`. Those read `params.images` as a list of images, while this theme uses `params.images` for image settings.
