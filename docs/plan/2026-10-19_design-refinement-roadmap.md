@@ -228,6 +228,7 @@ pochi テーマのデザインを、デザイナー／FE エンジニアが実�
   - 提案：MPA と Speculation Rules（prerender、moderate）にして、PJAX をやめる。
   - View Transitions は使わない（動きを少なくする方針のため）。
   - 2026-12-06：ユーザーが実機で確かめ、PJAX をやめることに決めた。
+  - 2026-12-06：本番にデプロイしたら、ページ遷移が明らかに遅く感じた。PJAX に戻した（決定を撤回）。理由は ADR の「撤回」の節を参照。
 
 ## Risks and mitigations
 
