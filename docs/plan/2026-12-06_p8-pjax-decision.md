@@ -1,6 +1,6 @@
 # ADR: PJAX をやめて、ブラウザ標準の遷移（MPA + Speculation Rules）にするか
 
-- 状態：**提案**（ユーザーの判断と、実機での prerender の確認待ち）
+- 状態：**決定**（2026-12-06。ユーザーが実機で確かめ、PJAX をやめることにした）
 - 日付：2026-12-06
 - 関連：ロードマップ P8（`2026-10-19_design-refinement-roadmap.md`）、スパイク hugo-theme-pochi#315（マージしない）
 
@@ -10,9 +10,9 @@ PJAX（`assets/js/navigation.js`、570 行）をやめても、SPA のように�
 
 ユーザーは動きを少なくしたい（#301 でページ遷移の演出を外した）。なので、比べるのは速さと正しさで、アニメーションは比べない。
 
-## 結論（提案）
+## 結論
 
-**PJAX をやめて、MPA + Speculation Rules（prerender、moderate）にすることを勧める。**
+**PJAX をやめて、MPA + Speculation Rules（prerender、moderate）にする。** 提案のときに残っていた実機での確認は、ユーザーが済ませた。
 
 ただし、次の 2 つが残っている。
 

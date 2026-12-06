@@ -227,7 +227,7 @@ pochi テーマのデザインを、デザイナー／FE エンジニアが実�
 - 2026-12-06 にスパイクで計測し、`2026-12-06_p8-pjax-decision.md` に ADR をまとめた。
   - 提案：MPA と Speculation Rules（prerender、moderate）にして、PJAX をやめる。
   - View Transitions は使わない（動きを少なくする方針のため）。
-  - 実機での prerender の確認と、ユーザーの判断を待っている。
+  - 2026-12-06：ユーザーが実機で確かめ、PJAX をやめることに決めた。
 
 ## Risks and mitigations
 
