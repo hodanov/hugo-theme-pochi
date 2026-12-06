@@ -8,7 +8,7 @@ test.describe("F-04/05 Search", () => {
     await expect(page.locator(".main-content")).toBeVisible();
     await page.fill("#search-query", query);
     await page.click("#searchsubmit");
-    // The form submits with GET: wait for the search page with the query
+    // PJAX uses pushState so wait for URL change via location check
     await page.waitForFunction(
       (q) =>
         location.pathname === "/search/" &&
@@ -32,7 +32,7 @@ test.describe("F-04/05 Search", () => {
     await expect(page.locator(".main-content")).toBeVisible();
     await page.fill("#search-query", query);
     await page.click("#searchsubmit");
-    // The form submits with GET: wait for the search page with the query
+    // PJAX uses pushState so wait for URL change via location check
     await page.waitForFunction(
       (q) =>
         location.pathname === "/search/" &&
