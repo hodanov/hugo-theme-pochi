@@ -98,7 +98,7 @@ test.describe("F-14 Lightbox", () => {
     await expect(page.locator(".lightbox-overlay")).toHaveCount(0);
   });
 
-  // ── PJAX ───────────────────────────────────────────────
+  // ── Event delegation ───────────────────────────────────
 
   test("lightbox works for multiple images on the same page", async ({
     page,

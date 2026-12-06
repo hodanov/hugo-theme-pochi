@@ -24,7 +24,7 @@
     return false;
   }
 
-  // Use event delegation so it works across PJAX swaps
+  // Event delegation: one listener for every share button
   function onClick(e) {
     const btn =
       e.target && e.target.closest

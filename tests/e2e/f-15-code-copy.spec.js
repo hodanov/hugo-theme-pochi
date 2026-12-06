@@ -153,48 +153,13 @@ test.describe("F-15 Code copy button", () => {
     await expect(chips).toHaveCount(1);
   });
 
-  // ── No duplicate injection ─────────────────────────────
+  // ── After navigating ───────────────────────────────────
 
-  test("buttons are not duplicated on repeated injection", async ({ page }) => {
-    await page.goto(POST_URL);
-
-    const preBlocks = page.locator("article pre");
-    const count = await preBlocks.count();
-
-    // Manually trigger re-injection
-    await page.evaluate(() => {
-      document.dispatchEvent(new CustomEvent("pochi:afterSwap"));
-    });
-
-    const buttons = page.locator("article pre .code-copy-button");
-    await expect(buttons).toHaveCount(count);
-  });
-
-  // ── PJAX ───────────────────────────────────────────────
-
-  test("copy buttons work after PJAX navigation", async ({ page }) => {
-    // Start on a different page
+  test("copy buttons work after navigating to the post", async ({ page }) => {
     await page.goto("/");
-
-    // Set up PJAX swap listener
-    await page.evaluate(() => {
-      window.__pochiSwapDone = false;
-      document.addEventListener(
-        "pochi:afterSwap",
-        () => {
-          window.__pochiSwapDone = true;
-        },
-        { once: true },
-      );
-    });
-
-    // Navigate to the code-copy test post via PJAX
     const link = page.locator(`a[href="${POST_URL}"]`).first();
-    // If the link exists on the page, click it; otherwise go directly
-    const linkCount = await link.count();
-    if (linkCount > 0) {
-      await link.click();
-      await page.waitForFunction(() => window.__pochiSwapDone === true);
+    if ((await link.count()) > 0) {
+      await Promise.all([page.waitForURL(`**${POST_URL}`), link.click()]);
     } else {
       await page.goto(POST_URL);
     }
