@@ -81,6 +81,29 @@
     var(--pochi-code-fg)
   );
 
+  /* Syntax highlighting (components/syntax.css). Chroma's "native" colors,
+     the ones under 4.5:1 lightened in oklch with the hue kept, so every
+     token reads at 4.5:1 or more on the highlighted-line background (and so
+     on --pochi-code-bg). Code blocks are dark in both themes, so there is
+     one set. scripts/contrast-pairs.json checks them. */
+  --pochi-syntax-hl-bg: oklch(30% 0 0);
+  --pochi-syntax-keyword: oklch(70.5% 0.189 134.3); /* #6ab825 */
+  --pochi-syntax-string: oklch(75.7% 0.159 72.1); /* #ed9d13 */
+  --pochi-syntax-number: oklch(67% 0.102 244.5); /* #5b9cd0 */
+  --pochi-syntax-comment: oklch(68.3% 0 0); /* #999999 */
+  --pochi-syntax-function: oklch(67.5% 0.138 256.6); /* #5c98ea */
+  --pochi-syntax-builtin: oklch(66.6% 0.094 207.1); /* #3ea4b1 */
+  --pochi-syntax-variable: oklch(91.1% 0.144 194.9); /* #40ffff */
+  --pochi-syntax-decorator: oklch(79.3% 0.171 70.7); /* #ffa500 */
+  --pochi-syntax-attribute: oklch(79.2% 0 0); /* #bbbbbb */
+  --pochi-syntax-preproc: oklch(69.7% 0.194 26.9); /* #ff6258 */
+  --pochi-syntax-deleted: oklch(70% 0.191 27.4); /* #ff6459 */
+  --pochi-syntax-inserted: oklch(66.3% 0.165 133.7); /* #67a82f */
+  --pochi-syntax-heading: oklch(100% 0 0); /* #ffffff */
+  --pochi-syntax-output: oklch(84.5% 0 0); /* #cccccc */
+  --pochi-syntax-prompt: oklch(73.8% 0 0); /* #aaaaaa */
+  --pochi-syntax-lineno: oklch(67.7% 0 0); /* #979797 */
+
   /* Focus ring: inset where the outline would be clipped (nav bar, fields) */
   --pochi-focus-ring-width: 2px;
   --pochi-focus-ring-color: var(--pochi-link);

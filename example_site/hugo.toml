@@ -67,6 +67,8 @@ weight = 2
 unsafe = true
 
 [markup.highlight]
+# Colors from the theme (components/syntax.css), not inline styles
+noClasses = false
 lineNos = true
 lineNumbersInTable = false
 
