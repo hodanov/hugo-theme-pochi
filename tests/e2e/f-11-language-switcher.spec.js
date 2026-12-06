@@ -19,7 +19,9 @@ test.describe("F-11 Language switcher", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   });
 
-  test("brand logo href follows the language switch", async ({ page }) => {
+  test("brand logo href updates after PJAX language switch", async ({
+    page,
+  }) => {
     await page.goto("/posts/p-01-sample-1/");
 
     const logo = page.locator("#logo-container");
@@ -41,7 +43,9 @@ test.describe("F-11 Language switcher", () => {
     await expect(link).toHaveAttribute("href", "/posts/p-01-sample-1/");
   });
 
-  test("body i18n labels follow the language switch", async ({ page }) => {
+  test("body i18n labels update after PJAX language switch", async ({
+    page,
+  }) => {
     await page.goto("/posts/p-01-sample-1/");
 
     const enLabel = await page.evaluate(

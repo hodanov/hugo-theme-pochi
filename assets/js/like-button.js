@@ -127,14 +127,8 @@
     });
   }
 
-  // A page the browser prerenders (speculation rules) may never be shown:
-  // wait until it is, so the count is fetched only for pages people see.
   function boot() {
-    if (document.prerendering) {
-      document.addEventListener("prerenderingchange", init, { once: true });
-    } else {
-      init();
-    }
+    init();
   }
 
   if (document.readyState === "loading") {
@@ -142,4 +136,7 @@
   } else {
     boot();
   }
+
+  // Re-init after PJAX swap
+  document.addEventListener("pochi:afterSwap", boot);
 })();

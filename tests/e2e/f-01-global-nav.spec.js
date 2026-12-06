@@ -83,9 +83,7 @@ test.describe("F-01 Global navigation dropdown (disclosure)", () => {
     ).not.toBeFocused();
   });
 
-  test("toggle still works after navigating to another page", async ({
-    page,
-  }) => {
+  test("toggle still works after PJAX navigation", async ({ page }) => {
     await page.goto("/");
     await Promise.all([
       page.waitForURL("**/page/about/"),
@@ -167,7 +165,7 @@ test.describe("F-01 Global navigation current location", () => {
     ]);
   });
 
-  test("the marks follow a navigation", async ({ page }) => {
+  test("the marks follow a PJAX navigation", async ({ page }) => {
     await page.goto("/");
     await page.locator('#menu-global-nav a[href="/page/about/"]').click();
     await page.waitForURL("**/page/about/");

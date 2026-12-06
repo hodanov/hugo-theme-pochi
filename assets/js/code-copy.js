@@ -101,6 +101,9 @@
     injectButtons();
   }
 
+  // Re-inject after PJAX swap
+  document.addEventListener("pochi:afterSwap", () => injectButtons());
+
   // Register click handler once
   if (!window.__pochiCodeCopyDelegated) {
     document.addEventListener("click", onClick);

@@ -1,7 +1,7 @@
 const { test, expect } = require("./fixtures");
 
 // The scroll fade-in was removed: cards show as they are, on the first load
-// and when coming back to the list.
+// and after a PJAX swap.
 test.describe("F-18 No scroll fade-in", () => {
   test("post cards are never hidden for a fade-in", async ({ page }) => {
     await page.goto("/");
