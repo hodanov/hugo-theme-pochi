@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.65.1",
     "chrome-launcher": "^1.2.3",
     "colorjs.io": "^0.7.1",
     "fuse.js": "^7.1.0",
