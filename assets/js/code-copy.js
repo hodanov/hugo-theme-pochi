@@ -40,10 +40,12 @@
     const source = code || pre;
 
     // Hugo Chroma with lineNos + lineNumbersInTable=false renders each line
-    // as <span style="display:flex;"><span (line-number)>…</span><span (code)>…</span></span>.
-    // The line-number span has user-select:none. Extract only the code spans.
+    // as <span (line)><span (line-number)>…</span><span (code)>…</span></span>.
+    // The line is <span class="line"> with classes (noClasses: false) and
+    // <span style="display:flex;"> with inline styles. The line-number span
+    // has user-select:none. Extract only the code spans.
     const lineSpans = source.querySelectorAll(
-      "span[style*='display:flex'], span[style*='display: flex']",
+      "span.line, span[style*='display:flex'], span[style*='display: flex']",
     );
     let text;
     if (lineSpans.length > 0) {

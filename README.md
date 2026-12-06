@@ -99,6 +99,18 @@ comment:
     loading: eager
 ```
 
+### Code highlighting
+
+The theme colors code blocks itself (`assets/css/components/syntax.css`, with the `--pochi-syntax-*` tokens): a dark block in both themes, close to Chroma's `native` style, with every color at 4.5:1 or more. It needs Chroma to write classes instead of inline styles:
+
+```yaml
+markup:
+  highlight:
+    noClasses: false
+```
+
+With classes, `markup.highlight.style` is not used. Without this setting, Chroma's inline styles (the `style` you set) still apply.
+
 ### SNS cards and structured data
 
 The theme writes Open Graph, the Twitter card and JSON-LD itself (`partials/head/social.html` and `schema.html`), instead of Hugo's `_internal/opengraph.html` and `_internal/twitter_cards.html`. Those read `params.images` as a list of images, while this theme uses `params.images` for image settings.

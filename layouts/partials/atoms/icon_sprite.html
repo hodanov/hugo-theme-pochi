@@ -1,0 +1,10 @@
+{{/* One SVG sprite of every icon in assets/icons, served as a fingerprinted
+  file so it is cached across pages (atoms/icon.html refers to it). Each
+  source file holds one <symbol>; only the symbols are kept.
+*/}}
+{{- $symbols := slice -}}
+{{- range resources.Match "icons/*.svg" -}}
+  {{- $symbols = $symbols | append (findRE `(?s)<symbol.*?</symbol>` .Content) -}}
+{{- end -}}
+{{- $svg := printf `<svg xmlns="http://www.w3.org/2000/svg">%s</svg>` (delimit $symbols "") -}}
+{{- return (resources.FromString "icons/sprite.svg" $svg | minify | fingerprint) -}}

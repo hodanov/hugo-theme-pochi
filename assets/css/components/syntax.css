@@ -1,0 +1,154 @@
+/* Syntax highlighting for Chroma's classes (markup.highlight.noClasses:
+   false). Colors come from the --pochi-syntax-* tokens; the block's
+   background and base color stay with `pre` (code.css). Grouped as in
+   Chroma's "native" style, with its bold, italic and underline. */
+
+/* What Chroma's inline style set on the block, besides the colors: tabs
+   four columns wide, and no text inflation on iOS */
+.chroma {
+  tab-size: 4;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+.chroma .hl {
+  background-color: var(--pochi-syntax-hl-bg);
+}
+
+/* Line numbers: not selected or copied with the code */
+.chroma .ln,
+.chroma .lnt {
+  white-space: pre;
+  user-select: none;
+  margin-right: 0.4em;
+  padding: 0 0.4em;
+  color: var(--pochi-syntax-lineno);
+}
+
+.chroma .lnlinks {
+  outline: none;
+  text-decoration: none;
+  color: inherit;
+}
+
+.chroma .lntd {
+  vertical-align: top;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.chroma .lntable {
+  border-spacing: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.chroma .line {
+  display: flex;
+}
+
+/* Keywords */
+.chroma :is(.k, .kc, .kd, .kn, .kr, .kt, .ow, .nt) {
+  color: var(--pochi-syntax-keyword);
+  font-weight: bold;
+}
+
+.chroma .kp {
+  color: var(--pochi-syntax-keyword);
+}
+
+/* Names */
+.chroma :is(.na, .ne) {
+  color: var(--pochi-syntax-attribute);
+}
+
+.chroma :is(.nf, .fm) {
+  color: var(--pochi-syntax-function);
+}
+
+.chroma :is(.nc, .nn) {
+  color: var(--pochi-syntax-function);
+  text-decoration: underline;
+}
+
+.chroma :is(.nb, .bp) {
+  color: var(--pochi-syntax-builtin);
+}
+
+.chroma :is(.no, .nv, .vc, .vg, .vi, .vm) {
+  color: var(--pochi-syntax-variable);
+}
+
+.chroma :is(.nd, .sx) {
+  color: var(--pochi-syntax-decorator);
+}
+
+/* Literals */
+.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sr, .s1, .ss) {
+  color: var(--pochi-syntax-string);
+}
+
+.chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo) {
+  color: var(--pochi-syntax-number);
+}
+
+/* Comments */
+.chroma :is(.c, .ch, .cm, .c1) {
+  color: var(--pochi-syntax-comment);
+  font-style: italic;
+}
+
+.chroma :is(.cp, .cpf) {
+  color: var(--pochi-syntax-preproc);
+  font-weight: bold;
+}
+
+.chroma .cs {
+  color: var(--pochi-syntax-deleted);
+  font-weight: bold;
+}
+
+/* Diffs and other generic tokens */
+.chroma :is(.gd, .gr, .gt, .err) {
+  color: var(--pochi-syntax-deleted);
+}
+
+.chroma .gi {
+  color: var(--pochi-syntax-inserted);
+}
+
+.chroma .gh {
+  color: var(--pochi-syntax-heading);
+  font-weight: bold;
+}
+
+.chroma .gu {
+  color: var(--pochi-syntax-heading);
+  text-decoration: underline;
+}
+
+.chroma .go {
+  color: var(--pochi-syntax-output);
+}
+
+.chroma .gp {
+  color: var(--pochi-syntax-prompt);
+}
+
+.chroma .ge {
+  font-style: italic;
+}
+
+.chroma .gs {
+  font-weight: bold;
+}
+
+.chroma .gl {
+  text-decoration: underline;
+}
+
+.chroma .w {
+  color: var(--pochi-syntax-lineno);
+}

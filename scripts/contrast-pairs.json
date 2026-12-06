@@ -83,6 +83,118 @@
       "use": "コードブロック"
     },
     {
+      "id": "syntax-keyword",
+      "fg": "--pochi-syntax-keyword",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-string",
+      "fg": "--pochi-syntax-string",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-number",
+      "fg": "--pochi-syntax-number",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-comment",
+      "fg": "--pochi-syntax-comment",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-function",
+      "fg": "--pochi-syntax-function",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-builtin",
+      "fg": "--pochi-syntax-builtin",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-variable",
+      "fg": "--pochi-syntax-variable",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-decorator",
+      "fg": "--pochi-syntax-decorator",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-attribute",
+      "fg": "--pochi-syntax-attribute",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-preproc",
+      "fg": "--pochi-syntax-preproc",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-deleted",
+      "fg": "--pochi-syntax-deleted",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-inserted",
+      "fg": "--pochi-syntax-inserted",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-heading",
+      "fg": "--pochi-syntax-heading",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-output",
+      "fg": "--pochi-syntax-output",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-prompt",
+      "fg": "--pochi-syntax-prompt",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
+      "id": "syntax-lineno",
+      "fg": "--pochi-syntax-lineno",
+      "bg": "--pochi-syntax-hl-bg",
+      "min": 4.5,
+      "use": "コードハイライト（syntax.css）。ハイライト行の背景で判定する。--pochi-code-bg より明るいので、こちらで通ればコードブロック全体で通る"
+    },
+    {
       "id": "inline-code",
       "fg": "--pochi-inline-code-color",
       "bg": "--pochi-inline-code-bg",
