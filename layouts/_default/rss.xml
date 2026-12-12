@@ -7,6 +7,10 @@
   2. Items are named by helpers/page_title.html: a short may have no title,
   and feed readers show an untitled item as "Untitled".
   3. A short's item carries its whole text, not a summary: it is short.
+  4. The channel is named and described like its page, by
+  helpers/document_title.html ("ショート | Hodalog") and
+  head/description.html, so a feed reads in the site's language instead
+  of "Recent content in ... on ...".
 
   lastBuildDate is left out when there are no items (the home feed can be
   empty when the site has only shorts).
@@ -49,9 +53,9 @@
 {{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>{{ if eq .Title .Site.Title }}{{ .Site.Title }}{{ else }}{{ with .Title }}{{ . }} on {{ end }}{{ .Site.Title }}{{ end }}</title>
+    <title>{{ partial "helpers/document_title.html" . }}</title>
     <link>{{ .Permalink }}</link>
-    <description>Recent content {{ if ne .Title .Site.Title }}{{ with .Title }}in {{ . }} {{ end }}{{ end }}on {{ .Site.Title }}</description>
+    <description>{{ partial "head/description.html" . }}</description>
     <generator>Hugo</generator>
     <language>{{ site.Language.Locale }}</language>{{ with $authorEmail }}
     <managingEditor>{{ . }}{{ with $authorName }} ({{ . }}){{ end }}</managingEditor>{{ end }}{{ with $authorEmail }}

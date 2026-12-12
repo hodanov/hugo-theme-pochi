@@ -370,13 +370,16 @@ function populateResults(results) {
   var html = "";
   results.forEach(function (value, key) {
     var snippet = value.item.summary;
+    // A short is marked as one and shows its publish date only (search.html)
+    var isShort = value.item.section === "shorts";
 
     html += render(templateDefinition, {
       key: key,
       title: value.item.title,
       link: value.item.permalink,
       publishDate: value.item.publishDate.split("T")[0],
-      lastmod: value.item.lastmod.split("T")[0],
+      lastmod: isShort ? "" : value.item.lastmod.split("T")[0],
+      short: isShort,
       snippet: snippet,
     });
   });
@@ -394,9 +397,13 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+// Fill a template: "${key}" takes data[key], HTML-escaped, and
+// "${isset key} ... ${end}" (may span lines, not nested) is kept only when
+// data[key] is truthy.
 function render(templateString, data) {
   var conditionalMatches, conditionalPattern, copy;
-  conditionalPattern = /\$\{\s*isset ([a-zA-Z]*) \s*\}(.*)\$\{\s*end\s*}/g;
+  conditionalPattern =
+    /\$\{\s*isset\s+([a-zA-Z]+)\s*\}([\s\S]*?)\$\{\s*end\s*\}/g;
   //since loop below depends on re.lastInxdex, we use a copy to capture any manipulations whilst inside the loop
   copy = templateString;
   while (

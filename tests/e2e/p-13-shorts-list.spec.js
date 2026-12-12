@@ -118,11 +118,47 @@ test.describe("P-13 Shorts list", () => {
     expect(path(await rss.getAttribute("href"), baseURL)).toBe(
       "/shorts/index.xml",
     );
+    // Named like the page (its <title>), not just the site
+    expect(await rss.getAttribute("title")).toBe("Shorts | Pochi Example");
+  });
+
+  test("the home page's feed link keeps the site's name", async ({ page }) => {
+    await page.goto("/");
+    const rss = page.locator(
+      'head link[rel="alternate"][type="application/rss+xml"]',
+    );
+    expect(await rss.getAttribute("title")).toBe("Pochi Example");
   });
 });
 
 test.describe("P-13 Shorts feeds", () => {
   const items = (xml) => xml.split("<item>").slice(1);
+  // The channel's own title and description (before the first item)
+  const channel = (xml) => {
+    const head = xml.split("<item>")[0];
+    return {
+      title: head.match(/<title>([^<]*)<\/title>/)[1],
+      description: head.match(/<description>([^<]*)<\/description>/)[1],
+    };
+  };
+
+  // Named like the pages (their <title> and meta description), in the
+  // site's language: no "Recent content in ... on ..."
+  test("each feed is named and described like its page", async ({
+    request,
+  }) => {
+    const shorts = await (await request.get("/shorts/index.xml")).text();
+    expect(channel(shorts)).toEqual({
+      title: "Shorts | Pochi Example",
+      description: "Short notes, too small for a post.",
+    });
+
+    const main = await (await request.get("/index.xml")).text();
+    expect(channel(main)).toEqual({
+      title: "Pochi Example",
+      description: "Pochi example site for theme E2E tests.",
+    });
+  });
 
   test("the main feed leaves shorts out", async ({ request }) => {
     const xml = await (await request.get("/index.xml")).text();

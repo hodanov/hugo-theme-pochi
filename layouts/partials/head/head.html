@@ -30,13 +30,15 @@
     <link rel="alternate" hreflang="x-default" href="{{ . }}" />
   {{- end -}}
 {{- end -}}
-{{/* RSS feed, on the pages that have one (home, sections, terms) */}}
+{{/* RSS feed, on the pages that have one (home, sections, terms), named
+  like the feed itself (rss.xml)
+*/}}
 {{- with .OutputFormats.Get "rss" }}
   <link
     rel="alternate"
     type="application/rss+xml"
     href="{{ .RelPermalink }}"
-    title="{{ site.Title }}"
+    title="{{ partial "helpers/document_title.html" $ctx }}"
   />
 {{- end }}
 {{ partial "head/social.html" . }}
