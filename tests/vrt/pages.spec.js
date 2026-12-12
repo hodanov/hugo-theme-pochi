@@ -5,6 +5,12 @@ const { VIEWPORTS, settle } = require("./helpers");
 const ALL = ["375-light", "768-light", "1280-light", "375-dark", "1280-dark"];
 const PAGES = [
   { id: "home", path: "/", shots: ALL },
+  // The posts list: what the home page was before it became a hub
+  {
+    id: "posts",
+    path: "/posts/",
+    shots: ["375-light", "1280-light", "1280-dark"],
+  },
   { id: "post-toc", path: "/posts/p-03-with-toc/", shots: ALL },
   { id: "about", path: "/page/about/", shots: ALL },
   {

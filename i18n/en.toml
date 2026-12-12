@@ -185,3 +185,16 @@ other = "Post from {{ .Date }}"
 [thread_count]
 one = "{{ .Count }} more in thread"
 other = "{{ .Count }} more in thread"
+
+# Home page (home.html)
+[latest_shorts]
+other = "Latest shorts"
+
+[all_posts]
+other = "All posts"
+
+[all_shorts]
+other = "All shorts"
+
+[find_posts]
+other = "Find posts"

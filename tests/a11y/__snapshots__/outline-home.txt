@@ -1,15 +1,21 @@
 - banner
   - navigation "Main navigation"
 - main
-  - heading "Pochi Example" [level=1]
-  - heading "Pagination Post 5" [level=2]
-  - heading "Pagination Post 4" [level=2]
-  - heading "Pagination Post 3" [level=2]
-  - navigation "Pagination"
-  - complementary "Categories"
-    - heading "Categories" [level=2]
-  - complementary "Archives"
-    - heading "Archives" [level=2]
-  - complementary "Search"
+  - region "Pochi Example"
+    - heading "Pochi Example" [level=1]
+  - region "Latest posts"
+    - heading "Latest posts" [level=2]
+    - heading "Pagination Post 5" [level=3]
+    - heading "Pagination Post 4" [level=3]
+    - heading "Pagination Post 3" [level=3]
+    - heading "Pagination Post 2" [level=3]
+    - heading "Pagination Post 1" [level=3]
+  - region "Latest shorts"
+    - heading "Latest shorts" [level=2]
+    - heading "A follow-up whose thread is gone, so it …" [level=3]
+    - heading "Post from 2026-01-04 21:00" [level=3]
+    - heading "Handy one-liner for listing the largest …" [level=3]
+  - region "Find posts"
+    - heading "Find posts" [level=2]
     - search
 - contentinfo

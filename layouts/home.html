@@ -1,0 +1,134 @@
+{{/* The home page: a hub in one column. Its parts follow what visitors come
+  for, in this order (docs/plan/2026-12-12_home-redesign.md):
+
+  1. What the site is: its title (the page's only h1), the description and
+  the "home" menu's links (the first is the main action).
+  2. The latest posts (params.home.posts, default 5) and 3. the latest
+  shorts (params.home.shorts, default 3: first shorts, with their
+  follow-ups folded, as on the shorts list), each followed by a link to
+  the rest. A language without shorts leaves 3 out.
+  4. Finding posts: the search form and the categories, most posts first.
+  5. Who writes it: params.profile, left out when unset.
+
+  Each part is a <section> named by its h2, its items one level down. No
+  sidebars and no pagination: the full, paged list of posts is the posts
+  section's (list.html).
+*/}}
+{{ define "main" }}
+  {{ $nPosts := 5 }}
+  {{ $nShorts := 3 }}
+  {{ with site.Params.home }}
+    {{ with .posts }}{{ $nPosts = . }}{{ end }}
+    {{ with .shorts }}{{ $nShorts = . }}{{ end }}
+  {{ end }}
+  {{ $mainSections := or site.Params.mainSections (slice "post" "posts") }}
+  <main id="main-content" class="main-content margin-top">
+    <div class="l-container">
+      <div class="l-shell l-shell--single">
+        <div id="contents" class="home">
+          <section class="home-intro" aria-labelledby="home-title">
+            <h1 id="home-title">{{ site.Title }}</h1>
+            {{ with site.Params.description }}
+              <p class="home-lead">{{ . }}</p>
+            {{ end }}
+            {{ with site.Menus.home }}
+              <ul class="home-actions">
+                {{ range $i, $m := . }}
+                  {{ $class := cond (eq $i 0) "home-action home-action--primary" "home-action" }}
+                  <li>
+                    <a class="{{ $class }}" href="{{ $m.URL | relLangURL }}"
+                      >{{ $m.Name }}</a
+                    >
+                  </li>
+                {{ end }}
+              </ul>
+            {{ end }}
+          </section>
+
+          {{ with first $nPosts (where site.RegularPages "Section" "in" $mainSections) }}
+            <section
+              class="home-section home-posts"
+              aria-labelledby="home-posts-heading"
+            >
+              <h2 id="home-posts-heading">{{ T "latest_posts" }}</h2>
+              <div class="article-list">
+                {{ range $i, $p := . }}
+                  {{ partial "organisms/list_of_posts.html" (dict "page" $p "priority" (eq $i 0) "heading" "h3") }}
+                {{ end }}
+              </div>
+              {{ with site.GetPage (printf "/%s" (index $mainSections 0)) }}
+                <p class="home-more">
+                  <a href="{{ .RelPermalink }}"
+                    >{{ T "all_posts" }}
+                    {{- partial "atoms/icon.html" (dict "id" "icon-chevron-up") -}}
+                  </a>
+                </p>
+              {{ end }}
+            </section>
+          {{ end }}
+
+          {{ with site.GetPage "/shorts" }}
+            {{ $list := . }}
+            {{ $threads := partialCached "helpers/short_threads.html" . site.Language.Lang }}
+            {{ $entries := where (where site.RegularPages "Type" "shorts") "Params.thread" "eq" nil }}
+            {{ with $threads.orphans }}
+              {{ $entries = $entries | union . }}
+            {{ end }}
+            {{ with first $nShorts $entries.ByDate.Reverse }}
+              <section
+                class="home-section home-shorts"
+                aria-labelledby="home-shorts-heading"
+              >
+                <h2 id="home-shorts-heading">{{ T "latest_shorts" }}</h2>
+                <div class="short-list">
+                  {{ range . }}
+                    {{ $thread := partial "helpers/short_thread.html" . }}
+                    {{ partial "molecules/short_entry.html" (dict "page" . "heading" "h3" "replyHeading" "h4" "replies" $thread.replies) }}
+                  {{ end }}
+                </div>
+                <p class="home-more">
+                  <a href="{{ $list.RelPermalink }}"
+                    >{{ T "all_shorts" }}
+                    {{- partial "atoms/icon.html" (dict "id" "icon-chevron-up") -}}
+                  </a>
+                </p>
+              </section>
+            {{ end }}
+          {{ end }}
+
+
+          <section
+            class="home-section home-find"
+            aria-labelledby="home-find-heading"
+          >
+            <h2 id="home-find-heading">{{ T "find_posts" }}</h2>
+            {{ partial "molecules/search_form.html" }}
+            {{ with site.Taxonomies.categories }}
+              <div class="kiji-tag home-categories">
+                <ul aria-label="{{ T "categories" }}">
+                  {{ range .ByCount }}
+                    <li>
+                      <a href="{{ .Page.RelPermalink }}"
+                        >{{ .Page.LinkTitle }} ({{ .Count }})</a
+                      >
+                    </li>
+                  {{ end }}
+                </ul>
+              </div>
+            {{ end }}
+          </section>
+
+          {{ with site.Params.profile }}
+            <section
+              class="home-section home-profile"
+              aria-labelledby="home-profile-heading"
+            >
+              <h2 id="home-profile-heading">{{ T "about_me" }}</h2>
+              {{ partial "molecules/profile.html" . }}
+            </section>
+          {{ end }}
+        </div>
+      </div>
+    </div>
+  </main>
+{{ end }}

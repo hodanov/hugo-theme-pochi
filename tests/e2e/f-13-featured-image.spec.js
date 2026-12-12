@@ -2,7 +2,7 @@ const { test, expect } = require("./fixtures");
 
 test.describe("F-13 Featured image", () => {
   test("renders featured images in list and single view", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/posts/");
 
     const card = page.locator(".post-row", {
       has: page.locator(".post-title h2", { hasText: "Pagination Post 5" }),

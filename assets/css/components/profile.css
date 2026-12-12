@@ -1,4 +1,6 @@
-/* Right/standard sidebar profile links: comfortable tap targets */
+/* Profile links (sidebars, home page): comfortable tap targets. The
+   lowest specificity comes first (no-descending-specificity). */
+.home-profile .profile-link,
 #sidebar-right .profile-link,
 #sidebar .profile-link {
   display: inline-flex;
@@ -11,6 +13,7 @@
 }
 
 @media (hover: hover) {
+  .home-profile .profile-link:hover,
   #sidebar-right .profile-link:hover,
   #sidebar .profile-link:hover {
     background: var(--pochi-hover);

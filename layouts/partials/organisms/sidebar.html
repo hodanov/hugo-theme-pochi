@@ -5,6 +5,9 @@
     </aside>
     {{ with .Site.Params.Profile }}
       <aside aria-labelledby="sidebar-profile-heading">
+        <h2 class="widgettitle" id="sidebar-profile-heading">
+          <span>{{ T "about_me" }}</span>
+        </h2>
         {{ partial "molecules/profile.html" . }}
       </aside>
     {{ end }}

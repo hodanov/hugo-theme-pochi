@@ -1,8 +1,9 @@
 const { test, expect } = require("./fixtures");
 
 test.describe("F-07 Archives toggle", () => {
+  // The lists keep the sidebars (the home page has none)
   test("toggles archive year list in sidebar", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/posts/");
 
     const yearToggle = page
       .locator("#sidebar-left .archives-year-toggle")

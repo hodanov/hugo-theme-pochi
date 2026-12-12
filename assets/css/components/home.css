@@ -1,0 +1,167 @@
+/* Home page (home.html): a hub in one column, left-aligned on one edge.
+   Sections sit further apart than the items in them (proximity), each
+   headed by an h2 two steps below the h1 and one above the items' h3, and
+   ending with a link to the rest. Motion stays as elsewhere: color only. */
+
+/* The space before the footer, whichever section comes last */
+.home {
+  padding-block-end: 3rem;
+}
+
+/* What the site is: the title, the description and the actions */
+.home-intro {
+  margin-block-end: 3rem;
+}
+
+.home-intro h1 {
+  margin: 0;
+  font-size: var(--pochi-step-5);
+  line-height: var(--pochi-leading-heading);
+}
+
+/* At most about 40 characters a line, as JLREQ asks of Japanese text,
+   without a last line of one or two (where text-wrap is supported) */
+.home-lead {
+  max-inline-size: 40ic;
+  text-wrap: pretty;
+  margin-block: 0.75rem 0;
+  color: var(--pochi-text-muted);
+  font-size: var(--pochi-step-1);
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Easy to tap (--pochi-target-min, WCAG 2.5.8). The first is the main
+   action, filled with the accent; the others are framed. */
+.home-action {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--pochi-target-min);
+  padding-inline: 1.25rem;
+  border: 1px solid var(--pochi-border-control);
+  border-radius: var(--pochi-radius-md);
+  color: var(--pochi-text);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.home-action--primary {
+  border-color: var(--pochi-accent);
+  background-color: var(--pochi-accent);
+  color: var(--pochi-on-accent);
+}
+
+@media (hover: hover) {
+  .home-action:hover {
+    border-color: var(--pochi-accent);
+    background-color: var(--pochi-accent);
+    color: var(--pochi-on-accent);
+  }
+
+  .home-action--primary:hover {
+    text-decoration: underline;
+  }
+}
+
+/* The sections after it */
+.home-section {
+  margin-block-start: 4rem;
+}
+
+/* Bold, so it reads above the cards' bold h3 even at its size */
+.home-section > h2 {
+  margin: 0 0 1.5rem;
+  font-size: var(--pochi-step-3);
+  font-weight: bold;
+  line-height: var(--pochi-leading-heading);
+}
+
+/* The link to the rest, after the items */
+.home-more {
+  margin: 0;
+  text-align: end;
+}
+
+.home-more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-block-size: var(--pochi-target-min);
+  font-weight: bold;
+}
+
+/* The chevron points on, to the rest */
+.home-more .icon {
+  rotate: 90deg;
+}
+
+/* The shorts list ends its own margin; the cards keep theirs, so the link
+   sits the same distance below both */
+.home-shorts .short-list {
+  margin-block-end: 1rem;
+}
+
+.home-posts .article-list .post-row:last-child {
+  margin-block-end: 1rem;
+}
+
+.home-categories {
+  margin-block-start: 1.5rem;
+}
+
+/* The profile: the image beside the name, then the introduction and the
+   links (in the sidebars it is centered in a narrow column) */
+.home-profile .profile-flex-box {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.home-profile #profile-image {
+  flex: none;
+  inline-size: 4rem;
+  block-size: 4rem;
+  overflow: hidden;
+  border-radius: var(--pochi-radius-full);
+  background-color: var(--pochi-card);
+}
+
+.home-profile #profile-image img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.home-profile .profile-header {
+  margin: 0;
+}
+
+.home-profile .profile-header h3 {
+  margin: 0;
+}
+
+.home-profile br {
+  display: none;
+}
+
+.home-profile ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-profile li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}

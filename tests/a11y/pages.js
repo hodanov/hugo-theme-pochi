@@ -15,7 +15,10 @@ module.exports = [
     click: "#menu-bar-btn",
     waitFor: "#side-nav",
   },
-  { id: "home-page-2", path: "/page/2/" },
+  // The posts list: what the home page was before it became a hub
+  { id: "posts", path: "/posts/" },
+  { id: "posts@375", path: "/posts/", viewport: 375 },
+  { id: "posts-page-2", path: "/posts/page/2/" },
   { id: "post-toc", path: "/posts/p-03-with-toc/" },
   { id: "post-toc@375", path: "/posts/p-03-with-toc/", viewport: 375 },
   { id: "post-no-toc", path: "/posts/p-04-no-toc/" },
