@@ -1,7 +1,9 @@
 {{/* Ranked by the site's `related` config (indices and their weights,
-  includeNewer); README has a recommended one
+  includeNewer); README has a recommended one. Only posts in mainSections
+  are offered, never shorts or fixed pages.
 */}}
-{{ with .Site.RegularPages.Related . | first 3 }}
+{{ $mainSections := or .Site.Params.mainSections (slice "post" "posts") }}
+{{ with where (.Site.RegularPages.Related .) "Section" "in" $mainSections | first 3 }}
   <div class="related-posts">
     <div class="mymenu-thumb mymenu-related-list">
       <h2>{{ T "related_posts" }}</h2>

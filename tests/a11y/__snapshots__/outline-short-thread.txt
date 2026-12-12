@@ -1,0 +1,7 @@
+- banner
+  - navigation "Main navigation"
+- main
+  - heading "Handy one-liner for listing the largest …" [level=2]
+  - heading "A follow-up in the thread: add -x to …" [level=1]
+  - heading "The last word in the thread." [level=2]
+- contentinfo

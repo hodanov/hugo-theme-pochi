@@ -6,7 +6,8 @@
     { "id": "post-toc", "path": "/posts/p-03-with-toc/" },
     { "id": "about", "path": "/page/about/" },
     { "id": "archives", "path": "/archives/" },
-    { "id": "search", "path": "/search/?q=TOC" }
+    { "id": "search", "path": "/search/?q=TOC" },
+    { "id": "shorts", "path": "/shorts/" }
   ],
   "assertions": {
     "categories:performance": ["warn", { "minScore": 0.95 }],

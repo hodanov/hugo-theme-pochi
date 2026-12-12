@@ -22,6 +22,21 @@ const PAGES = [
   { id: "tag", path: "/tags/alpha/", shots: ["375-light", "1280-light"] },
   { id: "404", path: "/404.html", shots: ["375-light", "1280-light"] },
   { id: "ja-home", path: "/ja/", shots: ["375-light", "1280-light"] },
+  {
+    id: "shorts",
+    path: "/shorts/",
+    shots: ["375-light", "1280-light", "1280-dark"],
+  },
+  {
+    id: "short",
+    path: "/shorts/2026-01-03-1200/",
+    shots: ["375-light", "1280-light"],
+  },
+  {
+    id: "short-thread",
+    path: "/shorts/2026-01-05-0900/",
+    shots: ["375-light", "1280-light", "1280-dark"],
+  },
 ];
 
 for (const { id, path, waitFor, shots } of PAGES) {
@@ -46,6 +61,7 @@ for (const { id, path, waitFor, shots } of PAGES) {
 const FORCED = [
   { id: "post-toc", path: "/posts/p-03-with-toc/", width: "1280" },
   { id: "home", path: "/", width: "375" },
+  { id: "shorts", path: "/shorts/", width: "375" },
 ];
 
 for (const { id, path, width } of FORCED) {

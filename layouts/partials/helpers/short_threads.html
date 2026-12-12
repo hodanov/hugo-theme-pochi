@@ -1,0 +1,29 @@
+{{/* Shorts threads, worked out once per language: call with
+  partialCached "helpers/short_threads.html" . site.Language.Lang.
+
+  A short's id is its bundle name (.File.ContentBaseName, the same as the
+  :contentbasename permalink token). A short with `thread: <id>` follows the
+  short with that id. Threads are one level deep: the id must name a short
+  without a thread of its own.
+
+  Returns a dict:
+  - roots: id → page, for every short without a thread
+  - orphans: shorts whose thread names no such short. They are shown on
+  their own (with a build warning), so a typo never hides a short.
+*/}}
+{{- $shorts := where site.RegularPages "Type" "shorts" -}}
+{{- $roots := dict -}}
+{{- range $p := where $shorts "Params.thread" "eq" nil -}}
+  {{- with $p.File -}}
+    {{- $roots = merge $roots (dict .ContentBaseName $p) -}}
+  {{- end -}}
+{{- end -}}
+{{- $orphans := slice -}}
+{{- range $p := where $shorts "Params.thread" "ne" nil -}}
+  {{- $id := string $p.Params.thread -}}
+  {{- if not (index $roots $id) -}}
+    {{- warnf "shorts: %s has thread %q, which is not a short without a thread; it is shown on its own" $p.File.Path $id -}}
+    {{- $orphans = $orphans | append $p -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "roots" $roots "orphans" $orphans -}}

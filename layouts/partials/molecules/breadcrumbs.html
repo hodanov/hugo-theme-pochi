@@ -19,7 +19,7 @@
           </li>
         {{ end }}
         <li class="breadcrumb-active" aria-current="page">
-          {{ .Title | strings.FirstUpper }}
+          {{ partial "helpers/page_title.html" . | strings.FirstUpper }}
         </li>
       </ol>
     </nav>

@@ -18,7 +18,7 @@
   {{- if .IsHome -}}
     {{ site.Title }}
   {{- else -}}
-    {{ printf "%s | %s" .Title site.Title }}
+    {{ printf "%s | %s" (partial "helpers/page_title.html" .) site.Title }}
   {{- end -}}
 </title>
 <meta name="description" content="{{- partial "head/description.html" . -}}" />

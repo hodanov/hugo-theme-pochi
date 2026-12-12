@@ -1,0 +1,47 @@
+{{/* A short's own page: the entry (with its thread, if any), a share
+  button and a link back to the list. None of a post's furniture (likes, contents, comments, related
+  posts): a short is read in a few seconds.
+*/}}
+{{ define "main" }}
+  {{/* Without breadcrumbs above it, the card would touch the nav: keep
+    the space a list page keeps (main-content.css)
+  */}}
+  {{ $class := cond .Site.Params.breadcrumbs.enable "main-content" "main-content margin-top" }}
+  <main id="main-content" class="{{ $class }}">
+    <div class="l-container">
+      <div class="l-shell l-shell--single">
+        <div id="contents">
+          {{ partial "molecules/breadcrumbs.html" . }}
+          {{/* In a thread, the whole thread in order (not folded), the
+            short this page is about marked as current and its h1; PJAX
+            moves focus there. Alone, just the short.
+          */}}
+          {{ $thread := partial "helpers/short_thread.html" . }}
+          {{ if $thread.replies }}
+            <div class="short-list short-thread-view">
+              {{ range $entry := (slice $thread.root) | append $thread.replies }}
+                {{ if eq $entry $ }}
+                  {{ partial "molecules/short_entry.html" (dict "page" $entry "heading" "h1" "share" true "current" true) }}
+                {{ else }}
+                  {{ partial "molecules/short_entry.html" (dict "page" $entry) }}
+                {{ end }}
+              {{ end }}
+            </div>
+          {{ else }}
+            {{ partial "molecules/short_entry.html" (dict "page" . "heading" "h1" "share" true) }}
+          {{ end }}
+          {{/* Someone who opens a short from a shared link sees one; the
+            next step is the others. Shown whether or not breadcrumbs are on.
+          */}}
+          {{ with .Parent }}
+            <p class="short-back">
+              <a href="{{ .RelPermalink }}"
+                >{{ T "back_to_list" (dict "Name" .Title) }}</a
+              >
+            </p>
+          {{ end }}
+        </div>
+      </div>
+    </div>
+  </main>
+{{ end }}

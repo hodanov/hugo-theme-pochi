@@ -1,0 +1,9 @@
+- banner
+  - navigation "Main navigation"
+- main
+  - heading "Shorts" [level=1]
+  - heading "A follow-up whose thread is gone, so it …" [level=2]
+  - heading "Post from 2026-01-04 21:00" [level=2]
+  - heading "Handy one-liner for listing the largest …" [level=2]
+  - navigation "Pagination"
+- contentinfo

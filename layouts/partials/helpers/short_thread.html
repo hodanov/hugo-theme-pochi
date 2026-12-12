@@ -1,0 +1,24 @@
+{{/* The thread a short belongs to (see helpers/short_threads.html).
+
+  Returns a dict:
+  - root: the thread's first short (the short itself when it starts one, or
+  stands alone)
+  - replies: the shorts that follow the root, oldest first; empty when the
+  short is in no thread
+*/}}
+{{- $p := . -}}
+{{- $info := partialCached "helpers/short_threads.html" . site.Language.Lang -}}
+{{- $root := $p -}}
+{{- with $p.Params.thread -}}
+  {{- with index $info.roots (string .) -}}
+    {{- $root = . -}}
+  {{- end -}}
+{{- end -}}
+{{- $replies := slice -}}
+{{- with $root.File -}}
+  {{- $id := .ContentBaseName -}}
+  {{- if index $info.roots $id -}}
+    {{- $replies = (where (where site.RegularPages "Type" "shorts") "Params.thread" $id).ByDate -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "root" $root "replies" $replies -}}
