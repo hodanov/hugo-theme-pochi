@@ -132,3 +132,57 @@ test.describe("P-12 Head meta", () => {
     expect(byType(nodes, "BreadcrumbList")).toBeUndefined();
   });
 });
+
+// Language alternates: a page lists itself and its translations, each one
+// linking back, and x-default is the default language's version. A page in
+// one language has none: hreflang names the same content in another
+// language, so the other language's home is not one.
+test.describe("P-12 Language alternates (hreflang)", () => {
+  const alternates = (page, baseURL) =>
+    page
+      .locator('head link[rel="alternate"][hreflang]')
+      .evaluateAll((links) =>
+        links.map((l) => [l.getAttribute("hreflang"), l.getAttribute("href")]),
+      )
+      .then((pairs) =>
+        pairs.map(([lang, href]) => [lang, new URL(href, baseURL).pathname]),
+      );
+
+  const translated = [
+    ["en", "/posts/p-01-sample-1/"],
+    ["ja", "/ja/posts/p-01-sample-1/"],
+    ["x-default", "/posts/p-01-sample-1/"],
+  ];
+
+  test("a translated post and its translation list the same set", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto("/posts/p-01-sample-1/");
+    expect(await alternates(page, baseURL)).toEqual(translated);
+    await page.goto("/ja/posts/p-01-sample-1/");
+    expect(await alternates(page, baseURL)).toEqual(translated);
+  });
+
+  test("the home pages list each other", async ({ page, baseURL }) => {
+    const homes = [
+      ["en", "/"],
+      ["ja", "/ja/"],
+      ["x-default", "/"],
+    ];
+    await page.goto("/");
+    expect(await alternates(page, baseURL)).toEqual(homes);
+    await page.goto("/ja/");
+    expect(await alternates(page, baseURL)).toEqual(homes);
+  });
+
+  for (const path of ["/posts/p-03-with-toc/", "/shorts/"]) {
+    test(`a page with no translation has none: ${path}`, async ({
+      page,
+      baseURL,
+    }) => {
+      await page.goto(path);
+      expect(await alternates(page, baseURL)).toEqual([]);
+    });
+  }
+});

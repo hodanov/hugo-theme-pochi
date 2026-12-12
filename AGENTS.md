@@ -132,6 +132,8 @@ AVIF/WebP generation.
 
 Translation strings in `i18n/ja.toml` and `i18n/en.toml`. Templates use `{{ T "key" }}`.
 
+`head/head.html` lists `hreflang` alternates (plus `x-default`, the default language's version) only for a page's real translations, so a page in one language has none. The language switcher (`molecules/lang_switcher.html`) is different: without a translation it links to the other language's home.
+
 ### E2E tests (`tests/e2e/`)
 
 Playwright tests using a custom fixture (`fixtures.js`) that auto-fails on uncaught `pageerror` and `console.error`. The fixture also mocks the like-counter API. Tests are prefixed: `p-*` for page-level, `f-*` for feature-level.

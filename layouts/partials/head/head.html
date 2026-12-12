@@ -2,47 +2,33 @@
 {{/* Canonical URL */}}
 <link rel="canonical" href="{{ .Permalink }}" />
 
-{{/* Language alternates (hreflang) */}}
+{{/* Language alternates (hreflang): the page and its translations, when it
+  has any, and x-default for the default language's version. hreflang names
+  the same content in another language, and each version must list the
+  others back, so a page in one language has none: the other language's
+  home is not its translation (the language switcher still links there).
+*/}}
 {{- $ctx := . -}}
 {{- $sites := partialCached "core/get_languages.html" . -}}
+{{- $alternates := slice -}}
+{{- $default := "" -}}
 {{- range $sites -}}
   {{- $lang := .Language -}}
-  {{- $href := "" -}}
-  {{- $targets := where $ctx.AllTranslations "Lang" $lang.Lang -}}
-  {{- if gt (len $targets) 0 -}}
-    {{- $href = (index $targets 0).Permalink -}}
-  {{- else -}}
-    {{- $homeAlts := where $ctx.Site.Home.AllTranslations "Lang" $lang.Lang -}}
-    {{- if gt (len $homeAlts) 0 -}}
-      {{- $href = (index $homeAlts 0).Permalink -}}
-    {{- else -}}
-      {{- if eq $lang.Lang $ctx.Site.Language.Lang -}}
-        {{- $href = $ctx.Permalink -}}
-      {{- else -}}
-        {{- $href = (printf "%s%s/" $ctx.Site.BaseURL $lang.Lang) -}}
-      {{- end -}}
+  {{- with where $ctx.AllTranslations "Lang" $lang.Lang -}}
+    {{- $version := index . 0 -}}
+    {{- $alternates = $alternates | append (dict "lang" $lang.Lang "href" $version.Permalink) -}}
+    {{- if $lang.IsDefault -}}
+      {{- $default = $version.Permalink -}}
     {{- end -}}
   {{- end -}}
-  <link rel="alternate" hreflang="{{ $lang.Lang }}" href="{{ $href }}" />
 {{- end -}}
-
-{{/* x-default: default language or site root */}}
-{{- $defaultSites := where $sites "Language.IsDefault" true -}}
-{{- with (index $defaultSites 0) -}}
-  {{- $defaultLang := .Language -}}
-  {{- $xHref := "" -}}
-  {{- $d := where $ctx.AllTranslations "Lang" $defaultLang.Lang -}}
-  {{- if gt (len $d) 0 -}}
-    {{- $xHref = (index $d 0).Permalink -}}
-  {{- else -}}
-    {{- $homeDefault := where $ctx.Site.Home.AllTranslations "Lang" $defaultLang.Lang -}}
-    {{- if gt (len $homeDefault) 0 -}}
-      {{- $xHref = (index $homeDefault 0).Permalink -}}
-    {{- else -}}
-      {{- $xHref = $ctx.Site.BaseURL -}}
-    {{- end -}}
+{{- if gt (len $alternates) 1 -}}
+  {{- range $alternates -}}
+    <link rel="alternate" hreflang="{{ .lang }}" href="{{ .href }}" />
   {{- end -}}
-  <link rel="alternate" hreflang="x-default" href="{{ $xHref }}" />
+  {{- with $default -}}
+    <link rel="alternate" hreflang="x-default" href="{{ . }}" />
+  {{- end -}}
 {{- end -}}
 {{/* RSS feed, on the pages that have one (home, sections, terms) */}}
 {{- with .OutputFormats.Get "rss" }}
