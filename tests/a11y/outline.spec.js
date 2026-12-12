@@ -21,7 +21,12 @@ const LANDMARKS = new Set([
 function outline(snapshot) {
   const lines = [];
   const open = []; // indents of the landmarks enclosing the current line
-  for (const line of snapshot.split("\n")) {
+  for (const raw of snapshot.split("\n")) {
+    // YAML quotes a whole entry when its name holds ": " (- 'heading "a: b"
+    // [level=2]'): unquote it, or the heading would be dropped
+    const line = raw.replace(/^(\s*- )'(.*)'(:?)$/, (_, head, body, colon) => {
+      return `${head}${body.replaceAll("''", "'")}${colon}`;
+    });
     const m = line.match(/^(\s*)- ([a-z]+)\b(.*)$/);
     if (!m) continue;
     const [, indent, role, rest] = m;
