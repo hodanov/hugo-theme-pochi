@@ -1,6 +1,17 @@
 const { test, expect } = require("./fixtures");
 
 test.describe("P-01 Home", () => {
+  // Only mainSections (posts) are listed: shorts have a list of their own
+  test("home lists posts only, not shorts", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".short")).toHaveCount(0);
+    const hrefs = await page
+      .locator(".post-card-link")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of hrefs) expect(href).not.toContain("/shorts/");
+  });
+
   test("home shows main content and at least one post card", async ({
     page,
   }) => {

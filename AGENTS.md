@@ -80,7 +80,8 @@ Existing findings are recorded as counts, and every check must match its baselin
 ### Template layer (`layouts/`)
 
 - `_default/baseof.html` — base skeleton; blocks: `header`, `main`, `footer`
-- Page types: `_default/single.html`, `_default/list.html`, `_default/terms.html`, `_default/search.html`, `posts/single.html`, `archives/list.html`, `404.html`
+- Page types: `_default/single.html`, `_default/list.html`, `_default/terms.html`, `_default/search.html`, `posts/single.html`, `shorts/list.html`, `shorts/single.html`, `archives/list.html`, `404.html`
+- Feeds: `_default/rss.xml` (Hugo's built-in one with the changes listed at its top; the home feed holds mainSections only)
 - Partials follow atomic design: `atoms/`, `molecules/`, `organisms/`, `core/`, `head/`
 - **PJAX contract**: every page must render exactly one `.main-content` wrapper. PJAX swaps this node during navigation.
 
@@ -98,7 +99,18 @@ Semantic color tokens pick their light and dark values with `light-dark()`, whic
 
 ### Search
 
-Client-side via Fuse.js. Index served as `index.json` from Hugo's output. Search form reads `data-index-url` attribute for the index URL.
+Client-side via Fuse.js. Index served as `index.json` from Hugo's output (every regular page, with its `section`). Search form reads `data-index-url` attribute for the index URL.
+
+### Shorts (`content/shorts/`)
+
+Notes too small for a post, kept apart from the posts. A short needs only `publishDate` (and `draft`); the title is optional. The section stays out of `mainSections`, so the home page, archives, related posts and the home feed list posts only; shorts have their own list (`shorts/list.html`, a stream of full entries), page (`shorts/single.html`) and feed (`/shorts/index.xml`, whole text per item). Their JSON-LD is a `SocialMediaPosting`.
+
+- **Page names**: a page may have no title, so name pages with `partial "helpers/page_title.html" .` (the title, else the start of the text, else "Post from <date>"), not `.Title`, wherever a name is printed: `<title>`, SNS cards, JSON-LD, breadcrumbs, the share button, feeds and the search index.
+- **Entries are not cards** (`molecules/short_entry.html`): the text is in full and may hold links, so nothing is stretched over it; the time is the link to the short's page. Every entry has a heading: the title when there is one, else the page name for screen readers only (`u-visually-hidden`).
+- **Threads**: `thread: <id>` (the bundle name, `.File.ContentBaseName`) makes a short follow the short with that id, one level deep. `helpers/short_threads.html` (call it with `partialCached … site.Language.Lang`) finds the first shorts and the orphans (a `thread` naming no first short: shown on their own, with a `warnf`); `helpers/short_thread.html` gives a short's root and follow-ups. The list pages count first shorts only and fold the follow-ups into a `<details>` that opens and closes with no transition (the chevron flips at once). A short's page shows the whole thread, the short itself as the only h1 with `aria-current="true"` and the share button.
+- **List heading**: `params.shorts.avatar` (else `params.profile.profileImage`), decorative (`alt=""`), beside the h1 and `params.profile.name`. Paged by `params.shorts.pagerSize`, else the site's `pagerSize`.
+- **Times** are shown as written (`2006-01-02 15:04`, with the offset in the front matter), not in the build machine's zone: several shorts can share a day.
+- Shorts have no likes, comments, table of contents or related posts; their like and comment keys (bundle name `index`) would collide.
 
 ### Markdown image size hints
 

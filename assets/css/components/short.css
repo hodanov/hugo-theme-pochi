@@ -1,0 +1,242 @@
+/* Shorts (molecules/short_entry.html). In the list they are a stream, not
+   cards: one surface, entries split by a rule, each shown in full. On its
+   own page a short is the usual article card (article.css). */
+
+/* List heading: the author's avatar beside the heading and the name */
+/* The space above stands in for the h1's own margin, which the row
+   removes so the avatar centres on the heading */
+.shorts-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.shorts-avatar {
+  flex: none;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: var(--pochi-radius-full);
+  object-fit: cover;
+}
+
+.shorts-heading h1 {
+  margin-block: 0;
+}
+
+.shorts-author {
+  margin: 0;
+  color: var(--pochi-text-muted);
+  font-size: var(--pochi-step--1);
+}
+
+.shorts-description {
+  margin: 1rem 0;
+  color: var(--pochi-text-muted);
+}
+
+.short-list {
+  margin-bottom: 3rem;
+  background-color: var(--pochi-card);
+  border-radius: var(--pochi-radius-md);
+  box-shadow: var(--pochi-shadow-card);
+}
+
+/* Undo the card look article.css gives every article */
+.short-list .short {
+  margin: 0;
+  padding-block: 1.5rem;
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* A thread's follow-ups (inside the <details> below): a rule on the left
+   instead of the card padding */
+.short-thread-list {
+  margin: 0.5rem 0 0;
+  padding: 0 0 0 1rem;
+  list-style: none;
+  border-left: 2px solid var(--pochi-border);
+}
+
+.short-thread-list .short {
+  margin: 0;
+  padding: 0.75rem 0;
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.short-thread-list li + li .short {
+  border-top: 1px solid var(--pochi-border);
+}
+
+.short-list .short + .short {
+  border-top: 1px solid var(--pochi-border);
+}
+
+/* A short's title is a plain heading, without the accent rules of a
+   post's headings (article.css) */
+.short .short-title {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.short-list .short-title {
+  font-size: var(--pochi-step-2);
+}
+
+.short-body {
+  line-height: var(--pochi-leading-body);
+}
+
+.short-body > :first-child {
+  margin-top: 0;
+}
+
+.short-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* A thread's follow-ups, folded under its first short in the list. The
+   <details> opens and closes at once: nothing here transitions. */
+.short-thread {
+  margin-top: 0.5rem;
+}
+
+.short-thread > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-block-size: var(--pochi-target-min);
+  color: var(--pochi-link);
+  font-size: var(--pochi-step--1);
+  cursor: pointer;
+  list-style: none;
+}
+
+.short-thread > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The chevron points down while closed, up while open */
+.short-thread > summary .icon-chevron-up {
+  inline-size: 1em;
+  block-size: 1em;
+  transform: rotate(180deg);
+}
+
+.short-thread[open] > summary .icon-chevron-up {
+  transform: none;
+}
+
+/* The time (the link to the short's page) and, on that page, the share
+   button */
+.short-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  font-size: var(--pochi-step--1);
+}
+
+.short-permalink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--pochi-target-min);
+  color: var(--pochi-text-muted);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .short-permalink:hover {
+    color: var(--pochi-link);
+    text-decoration: underline;
+  }
+}
+
+.short-meta .share-sidebar {
+  display: flex;
+  align-items: center;
+}
+
+.short-meta .share-btn,
+.short-meta .sns-share-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--pochi-target-min);
+  min-height: var(--pochi-target-min);
+  border: 0;
+  background: transparent;
+  color: var(--pochi-text-muted);
+  text-decoration: none;
+}
+
+.short-meta .share-btn {
+  position: relative;
+  cursor: pointer;
+}
+
+.short-meta .share-btn .icon,
+.short-meta .sns-share-link .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.short-meta .share-btn[data-copied] {
+  color: var(--pochi-link);
+}
+
+@media (hover: hover) {
+  .short-meta .share-btn:hover,
+  .short-meta .sns-share-link:hover {
+    color: var(--pochi-link);
+  }
+}
+
+/* Copied chip above the button (look: chip.css) */
+.short-meta .share-btn[data-copied]::after {
+  content: attr(data-feedback-copied);
+  bottom: 100%;
+  right: 0;
+  transform: translateY(-0.35rem);
+}
+
+/* A short's own page in a thread: the short the page is about */
+.short-thread-view .short[aria-current="true"] {
+  border-left: 4px solid var(--pochi-accent);
+}
+
+/* Back to the list, under the short on its own page */
+.short-back {
+  margin: 0 0 3rem;
+}
+
+.short-back a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--pochi-target-min);
+}
+
+/* Forced colors drop the surface shadow: draw a frame instead */
+@media (forced-colors: active) {
+  .short-list {
+    border: 1px solid CanvasText;
+  }
+
+  .short-list .short {
+    border: 0;
+  }
+
+  .short-list .short + .short {
+    border-top: 1px solid CanvasText;
+  }
+
+  .short-thread-list {
+    border-left-color: CanvasText;
+  }
+}

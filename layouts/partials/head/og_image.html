@@ -89,7 +89,7 @@
 
 {{- $out := dict -}}
 {{- with $url -}}
-  {{- $out = dict "url" . "alt" ($page.Params.featuredImageAlt | default $page.Title | default site.Title) -}}
+  {{- $out = dict "url" . "alt" ($page.Params.featuredImageAlt | default (partial "helpers/page_title.html" $page) | default site.Title) -}}
   {{- if and (gt $w 0) (gt $h 0) -}}
     {{- $out = merge $out (dict "width" $w "height" $h) -}}
   {{- end -}}

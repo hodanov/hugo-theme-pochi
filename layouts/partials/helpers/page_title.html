@@ -1,0 +1,19 @@
+{{/* The name of a page, for <title>, SNS cards, JSON-LD, breadcrumbs, the
+  share button, feeds and the search index. Plain text on one line.
+
+  1. .Title.
+  2. A page may have no title (a short): the start of its text, at most 40
+  characters.
+  3. No text either (an image only): "Post from <date and time>".
+
+  Use it instead of .Title wherever a page is named; for pages with a title
+  it gives the same text.
+*/}}
+{{- $title := .Title -}}
+{{- if not $title -}}
+  {{- $title = .Plain | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace | truncate 40 -}}
+{{- end -}}
+{{- if not $title -}}
+  {{- $title = T "untitled_post" (dict "Date" (.PublishDate.Format "2006-01-02 15:04")) -}}
+{{- end -}}
+{{- return $title -}}

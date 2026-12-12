@@ -1,0 +1,67 @@
+{{/* Shorts: one column of entries, newest first, each in full
+  (molecules/short_entry.html). A thread is listed by its first short, with
+  the follow-ups folded under it (helpers/short_thread.html), so the pages
+  count first shorts only. Paged by params.shorts.pagerSize, else the site's
+  pagerSize. The section's own feed is linked from the head (head.html).
+
+  The heading has the author's avatar beside it, once:
+  params.shorts.avatar, else params.profile.profileImage. It is decorative;
+  the name next to it is text.
+*/}}
+{{ define "main" }}
+  <main id="main-content" class="main-content">
+    {{ partial "molecules/breadcrumbs.html" . }}
+    <div class="l-container">
+      <div class="l-shell l-shell--single">
+        <div id="contents">
+          {{ $avatar := site.Params.shorts.avatar | default site.Params.profile.profileImage }}
+          <div class="shorts-header">
+            {{ with $avatar }}
+              <img
+                class="shorts-avatar"
+                src="{{ . | relURL }}"
+                alt=""
+                width="48"
+                height="48"
+                decoding="async"
+              />
+            {{ end }}
+            <div class="shorts-heading">
+              <h1>{{ .Title }}</h1>
+              {{ with site.Params.profile.name }}
+                <p class="shorts-author">{{ . }}</p>
+              {{ end }}
+            </div>
+          </div>
+          {{ with .Description }}
+            <p class="shorts-description">{{ . }}</p>
+          {{ end }}
+
+          {{ $threads := partialCached "helpers/short_threads.html" . site.Language.Lang }}
+          {{ $entries := where .Pages "Params.thread" "eq" nil }}
+          {{ with $threads.orphans }}
+            {{ $entries = $entries | union . }}
+          {{ end }}
+          {{ $entries = $entries.ByDate.Reverse }}
+          {{ $paginator := "" }}
+          {{ with site.Params.shorts.pagerSize }}
+            {{ $paginator = $.Paginate $entries . }}
+          {{ else }}
+            {{ $paginator = $.Paginate $entries }}
+          {{ end }}
+          {{ with $paginator.Pages }}
+            <div class="short-list">
+              {{ range . }}
+                {{ $thread := partial "helpers/short_thread.html" . }}
+                {{ partial "molecules/short_entry.html" (dict "page" . "replies" $thread.replies) }}
+              {{ end }}
+            </div>
+          {{ end }}
+          <div class="pagination-index">
+            {{ partial "molecules/pagination.html" . }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+{{ end }}

@@ -1,5 +1,7 @@
+{{- /* Search index. Every regular page, named by helpers/page_title.html (a
+  short may have no title), with the section it is from. */ -}}
 {{- $.Scratch.Add "index" slice -}}
 {{- range .Site.RegularPages -}}
-{{- $.Scratch.Add "index" (dict "title" .Title "permalink" .Permalink "tags" .Params.tags "categories" .Params.categories "publishDate" .PublishDate "lastmod" .Lastmod "featuredImage" .Params.featuredImage "summary" (.Summary | plainify) "contents" .Plain) -}}
+{{- $.Scratch.Add "index" (dict "title" (partial "helpers/page_title.html" .) "section" .Section "permalink" .Permalink "tags" .Params.tags "categories" .Params.categories "publishDate" .PublishDate "lastmod" .Lastmod "featuredImage" .Params.featuredImage "summary" (.Summary | plainify) "contents" .Plain) -}}
 {{- end -}}
 {{- $.Scratch.Get "index" | jsonify -}}

@@ -1,0 +1,5 @@
+- banner
+  - navigation "Main navigation"
+- main
+  - heading "Moved the example domain to a new …" [level=1]
+- contentinfo
