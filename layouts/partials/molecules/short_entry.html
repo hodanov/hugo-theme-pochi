@@ -1,5 +1,4 @@
-{{/* One short, in the list (heading "h2") or on its own page (heading
-  "h1", with the share button).
+{{/* One short.
 
   Not a card: the text is shown in full and may hold links of its own, so
   nothing is stretched over the entry. The time it was written is the link
@@ -12,13 +11,19 @@
   The h-entry classes (microformats2) let IndieWeb tools read the entry:
   p-name only when there is a real title, as a note has none.
 
-  Params: page, heading ("h1" | "h2", default "h2"), share (bool).
+  Params:
+  - page
+  - heading: "h1" | "h2" | "h3" (default "h2")
+  - share (bool): the share button (on the short's own page)
+  - current (bool): the short a page is about, among its thread
+  - replies: the thread's follow-ups (in the list), folded into a
+  <details> that opens and closes at once; each is an entry with an h3
 */}}
 {{ $p := .page }}
-{{ $tag := cond (eq .heading "h1") "h1" "h2" }}
+{{ $tag := cond (in (slice "h1" "h3") .heading) .heading "h2" }}
 {{ $name := partial "helpers/page_title.html" $p }}
 {{ $class := cond (ne $p.Title "") "short-title p-name" "u-visually-hidden" }}
-<article class="short h-entry">
+<article class="short h-entry" {{ if .current }}aria-current="true"{{ end }}>
   {{ printf `<%s class="%s">%s</%s>` $tag $class ($name | htmlEscape) $tag | safeHTML }}
   <div class="short-body e-content">
     {{ partial "atoms/content.html" $p }}
@@ -35,4 +40,19 @@
       {{ partial "molecules/share_button.html" $p }}
     {{ end }}
   </div>
+  {{ with .replies }}
+    <details class="short-thread">
+      <summary>
+        {{ partial "atoms/icon.html" (dict "id" "icon-chevron-up") }}
+        {{ T "thread_count" (len .) }}
+      </summary>
+      <ol class="short-thread-list">
+        {{ range . }}
+          <li>
+            {{ partial "molecules/short_entry.html" (dict "page" . "heading" "h3") }}
+          </li>
+        {{ end }}
+      </ol>
+    </details>
+  {{ end }}
 </article>

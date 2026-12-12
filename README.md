@@ -90,6 +90,27 @@ The text of the short.
 
 Give `content/shorts/_index.md` a `title` (the list's heading) and a `description` (shown under it).
 
+A short can follow another one: give it `thread` with the id (bundle name) of the short that starts the thread. Threads are one level deep, so name the first short, not a follow-up. The list shows the first short with its follow-ups folded under it (a `<details>` that opens and closes at once); each short's page shows the whole thread. A short whose `thread` names no such short is shown on its own, with a build warning.
+
+```markdown
+---
+publishDate: 2026-12-12T18:00:00+09:00
+draft: false
+thread: "2026-12-12-1530"
+---
+```
+
+Optional settings:
+
+```yaml
+params:
+  shorts:
+    pagerSize: 20 # shorts per list page (threads count once); default: the site's pagerSize
+    avatar: /image/me.avif # beside the list heading; default: params.profile.profileImage
+```
+
+The list heading shows the avatar and `params.profile.name`, when set.
+
 ### Related posts
 
 The related posts under each post come from Hugo's `.Related`, ranked by the site's `related` config. Hugo's default leaves out posts newer than the one being read, so the newest posts never appear. Recommended:

@@ -180,3 +180,6 @@ other = "{{ .Name }}の一覧へ"
 
 [untitled_post]
 other = "{{ .Date }} の投稿"
+
+[thread_count]
+other = "スレッド（{{ .Count }} 件）"

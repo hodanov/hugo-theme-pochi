@@ -14,6 +14,11 @@ keywords = ["pochi", "hugo", "theme", "example"]
 # error in Lighthouse.
 favicon = "/favicon.svg"
 
+# The avatar beside the shorts list heading (else params.profile.profileImage,
+# which the example site leaves unset so the sidebars stay as they are)
+[params.shorts]
+avatar = "/favicon.svg"
+
 [params.likeApi]
 baseUrl = "http://localhost:9999"
 

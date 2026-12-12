@@ -181,3 +181,7 @@ other = "Back to {{ .Name }}"
 
 [untitled_post]
 other = "Post from {{ .Date }}"
+
+[thread_count]
+one = "{{ .Count }} more in thread"
+other = "{{ .Count }} more in thread"

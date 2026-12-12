@@ -2,8 +2,36 @@
    cards: one surface, entries split by a rule, each shown in full. On its
    own page a short is the usual article card (article.css). */
 
+/* List heading: the author's avatar beside the heading and the name */
+/* The space above stands in for the h1's own margin, which the row
+   removes so the avatar centres on the heading */
+.shorts-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.shorts-avatar {
+  flex: none;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: var(--pochi-radius-full);
+  object-fit: cover;
+}
+
+.shorts-heading h1 {
+  margin-block: 0;
+}
+
+.shorts-author {
+  margin: 0;
+  color: var(--pochi-text-muted);
+  font-size: var(--pochi-step--1);
+}
+
 .shorts-description {
-  margin: 0 0 1rem;
+  margin: 1rem 0;
   color: var(--pochi-text-muted);
 }
 
@@ -21,6 +49,27 @@
   background-color: transparent;
   border-radius: 0;
   box-shadow: none;
+}
+
+/* A thread's follow-ups (inside the <details> below): a rule on the left
+   instead of the card padding */
+.short-thread-list {
+  margin: 0.5rem 0 0;
+  padding: 0 0 0 1rem;
+  list-style: none;
+  border-left: 2px solid var(--pochi-border);
+}
+
+.short-thread-list .short {
+  margin: 0;
+  padding: 0.75rem 0;
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.short-thread-list li + li .short {
+  border-top: 1px solid var(--pochi-border);
 }
 
 .short-list .short + .short {
@@ -49,6 +98,38 @@
 
 .short-body > :last-child {
   margin-bottom: 0;
+}
+
+/* A thread's follow-ups, folded under its first short in the list. The
+   <details> opens and closes at once: nothing here transitions. */
+.short-thread {
+  margin-top: 0.5rem;
+}
+
+.short-thread > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-block-size: var(--pochi-target-min);
+  color: var(--pochi-link);
+  font-size: var(--pochi-step--1);
+  cursor: pointer;
+  list-style: none;
+}
+
+.short-thread > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The chevron points down while closed, up while open */
+.short-thread > summary .icon-chevron-up {
+  inline-size: 1em;
+  block-size: 1em;
+  transform: rotate(180deg);
+}
+
+.short-thread[open] > summary .icon-chevron-up {
+  transform: none;
 }
 
 /* The time (the link to the short's page) and, on that page, the share
@@ -125,6 +206,11 @@
   transform: translateY(-0.35rem);
 }
 
+/* A short's own page in a thread: the short the page is about */
+.short-thread-view .short[aria-current="true"] {
+  border-left: 4px solid var(--pochi-accent);
+}
+
 /* Back to the list, under the short on its own page */
 .short-back {
   margin: 0 0 3rem;
@@ -148,5 +234,9 @@
 
   .short-list .short + .short {
     border-top: 1px solid CanvasText;
+  }
+
+  .short-thread-list {
+    border-left-color: CanvasText;
   }
 }

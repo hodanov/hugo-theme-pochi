@@ -32,6 +32,11 @@ const PAGES = [
     path: "/shorts/2026-01-03-1200/",
     shots: ["375-light", "1280-light"],
   },
+  {
+    id: "short-thread",
+    path: "/shorts/2026-01-05-0900/",
+    shots: ["375-light", "1280-light", "1280-dark"],
+  },
 ];
 
 for (const { id, path, waitFor, shots } of PAGES) {

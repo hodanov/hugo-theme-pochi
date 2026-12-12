@@ -21,7 +21,7 @@ test.describe("P-11 Search index", () => {
     }
 
     const shorts = data.filter((entry) => entry.section === "shorts");
-    expect(shorts).toHaveLength(5);
+    expect(shorts).toHaveLength(8);
     const untitled = shorts.find((entry) =>
       entry.permalink.endsWith("/shorts/2026-01-01-0900/"),
     );

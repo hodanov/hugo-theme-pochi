@@ -8,6 +8,24 @@ const { test, expect } = require("./fixtures");
 const path = (href, baseURL) => new URL(href, baseURL).pathname;
 
 test.describe("P-13 Shorts list", () => {
+  // Top-level entries only: a thread's follow-ups sit inside its first
+  // short (P-15)
+  const ENTRIES = ".short-list > .short";
+  const permalinks = (entries, baseURL) =>
+    entries.evaluateAll(
+      (els, base) =>
+        els.map(
+          (el) =>
+            new URL(
+              el
+                .querySelector(":scope > .short-meta .short-permalink")
+                .getAttribute("href"),
+              base,
+            ).pathname,
+        ),
+      baseURL,
+    );
+
   test("lists shorts newest first, in full, with the time as the permalink", async ({
     page,
     baseURL,
@@ -21,28 +39,25 @@ test.describe("P-13 Shorts list", () => {
     );
 
     // The example site pages by 3
-    const entries = page.locator(".short-list .short");
+    const entries = page.locator(ENTRIES);
     await expect(entries).toHaveCount(3);
-
-    const links = entries.locator("a.short-permalink");
-    const hrefs = await links.evaluateAll((els) =>
-      els.map((el) => el.getAttribute("href")),
-    );
-    expect(hrefs.map((href) => path(href, baseURL))).toEqual([
+    expect(await permalinks(entries, baseURL)).toEqual([
+      "/shorts/2026-01-06-0800/",
       "/shorts/2026-01-04-2100/",
       "/shorts/2026-01-03-1200/",
-      "/shorts/2026-01-02-0800/",
     ]);
 
     // The time as written (with its own offset), to the minute
-    const time = links.first().locator("time");
+    const time = entries
+      .nth(1)
+      .locator(":scope > .short-meta .short-permalink time");
     await expect(time).toHaveText("2026-01-04 21:00");
     await expect(time).toHaveAttribute("datetime", "2026-01-04T21:00:00+09:00");
 
     // The body is there in full, code block included
-    await expect(entries.nth(1).locator("pre code")).toContainText(
-      "du -ah . | sort -rh",
-    );
+    await expect(
+      entries.nth(2).locator(":scope > .short-body pre code"),
+    ).toContainText("du -ah . | sort -rh");
 
     // Not cards: no link stretched over the entry
     await expect(entries.locator(".post-card-link")).toHaveCount(0);
@@ -51,17 +66,17 @@ test.describe("P-13 Shorts list", () => {
   test("every entry has a heading; a titled one shows it", async ({ page }) => {
     await page.goto("/shorts/");
 
-    const titled = page.locator(".short", {
-      has: page.locator("h2", { hasText: "A Titled Short" }),
-    });
-    await expect(titled.locator("h2")).toBeVisible();
-    await expect(titled.locator("h2")).not.toHaveClass(/u-visually-hidden/);
-
     // Without a title the heading is for screen readers only, and is the
     // start of the text
-    const code = page.locator(".short").nth(1).locator("h2");
+    const code = page.locator(ENTRIES).nth(2).locator(":scope > h2");
     await expect(code).toHaveClass(/u-visually-hidden/);
     await expect(code).toHaveText(/^Handy one-liner for listing/);
+
+    await page.goto("/shorts/page/2/");
+    const titled = page.locator(ENTRIES).first().locator(":scope > h2");
+    await expect(titled).toHaveText("A Titled Short");
+    await expect(titled).toBeVisible();
+    await expect(titled).not.toHaveClass(/u-visually-hidden/);
   });
 
   test("older shorts are on page 2, with links in the body intact", async ({
@@ -75,23 +90,23 @@ test.describe("P-13 Shorts list", () => {
     await expect(next.first()).toBeVisible();
 
     await page.goto("/shorts/page/2/");
-    const entries = page.locator(".short-list .short");
-    await expect(entries).toHaveCount(2);
+    const entries = page.locator(ENTRIES);
+    await expect(entries).toHaveCount(3);
+    expect(await permalinks(entries, baseURL)).toEqual([
+      "/shorts/2026-01-02-0800/",
+      "/shorts/2026-01-01-1830/",
+      "/shorts/2026-01-01-0900/",
+    ]);
     await expect(entries.locator("time")).toHaveText([
+      "2026-01-02 08:00",
       "2026-01-01 18:30",
       "2026-01-01 09:00",
     ]);
 
-    const inBody = entries.nth(1).locator(".short-body a");
+    const inBody = entries.nth(2).locator(".short-body a");
     // (the typographer curls the apostrophe)
     await expect(inBody).toHaveText(/^the registrar.s guide$/);
     expect(await inBody.getAttribute("href")).toBe("https://example.com/guide");
-    expect(
-      path(
-        await entries.nth(1).locator("a.short-permalink").getAttribute("href"),
-        baseURL,
-      ),
-    ).toBe("/shorts/2026-01-01-0900/");
   });
 
   test("the list links its own feed", async ({ page, baseURL }) => {
@@ -124,7 +139,8 @@ test.describe("P-13 Shorts feeds", () => {
     const xml = await res.text();
 
     const shorts = items(xml);
-    expect(shorts).toHaveLength(5);
+    // Every short, follow-ups in a thread included
+    expect(shorts).toHaveLength(8);
     for (const item of shorts) {
       expect(item).toMatch(/<title>[^<\s][^<]*<\/title>/);
       expect(item).toContain("/shorts/");
