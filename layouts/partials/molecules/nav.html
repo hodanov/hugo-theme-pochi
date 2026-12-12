@@ -23,6 +23,10 @@
       >
       <div class="menu-global-nav-container">
         <ul id="menu-global-nav">
+          {{/* aria-current comes from helpers/menu_current.html, put in a
+            variable before the <a>: a `with partial` inside the tag prints
+            ZgotmplZ when the helper returns "" (lint:html fails on it).
+          */}}
           {{ range $i, $item := .Site.Menus.main }}
             {{ if .HasChildren }}
               {{/* Disclosure navigation (WAI-ARIA APG): the link goes to the
@@ -31,9 +35,10 @@
               */}}
               {{ $listId := printf "nav-submenu-%d" $i }}
               <li class="dropdown">
+                {{ $current := partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
                 <a
                   href="{{ .URL | relLangURL }}"
-                  {{ with partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
+                  {{ with $current }}
                     aria-current="{{ . }}"
                   {{ end }}
                   >{{ .Name }}</a
@@ -51,9 +56,10 @@
                 <ul class="dropdown-list" id="{{ $listId }}">
                   {{ range .Children }}
                     <li>
+                      {{ $current := partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
                       <a
                         href="{{ .URL | relLangURL }}"
-                        {{ with partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
+                        {{ with $current }}
                           aria-current="{{ . }}"
                         {{ end }}
                         >{{ .Name }}</a
@@ -64,9 +70,10 @@
               </li>
             {{ else }}
               <li>
+                {{ $current := partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
                 <a
                   href="{{ .URL | relLangURL }}"
-                  {{ with partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
+                  {{ with $current }}
                     aria-current="{{ . }}"
                   {{ end }}
                   >{{ .Name }}</a
