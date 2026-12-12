@@ -1,17 +1,26 @@
 name: Auto Merge Dependency PRs
 
+# pull_request (not pull_request_target): Dependabot PRs run with a token whose
+# scopes come from `permissions:` below, and no fork code ever gets a write
+# token. PRs opened by GITHUB_TOKEN (vendor_auto_update.yml) start no workflow,
+# so those are merged by hand.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   dependabot:
+    name: Approve and auto-merge Dependabot PRs
     runs-on: ubuntu-latest
-    if: github.actor == 'dependabot[bot]'
+    timeout-minutes: 5
+    # The PR author, not github.actor: the actor is whoever last pushed or
+    # re-ran, so it can be dependabot[bot] on a PR someone else opened.
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      contents: write # enable auto-merge
+      pull-requests: write # approve the PR
     steps:
       - name: Fetch Dependabot metadata
         id: metadata
@@ -30,22 +39,6 @@ jobs:
 
       - name: Enable auto-merge (squash)
         if: steps.metadata.outputs.update-type != 'version-update:semver-major' && !contains(steps.metadata.outputs.dependency-names, '@playwright/test')
-        run: gh pr merge "$PR_URL" --auto --squash
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  vendor:
-    runs-on: ubuntu-latest
-    if: github.actor == 'github-actions[bot]'
-    steps:
-      - name: Approve PR
-        run: gh pr review "$PR_URL" --approve
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Enable auto-merge (squash)
         run: gh pr merge "$PR_URL" --auto --squash
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
