@@ -1,8 +1,9 @@
 const { test, expect } = require("./fixtures");
 
 test.describe("F-06 Pagination", () => {
+  // The posts list is paged (the home page shows the latest few only)
   test("navigates to next page", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/posts/");
 
     await expect(page.locator(".main-content")).toBeVisible();
 

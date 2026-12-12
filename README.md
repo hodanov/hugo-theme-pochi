@@ -70,9 +70,36 @@ Set `ALLOWED_ORIGIN` in `wrangler.toml` to match your blog domain for CORS prote
 
 Set `params.mainSections` (for example `[posts]`). It picks what the home page, the archives, the related posts and the home feed list; when it is unset, Hugo picks the section with the most pages, which changes as sections grow.
 
+### Home page
+
+The home page is a hub in one column, without sidebars or pagination. From the top:
+
+1. The site's title (the page's h1), its `params.description` and the links of the `home` menu. The first link is the main action and is filled with the accent color.
+2. The latest posts from `mainSections`, then a link to the first section's list (for example `/posts/`), which has every post, paged, with the sidebars.
+3. The latest shorts, when there are any, then a link to `/shorts/`.
+4. The search form and the categories, most posts first, with their counts.
+5. `params.profile`, when set.
+
+```yaml
+menus:
+  home:
+    - name: Read the blog
+      url: /posts/
+      weight: 1
+    - name: About this website
+      url: /about-this-website/
+      weight: 2
+params:
+  home:
+    posts: 5 # latest posts (default 5)
+    shorts: 3 # latest shorts; a thread counts once (default 3)
+```
+
+Menus set under a language replace the site's menus for that language, `main` included, so a language with menus of its own lists `home` there too. Give the posts section a `content/posts/_index.md` with a `title`, as the list's heading. The categories are named by their title too (`content/categories/<name>/_index.md`).
+
 ### Shorts
 
-Notes too small for a post go in `content/shorts/`, one bundle each, named by the time they were written. Only `publishDate` is needed; a title is optional. They get a list at `/shorts/` with each short in full, a page each, and a feed of their own (`/shorts/index.xml`), and stay out of the home page, archives, related posts and the home feed.
+Notes too small for a post go in `content/shorts/`, one bundle each, named by the time they were written. Only `publishDate` is needed; a title is optional. They get a list at `/shorts/` with each short in full, a page each, and a feed of their own (`/shorts/index.xml`), and stay out of the post lists, archives, related posts and the home feed. The home page shows the latest few in a section of their own.
 
 ```yaml
 permalinks:

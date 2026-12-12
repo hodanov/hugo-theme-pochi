@@ -1,6 +1,7 @@
-<h2 class="widgettitle" id="sidebar-profile-heading">
-  <span>{{ T "about_me" }}</span>
-</h2>
+{{/* The author (params.profile): image, name, introduction and links. The
+  caller gives the heading: the sidebars a widget title, the home page a
+  section heading.
+*/}}
 <div class="textwidget custom-html-widget">
   <div class="profile-flex-box">
     {{ if and (.ProfileImage) (ne .ProfileImage "") }}

@@ -1,47 +1,27 @@
 {{ define "main" }}
-  <main id="main-content" class="main-content{{ if eq (.Ancestors | len) 0 }} margin-top{{ end }}">
-    {{ if ne (.Ancestors | len) 0 }}
-      {{ partial "molecules/breadcrumbs.html" . }}
-    {{ end }}
+  {{/* Sections, terms and taxonomies. The home page has a template of its
+    own (home.html).
+  */}}
+  <main id="main-content" class="main-content">
+    {{ partial "molecules/breadcrumbs.html" . }}
     <div class="l-container">
       <div class="l-shell l-shell--list">
         <div id="contents">
-          {{ if .IsHome }}
-            <h1 class="u-visually-hidden">{{ .Site.Title }}</h1>
-          {{ else }}
-            <h1>{{ .Title }}</h1>
-            {{/* A tag or category says how many posts it holds and, from
-              its _index.md, what it is about */}}
-            {{ if eq .Kind "term" }}
-              <p class="term-count">{{ T "term_count" (len .Pages) }}</p>
-              {{ with .Description }}
-                <p class="term-description">{{ . }}</p>
-              {{ end }}
+          <h1>{{ .Title }}</h1>
+          {{/* A tag or category says how many posts it holds and, from its
+            _index.md, what it is about */}}
+          {{ if eq .Kind "term" }}
+            <p class="term-count">{{ T "term_count" (len .Pages) }}</p>
+            {{ with .Description }}
+              <p class="term-description">{{ . }}</p>
             {{ end }}
           {{ end }}
           <div class="article-list">
-            {{ $paginator := slice }}
-            {{ if .IsHome }}
-              {{/* Use site.Params.mainSections to pick sections for the homepage list. Default covers common names. */}}
-              {{ $mainSections := or .Site.Params.mainSections (slice "post" "posts") }}
-              {{ $paginator = .Paginate (where .Site.RegularPages "Section" "in" $mainSections) }}
-            {{ else }}
-              {{ $paginator = .Paginate .Pages }}
-            {{ end }}
-            {{ $pages := $paginator.Pages }}
-            {{ $pageNo := $paginator.PageNumber }}
-            {{ if and .IsHome (eq $pageNo 1) }}
-              {{ range $i, $p := $pages }}
-                {{ if eq $i 0 }}
-                  {{ partial "organisms/list_of_posts.html" (dict "page" $p "priority" true) }}
-                {{ else }}
-                  {{ partial "organisms/list_of_posts.html" (dict "page" $p "priority" false) }}
-                {{ end }}
-              {{ end }}
-            {{ else }}
-              {{ range $pages }}
-                {{ partial "organisms/list_of_posts.html" (dict "page" . "priority" false) }}
-              {{ end }}
+            {{ $paginator := .Paginate .Pages }}
+            {{/* The first card of the first page holds the likely LCP image */}}
+            {{ $first := eq $paginator.PageNumber 1 }}
+            {{ range $i, $p := $paginator.Pages }}
+              {{ partial "organisms/list_of_posts.html" (dict "page" $p "priority" (and $first (eq $i 0))) }}
             {{ end }}
             <div class="pagination-index">
               {{ partial "molecules/pagination.html" . }}

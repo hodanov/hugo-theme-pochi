@@ -1,122 +1,174 @@
 const { test, expect } = require("./fixtures");
 
+// The home page is a hub (layouts/home.html), one column, top to bottom:
+// what the site is (h1, description, the "home" menu's links), the latest
+// posts and shorts (a few of each, then a link to the rest), a way to find
+// posts (search, categories) and who writes them (the profile). The full,
+// paged list of posts is /posts/ (P-02).
+
+const path = (href, baseURL) => new URL(href, baseURL).pathname;
+
 test.describe("P-01 Home", () => {
-  // Only mainSections (posts) are listed: shorts have a list of their own
-  test("home lists posts only, not shorts", async ({ page }) => {
+  test("introduces the site: a visible h1, the description and two links", async ({
+    page,
+    baseURL,
+  }) => {
     await page.goto("/");
-    await expect(page.locator(".short")).toHaveCount(0);
-    const hrefs = await page
+    const intro = page.locator(".home-intro");
+
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(intro.locator("h1")).toBeVisible();
+    await expect(intro.locator("h1")).toHaveText("Pochi Example");
+    await expect(intro.locator(".home-lead")).toHaveText(
+      "Pochi example site for theme E2E tests.",
+    );
+
+    // The "home" menu, in its order; the first is the main action
+    const actions = intro.locator(".home-actions a");
+    await expect(actions).toHaveText(["Read the posts", "About"]);
+    expect(path(await actions.nth(0).getAttribute("href"), baseURL)).toBe(
+      "/posts/",
+    );
+    expect(path(await actions.nth(1).getAttribute("href"), baseURL)).toBe(
+      "/page/about/",
+    );
+    await expect(actions.nth(0)).toHaveClass(/home-action--primary/);
+    await expect(actions.nth(1)).not.toHaveClass(/home-action--primary/);
+    // Easy to tap (WCAG 2.5.8, the theme's 44px)
+    for (const action of await actions.all()) {
+      expect((await action.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test("lists the latest five posts, newest first, then links to all of them", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto("/");
+    const section = page.getByRole("region", { name: "Latest posts" });
+
+    // Cards titled by h3, under the section's h2
+    await expect(section.locator(".post-card h3")).toHaveText([
+      "Pagination Post 5",
+      "Pagination Post 4",
+      "Pagination Post 3",
+      "Pagination Post 2",
+      "Pagination Post 1",
+    ]);
+    const hrefs = await section
       .locator(".post-card-link")
       .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
-    expect(hrefs.length).toBeGreaterThan(0);
     for (const href of hrefs) expect(href).not.toContain("/shorts/");
+
+    // The first card's thumbnail is the likely LCP image
+    await expect(
+      section.locator(".post-row").first().locator("img").first(),
+    ).toHaveAttribute("fetchpriority", "high");
+
+    const all = section.getByRole("link", { name: "All posts" });
+    expect(path(await all.getAttribute("href"), baseURL)).toBe("/posts/");
   });
 
-  test("home shows main content and at least one post card", async ({
+  test("shows the latest three shorts, threads folded, then links to all of them", async ({
     page,
+    baseURL,
   }) => {
     await page.goto("/");
+    const section = page.getByRole("region", { name: "Latest shorts" });
 
-    await expect(page.locator(".main-content")).toBeVisible();
-    await expect(page).toHaveTitle(/.+/);
-
-    const cards = page.locator(".post-row");
-    await expect(cards.first()).toBeVisible();
-    const count = await cards.count();
-    expect(count).toBeGreaterThan(0);
-  });
-
-  // Card pattern: the title is the only link (so its name is the title),
-  // and its ::after makes the whole card clickable
-  test("card's link is the title and the whole card is clickable", async ({
-    page,
-  }) => {
-    await page.goto("/");
-
-    const card = page.locator(".post-row").first();
-    // The tag chips are links of their own; the card's link is the title
-    const links = card.locator(".post-card-link");
-    await expect(links).toHaveCount(1);
-    const title = await card.locator("h2").innerText();
-    await expect(links.first()).toHaveAccessibleName(title);
-    // The thumbnail does not repeat the title
-    await expect(card.locator("img").first()).toHaveAttribute("alt", "");
-
-    // Permalinks carry the build's host; compare the path
-    const path = new URL(await links.first().getAttribute("href")).pathname;
-    // Click on the excerpt, away from the title. The link's ::after covers
-    // it, so a locator click would refuse; click the spot with the mouse.
-    const box = await card.locator(".post-excerpt").boundingBox();
-    await Promise.all([
-      page.waitForURL((url) => url.pathname === path),
-      page.mouse.click(box.x + box.width / 2, box.y + box.height / 2),
+    // First shorts only (and one whose thread is gone), newest first, as
+    // on the shorts list
+    const entries = section.locator(".short-list > .short");
+    const permalinks = await entries.evaluateAll((els) =>
+      els.map((el) =>
+        el
+          .querySelector(":scope > .short-meta .short-permalink")
+          .getAttribute("href"),
+      ),
+    );
+    expect(permalinks.map((href) => path(href, baseURL))).toEqual([
+      "/shorts/2026-01-06-0800/",
+      "/shorts/2026-01-04-2100/",
+      "/shorts/2026-01-03-1200/",
     ]);
+    await expect(entries.locator(":scope > h3")).toHaveCount(3);
+
+    // A thread's follow-ups are folded under its first short, one level
+    // down (h4)
+    const thread = entries.nth(2).locator("details.short-thread");
+    await expect(thread).not.toHaveAttribute("open", /.*/);
+    await expect(thread.locator(".short > h4")).toHaveCount(2);
+
+    const all = section.getByRole("link", { name: "All shorts" });
+    expect(path(await all.getAttribute("href"), baseURL)).toBe("/shorts/");
   });
 
-  // Up to three tags, each a link to its tag page above the card's link
-  test("card shows up to three tags that link to their pages", async ({
+  test("finds posts: the search form and the categories with their counts", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto("/");
+    const section = page.getByRole("region", { name: "Find posts" });
+
+    await expect(section.getByRole("search")).toHaveCount(1);
+    // Most posts first
+    const categories = section.locator(".home-categories a");
+    await expect(categories.first()).toHaveText(/^News \(\d+\)$/);
+    expect(path(await categories.first().getAttribute("href"), baseURL)).toBe(
+      "/categories/news/",
+    );
+  });
+
+  test("is one column: no sidebars and no pagination", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page.locator("#sidebar-left, #sidebar, #sidebar-right"),
+    ).toHaveCount(0);
+    // Not paged: /posts/ is. (The build has no /page/2/ any more; the dev
+    // server answers it with the home page, so it is not checked here.)
+    await expect(page.locator(".pagination-index")).toHaveCount(0);
+  });
+
+  test("headings go one level at a time: h1, a h2 per section, h3 per item", async ({
     page,
   }) => {
     await page.goto("/");
-
-    const card = page.locator(".post-row", {
-      has: page.locator("h2", { hasText: "Pagination Post 5" }),
-    });
-    const tags = card.locator(".post-card-tags a");
-    await expect(tags).toHaveCount(3);
-    await expect(tags.first()).toHaveText(/pager/i);
-
-    // A plain click lands on the tag, not on the card's link under it
-    await Promise.all([
-      page.waitForURL((url) => url.pathname === "/tags/pager/"),
-      tags.first().click(),
-    ]);
+    const levels = await page
+      .locator("#contents")
+      .evaluate((el) =>
+        [...el.querySelectorAll("h1, h2, h3, h4, h5, h6")].map((h) =>
+          Number(h.tagName[1]),
+        ),
+      );
+    expect(levels[0]).toBe(1);
+    for (let i = 1; i < levels.length; i++) {
+      expect(levels[i] - levels[i - 1], `heading ${i}`).toBeLessThanOrEqual(1);
+    }
   });
 
-  test("card's excerpt is cut after three lines", async ({ page }) => {
+  // The example site sets no profile for English (so its sidebars stay as
+  // they are); the section is left out
+  test("leaves the profile out when the site has none", async ({ page }) => {
     await page.goto("/");
-
-    const excerpt = page
-      .locator(".post-row", {
-        has: page.locator("h2", { hasText: "Pagination Post 5" }),
-      })
-      .locator(".post-excerpt");
-    const { lines, cut } = await excerpt.evaluate((el) => {
-      const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
-      return {
-        lines: Math.round(el.clientHeight / lineHeight),
-        cut: el.scrollHeight > el.clientHeight,
-      };
-    });
-    expect(lines).toBe(3);
-    expect(cut).toBe(true);
+    await expect(page.locator(".home-profile")).toHaveCount(0);
   });
 });
 
-// Categories and archives stay reachable on a phone: below 768px the list
-// pages show them after the posts.
-test.describe("P-01 Home sidebar on mobile", () => {
-  test.use({ viewport: { width: 375, height: 800 } });
+test.describe("P-01 Home (ja)", () => {
+  test("is in Japanese, with the profile, and without shorts (there are none)", async ({
+    page,
+  }) => {
+    await page.goto("/ja/");
+    await expect(
+      page.getByRole("region", { name: "最新の記事" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "記事を探す" }),
+    ).toBeVisible();
+    await expect(page.locator(".home-shorts")).toHaveCount(0);
 
-  test("categories and archives follow the posts", async ({ page }) => {
-    await page.goto("/");
-    const categories = page.getByRole("complementary", { name: "Categories" });
-    const archives = page.getByRole("complementary", { name: "Archives" });
-    await expect(categories).toBeVisible();
-    await expect(archives).toBeVisible();
-
-    const below = await page.evaluate(() => {
-      const posts = document.querySelector(".article-list");
-      const cats = document.getElementById("sidebar-categories-heading");
-      return (
-        cats.getBoundingClientRect().top > posts.getBoundingClientRect().bottom
-      );
-    });
-    expect(below).toBe(true);
-  });
-
-  test("a post still hides its like / share rail", async ({ page }) => {
-    await page.goto("/posts/p-03-with-toc/");
-    await expect(page.locator("#sidebar-left")).toBeHidden();
+    const profile = page.getByRole("region", { name: "プロフィール" });
+    await expect(profile).toContainText("Pochi");
+    await expect(profile.getByRole("link")).not.toHaveCount(0);
   });
 });

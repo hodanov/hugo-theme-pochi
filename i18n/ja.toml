@@ -183,3 +183,16 @@ other = "{{ .Date }} の投稿"
 
 [thread_count]
 other = "スレッド（{{ .Count }} 件）"
+
+# Home page (home.html)
+[latest_shorts]
+other = "最新のショート"
+
+[all_posts]
+other = "すべての記事"
+
+[all_shorts]
+other = "すべてのショート"
+
+[find_posts]
+other = "記事を探す"

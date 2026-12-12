@@ -61,6 +61,18 @@ name = "Tags"
 url = "/tags/"
 weight = 2
 
+# The home page's links (home.html); the first is the main action. Japanese
+# uses them too: menus set for a language replace these for it, main included.
+[[menus.home]]
+name = "Read the posts"
+url = "/posts/"
+weight = 1
+
+[[menus.home]]
+name = "About"
+url = "/page/about/"
+weight = 2
+
 [languages]
 [languages.en]
 label = "English"
@@ -71,6 +83,17 @@ weight = 1
 label = "日本語"
 locale = "ja"
 weight = 2
+
+# A profile for Japanese only: the home page shows it (P-01), while the
+# English sidebars stay without one
+[languages.ja.params.profile]
+name = "Pochi"
+introduction = "Pochi テーマのサンプルサイトを書いている人。テーマの E2E テストのために、プロフィールを置いている。"
+profileImage = "/favicon.svg"
+
+[[languages.ja.params.profile.links]]
+name = "GitHub"
+link = "https://github.com/"
 
 [markup.goldmark.renderer]
 unsafe = true

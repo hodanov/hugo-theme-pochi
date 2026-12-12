@@ -93,11 +93,12 @@
   margin-top: 1rem;
 }
 
-.article-list h2 {
+/* A card's title: h2 in a list, h3 under a section heading (home) */
+.article-list :is(h2, h3) {
   transition: var(--pochi-transition-interactive);
 }
 
-.article-list .post-card h2,
+.article-list .post-card :is(h2, h3),
 .mymenu-related .text {
   font-size: var(--pochi-step-2);
   margin: 0;
@@ -106,7 +107,7 @@
 }
 
 @media (hover: hover) {
-  .article-list .post-card:hover h2,
+  .article-list .post-card:hover :is(h2, h3),
   .mymenu-related .related-card:hover .post-card-link {
     color: var(--pochi-link);
     transition-duration: var(--pochi-duration-hover-in);

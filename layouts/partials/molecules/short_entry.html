@@ -13,14 +13,18 @@
 
   Params:
   - page
-  - heading: "h1" | "h2" | "h3" (default "h2")
+  - heading: "h1" | "h2" | "h3" | "h4" (default "h2")
+  - replyHeading: "h3" | "h4", for the follow-ups (default "h3"; "h4" when
+  the entries are h3, as on the home page)
   - share (bool): the share button (on the short's own page)
   - current (bool): the short a page is about, among its thread
   - replies: the thread's follow-ups (in the list), folded into a
-  <details> that opens and closes at once; each is an entry with an h3
+  <details> that opens and closes at once; each is an entry headed by
+  replyHeading
 */}}
 {{ $p := .page }}
-{{ $tag := cond (in (slice "h1" "h3") .heading) .heading "h2" }}
+{{ $tag := cond (in (slice "h1" "h3" "h4") .heading) .heading "h2" }}
+{{ $replyTag := cond (eq .replyHeading "h4") "h4" "h3" }}
 {{ $name := partial "helpers/page_title.html" $p }}
 {{ $class := cond (ne $p.Title "") "short-title p-name" "u-visually-hidden" }}
 <article class="short h-entry" {{ if .current }}aria-current="true"{{ end }}>
@@ -49,7 +53,7 @@
       <ol class="short-thread-list">
         {{ range . }}
           <li>
-            {{ partial "molecules/short_entry.html" (dict "page" . "heading" "h3") }}
+            {{ partial "molecules/short_entry.html" (dict "page" . "heading" $replyTag) }}
           </li>
         {{ end }}
       </ol>

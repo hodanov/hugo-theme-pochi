@@ -2,6 +2,10 @@
 {{ $isPrio := .priority | default false }}
 {{ $priority := "" }}
 {{ if $isPrio }}{{ $priority = "high" }}{{ end }}
+{{/* The title's heading: h2 in a list, h3 under a section heading (the
+  home page)
+*/}}
+{{ $heading := cond (eq .heading "h3") "h3" "h2" }}
 {{/* Card: the title is the card's link, and its ::after covers the card so
   the whole card stays clickable (article-list.css). The thumbnail is
   decorative; the title names the link. Up to three tags sit above the
@@ -29,9 +33,9 @@
       </div>
     {{ end }}
     <div class="post-title">
-      <h2>
-        <a class="post-card-link" href="{{ $p.Permalink }}">{{ $p.Title }}</a>
-      </h2>
+      {{ printf "<%s>" $heading | safeHTML }}
+      <a class="post-card-link" href="{{ $p.Permalink }}">{{ $p.Title }}</a>
+      {{ printf "</%s>" $heading | safeHTML }}
     </div>
     <div class="post-meta">
       {{ partial "molecules/post_meta_date.html" $p }}

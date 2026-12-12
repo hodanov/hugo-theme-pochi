@@ -1,7 +1,7 @@
 - banner
   - navigation "Main navigation"
 - main
-  - heading "Pochi Example" [level=1]
+  - heading "Posts" [level=1]
   - heading "Pagination Post 2" [level=2]
   - heading "Pagination Post 1" [level=2]
   - heading "Lightbox Test" [level=2]

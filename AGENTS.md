@@ -81,7 +81,7 @@ Existing findings are recorded as counts, and every check must match its baselin
 ### Template layer (`layouts/`)
 
 - `_default/baseof.html` — base skeleton; blocks: `header`, `main`, `footer`
-- Page types: `_default/single.html`, `_default/list.html`, `_default/terms.html`, `_default/search.html`, `posts/single.html`, `shorts/list.html`, `shorts/single.html`, `archives/list.html`, `404.html`
+- Page types: `home.html`, `_default/single.html`, `_default/list.html`, `_default/terms.html`, `_default/search.html`, `posts/single.html`, `shorts/list.html`, `shorts/single.html`, `archives/list.html`, `404.html`
 - Feeds: `_default/rss.xml` (Hugo's built-in one with the changes listed at its top; the home feed holds mainSections only)
 - Partials follow atomic design: `atoms/`, `molecules/`, `organisms/`, `core/`, `head/`
 - **PJAX contract**: every page must render exactly one `.main-content` wrapper. PJAX swaps this node during navigation.
@@ -115,6 +115,10 @@ Notes too small for a post, kept apart from the posts. A short needs only `publi
 - **List heading**: `params.shorts.avatar` (else `params.profile.profileImage`), decorative (`alt=""`), beside the h1 and `params.profile.name`. Paged by `params.shorts.pagerSize`, else the site's `pagerSize`.
 - **Times** are shown as written (`2006-01-02 15:04`, with the offset in the front matter), not in the build machine's zone: several shorts can share a day.
 - Shorts have no likes, comments, table of contents or related posts; their like and comment keys (bundle name `index`) would collide.
+
+### Home page (`home.html`)
+
+A hub in one column (`l-shell--single`), no sidebars or pagination; the paged list of posts is the first main section's (`_default/list.html`). Its parts, each a `<section aria-labelledby>` named by its h2, in the order of what visitors come for (plan: `docs/plan/2026-12-12_home-redesign.md`): the intro (site title as the only h1, `params.description`, the `home` menu with the first link as the main action), the latest posts (`params.home.posts`, 5) and shorts (`params.home.shorts`, 3; first shorts with follow-ups folded, as in `shorts/list.html`), each ending with a link to the rest, then search and categories (`ByCount`), then `params.profile`. Items sit one heading level below their section: cards get `heading: "h3"` (`organisms/list_of_posts.html`), shorts `heading: "h3"` and `replyHeading: "h4"` (`molecules/short_entry.html`). `molecules/profile.html` prints no heading; its callers (the sidebars, the home page) give one. Styles are in `css/components/home.css`.
 
 ### Markdown image size hints
 
