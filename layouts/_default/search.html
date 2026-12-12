@@ -36,7 +36,13 @@
               </ul>
             </div>
             <div class="search-loading">{{ T "loading" }}</div>
-            {{/* Same card as organisms/list_of_posts.html */}}
+            {{/* Same card as organisms/list_of_posts.html. A short is marked
+              with its section's name (the menu's) and shows when it was
+              written only, as on the shorts list: main.js sets "short" and
+              leaves "lastmod" empty for one.
+            */}}
+            {{ $shorts := "" }}
+            {{ with site.GetPage "/shorts" }}{{ $shorts = .Title }}{{ end }}
             <script id="search-result-template" type="text/x-js-template">
               <div class="post-row" id="summary-${key}">
                 <div class="post-card">
@@ -46,12 +52,17 @@
                   <div class="post-meta">
                     <div class="post-info">
                       <div class="kiji-date">
+                        ${isset short}
+                        <span class="search-result-section">{{ $shorts }}</span>
+                        <span aria-hidden="true">|</span>
+                        ${end}
                         <time datetime="${publishDate}">
                           <span class="u-visually-hidden">{{ T "published" }}</span>
                           {{- partial "atoms/icon.html" (dict "id" "icon-pencil") }}
                           <span aria-hidden="true">:</span>
                           ${publishDate}
                         </time>
+                        ${isset lastmod}
                         <span aria-hidden="true">|</span>
                         <time datetime="${lastmod}">
                           <span class="u-visually-hidden">{{ T "updated" }}</span>
@@ -59,6 +70,7 @@
                           <span aria-hidden="true">:</span>
                           ${lastmod}
                         </time>
+                        ${end}
                       </div>
                     </div>
                   </div>

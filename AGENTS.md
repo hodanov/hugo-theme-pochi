@@ -102,11 +102,14 @@ Semantic color tokens pick their light and dark values with `light-dark()`, whic
 
 Client-side via Fuse.js. Index served as `index.json` from Hugo's output (every regular page, with its `section`). Search form reads `data-index-url` attribute for the index URL.
 
+Results are filled into the `#search-result-template` card in `_default/search.html` by `render()` in `main.js`: `${key}` takes a value, HTML-escaped, and `${isset key} … ${end}` (may span lines, not nested) is kept only when the value is truthy. A short is marked with the shorts section's title (the menu's name) and shows its publish date only, as on the shorts list.
+
 ### Shorts (`content/shorts/`)
 
 Notes too small for a post, kept apart from the posts. A short needs only `publishDate` (and `draft`); the title is optional. The section stays out of `mainSections`, so the home page, archives, related posts and the home feed list posts only; shorts have their own list (`shorts/list.html`, a stream of full entries), page (`shorts/single.html`) and feed (`/shorts/index.xml`, whole text per item). Their JSON-LD is a `SocialMediaPosting`.
 
 - **Page names**: a page may have no title, so name pages with `partial "helpers/page_title.html" .` (the title, else the start of the text, else "Post from <date>"), not `.Title`, wherever a name is printed: `<title>`, SNS cards, JSON-LD, breadcrumbs, the share button, feeds and the search index.
+- **Feed names**: `helpers/document_title.html` (the site title on the home page, else "<page name> | <site title>") names the page's `<title>`, its feed's channel and the `<link rel="alternate">` to the feed alike; the channel description is the page's `head/description.html`. No feed says "Recent content in … on …".
 - **Entries are not cards** (`molecules/short_entry.html`): the text is in full and may hold links, so nothing is stretched over it; the time is the link to the short's page. Every entry has a heading: the title when there is one, else the page name for screen readers only (`u-visually-hidden`).
 - **Threads**: `thread: <id>` (the bundle name, `.File.ContentBaseName`) makes a short follow the short with that id, one level deep. `helpers/short_threads.html` (call it with `partialCached … site.Language.Lang`) finds the first shorts and the orphans (a `thread` naming no first short: shown on their own, with a `warnf`); `helpers/short_thread.html` gives a short's root and follow-ups. The list pages count first shorts only and fold the follow-ups into a `<details>` that opens and closes with no transition (the chevron flips at once). A short's page shows the whole thread, the short itself as the only h1 with `aria-current="true"` and the share button.
 - **List heading**: `params.shorts.avatar` (else `params.profile.profileImage`), decorative (`alt=""`), beside the h1 and `params.profile.name`. Paged by `params.shorts.pagerSize`, else the site's `pagerSize`.

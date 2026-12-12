@@ -1,0 +1,9 @@
+{{/* The name of a page with the site's, for <title> and for the page's feed
+  (its channel title and the <link> to it): the site title on the home page,
+  else "<page name> | <site title>" (helpers/page_title.html).
+*/}}
+{{- $title := site.Title -}}
+{{- if not .IsHome -}}
+  {{- $title = printf "%s | %s" (partial "helpers/page_title.html" .) site.Title -}}
+{{- end -}}
+{{- return $title -}}

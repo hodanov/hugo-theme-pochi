@@ -46,4 +46,23 @@ test.describe("F-04/05 Search", () => {
       /一致する結果はありません|No matches found/,
     );
   });
+
+  // A short in the results is marked with its section's name, and shows
+  // when it was written only, as on the shorts list. A post is as before.
+  test("a short in the results is marked as one", async ({ page }) => {
+    // "heading" is in a post and in a short ("A Titled Short")
+    await page.goto("/search/?q=heading");
+    const rows = page.locator("#search-results .post-row");
+    const toShort = page.locator('.post-card-link[href*="/shorts/"]');
+    const short = rows.filter({ has: toShort }).first();
+    const post = rows.filter({ hasNot: toShort }).first();
+
+    await expect(short).toContainText("A Titled Short");
+    await expect(short.locator(".search-result-section")).toHaveText("Shorts");
+    await expect(short.locator("time")).toHaveCount(1);
+
+    await expect(post).toBeVisible();
+    await expect(post.locator(".search-result-section")).toHaveCount(0);
+    await expect(post.locator("time")).toHaveCount(2);
+  });
 });
