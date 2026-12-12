@@ -1,0 +1,38 @@
+{{/* One short, in the list (heading "h2") or on its own page (heading
+  "h1", with the share button).
+
+  Not a card: the text is shown in full and may hold links of its own, so
+  nothing is stretched over the entry. The time it was written is the link
+  to its page, as on microblogs.
+
+  A short need not have a title. With one, it is the visible heading;
+  without, the heading is the start of the text (helpers/page_title.html)
+  for screen readers only, so every entry can still be reached by heading.
+
+  The h-entry classes (microformats2) let IndieWeb tools read the entry:
+  p-name only when there is a real title, as a note has none.
+
+  Params: page, heading ("h1" | "h2", default "h2"), share (bool).
+*/}}
+{{ $p := .page }}
+{{ $tag := cond (eq .heading "h1") "h1" "h2" }}
+{{ $name := partial "helpers/page_title.html" $p }}
+{{ $class := cond (ne $p.Title "") "short-title p-name" "u-visually-hidden" }}
+<article class="short h-entry">
+  {{ printf `<%s class="%s">%s</%s>` $tag $class ($name | htmlEscape) $tag | safeHTML }}
+  <div class="short-body e-content">
+    {{ partial "atoms/content.html" $p }}
+  </div>
+  <div class="short-meta">
+    <a class="short-permalink u-url" href="{{ $p.RelPermalink }}"
+      ><time
+        class="dt-published"
+        datetime="{{ $p.PublishDate.Format "2006-01-02T15:04:05Z07:00" }}"
+        >{{ $p.PublishDate.Format "2006-01-02 15:04" }}</time
+      ></a
+    >
+    {{ if .share }}
+      {{ partial "molecules/share_button.html" $p }}
+    {{ end }}
+  </div>
+</article>

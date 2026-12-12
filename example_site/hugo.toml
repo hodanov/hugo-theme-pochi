@@ -27,6 +27,10 @@ provider = "disqus"
 [outputs]
 home = ["HTML", "JSON", "RSS"]
 
+# Shorts are named by their bundle (the time they were written), not a slug
+[permalinks]
+shorts = "/shorts/:contentbasename/"
+
 [menus]
 [[menus.main]]
 name = "About"

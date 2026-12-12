@@ -1,0 +1,9 @@
+- banner
+  - navigation "Main navigation"
+- main
+  - heading "Shorts" [level=1]
+  - heading "Post from 2026-01-04 21:00" [level=2]
+  - heading "Handy one-liner for listing the largest …" [level=2]
+  - heading "A Titled Short" [level=2]
+  - navigation "Pagination"
+- contentinfo

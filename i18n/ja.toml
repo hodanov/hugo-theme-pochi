@@ -174,3 +174,9 @@ other = "タグ"
 
 [search_help_archives]
 other = "アーカイブ"
+
+[back_to_list]
+other = "{{ .Name }}の一覧へ"
+
+[untitled_post]
+other = "{{ .Date }} の投稿"

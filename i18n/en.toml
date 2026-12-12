@@ -175,3 +175,9 @@ other = "Tags"
 
 [search_help_archives]
 other = "Archives"
+
+[back_to_list]
+other = "Back to {{ .Name }}"
+
+[untitled_post]
+other = "Post from {{ .Date }}"

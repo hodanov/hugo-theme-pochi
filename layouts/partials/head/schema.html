@@ -1,7 +1,8 @@
 {{/* JSON-LD. Keys without a value are left out, since Google flags empty
   strings and nulls.
 
-  - Posts in mainSections: BlogPosting. Other regular pages: WebPage.
+  - Posts in mainSections: BlogPosting. Shorts: SocialMediaPosting. Other
+  regular pages: WebPage.
   - Home: Organization and WebSite. Other list pages: Organization.
   - Every page but home: BreadcrumbList, in the order of
   molecules/breadcrumbs.html.
@@ -31,12 +32,30 @@
     {{- $obj = merge $obj (dict "description" .) -}}
   {{- end -}}
   {{- $mainSections := or site.Params.mainSections (slice "post" "posts") -}}
-  {{- if in $mainSections .Section -}}
-    {{/* Author: profile.name, else author, else the site title */}}
-    {{- $author := dict "@type" "Person" "name" (site.Params.profile.name | default site.Params.author | default site.Title) -}}
-    {{- with site.Params.authorURL -}}
-      {{- $author = merge $author (dict "url" .) -}}
+  {{/* Author: profile.name, else author, else the site title */}}
+  {{- $author := dict "@type" "Person" "name" (site.Params.profile.name | default site.Params.author | default site.Title) -}}
+  {{- with site.Params.authorURL -}}
+    {{- $author = merge $author (dict "url" .) -}}
+  {{- end -}}
+  {{- if eq .Type "shorts" -}}
+    {{/* A short is a post on the author's own timeline. It may have no
+      title, so the headline is the page name (helpers/page_title.html) and
+      the text goes in whole.
+    */}}
+    {{- $obj = merge $obj (dict
+      "@type" "SocialMediaPosting"
+      "headline" (partial "helpers/page_title.html" .)
+      "author" $author
+      "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+      )
+    -}}
+    {{- with .Plain | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace -}}
+      {{- $obj = merge $obj (dict "articleBody" .) -}}
     {{- end -}}
+    {{- if not .PublishDate.IsZero -}}
+      {{- $obj = merge $obj (dict "datePublished" (.PublishDate.Format "2006-01-02T15:04:05Z07:00")) -}}
+    {{- end -}}
+  {{- else if in $mainSections .Section -}}
     {{- $obj = merge $obj (dict
       "@type" "BlogPosting"
       "headline" .Title
@@ -59,7 +78,7 @@
       {{- $obj = merge $obj (dict "image" $image) -}}
     {{- end -}}
   {{- else -}}
-    {{- $obj = merge $obj (dict "@type" "WebPage" "name" .Title) -}}
+    {{- $obj = merge $obj (dict "@type" "WebPage" "name" (partial "helpers/page_title.html" .)) -}}
   {{- end -}}
   <script type="application/ld+json">{{ $obj | jsonify | safeJS }}</script>
 {{- else -}}
@@ -84,7 +103,7 @@
     {{- $name := cond .IsHome (T "home") .Title -}}
     {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" $name "item" .Permalink) -}}
   {{- end -}}
-  {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" (.Title | strings.FirstUpper) "item" .Permalink) -}}
+  {{- $items = $items | append (dict "@type" "ListItem" "position" (add (len $items) 1) "name" (partial "helpers/page_title.html" . | strings.FirstUpper) "item" .Permalink) -}}
   {{- $crumbs := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $items -}}
   <script type="application/ld+json">{{ $crumbs | jsonify | safeJS }}</script>
 {{- end -}}

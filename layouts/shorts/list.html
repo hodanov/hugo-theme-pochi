@@ -1,0 +1,30 @@
+{{/* Shorts: one column of entries, newest first, each in full
+  (molecules/short_entry.html). The section's own feed is linked from the
+  head (head.html).
+*/}}
+{{ define "main" }}
+  <main id="main-content" class="main-content">
+    {{ partial "molecules/breadcrumbs.html" . }}
+    <div class="l-container">
+      <div class="l-shell l-shell--single">
+        <div id="contents">
+          <h1>{{ .Title }}</h1>
+          {{ with .Description }}
+            <p class="shorts-description">{{ . }}</p>
+          {{ end }}
+          {{ $paginator := .Paginate .Pages }}
+          {{ with $paginator.Pages }}
+            <div class="short-list">
+              {{ range . }}
+                {{ partial "molecules/short_entry.html" (dict "page" .) }}
+              {{ end }}
+            </div>
+          {{ end }}
+          <div class="pagination-index">
+            {{ partial "molecules/pagination.html" . }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+{{ end }}

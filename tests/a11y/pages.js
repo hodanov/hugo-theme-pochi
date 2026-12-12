@@ -32,4 +32,7 @@ module.exports = [
   { id: "ja-home", path: "/ja/" },
   { id: "ja-post", path: "/ja/posts/p-01-sample-1/" },
   { id: "styleguide", path: "/ja/page/styleguide/" },
+  { id: "shorts", path: "/shorts/" },
+  { id: "shorts@375", path: "/shorts/", viewport: 375 },
+  { id: "short", path: "/shorts/2026-01-01-0900/" },
 ];

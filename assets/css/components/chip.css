@@ -1,6 +1,7 @@
 /* Feedback chip ("Copied!") shown next to a button after a copy. Each
    component places it; this sets the look. */
 .code-copy-chip,
+.short-meta .share-btn[data-copied]::after,
 #action-bar-mobile .share-btn[data-copied]::after,
 #sidebar-left .share-btn[data-copied]::after {
   position: absolute;
@@ -19,6 +20,7 @@
 /* Forced colors drop the fill and the shadow: draw a frame instead */
 @media (forced-colors: active) {
   .code-copy-chip,
+  .short-meta .share-btn[data-copied]::after,
   #action-bar-mobile .share-btn[data-copied]::after,
   #sidebar-left .share-btn[data-copied]::after {
     border: 1px solid CanvasText;

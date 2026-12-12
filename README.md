@@ -68,6 +68,28 @@ Set `ALLOWED_ORIGIN` in `wrangler.toml` to match your blog domain for CORS prote
 
 ## Site Configuration
 
+Set `params.mainSections` (for example `[posts]`). It picks what the home page, the archives, the related posts and the home feed list; when it is unset, Hugo picks the section with the most pages, which changes as sections grow.
+
+### Shorts
+
+Notes too small for a post go in `content/shorts/`, one bundle each, named by the time they were written. Only `publishDate` is needed; a title is optional. They get a list at `/shorts/` with each short in full, a page each, and a feed of their own (`/shorts/index.xml`), and stay out of the home page, archives, related posts and the home feed.
+
+```yaml
+permalinks:
+  shorts: /shorts/:contentbasename/
+```
+
+```markdown
+---
+publishDate: 2026-12-12T15:30:00+09:00
+draft: false
+---
+
+The text of the short.
+```
+
+Give `content/shorts/_index.md` a `title` (the list's heading) and a `description` (shown under it).
+
 ### Related posts
 
 The related posts under each post come from Hugo's `.Related`, ranked by the site's `related` config. Hugo's default leaves out posts newer than the one being read, so the newest posts never appear. Recommended:
@@ -121,4 +143,4 @@ The theme writes Open Graph, the Twitter card and JSON-LD itself (`partials/head
 2. `featuredImage` as a path under `static/`, with the same fallback.
 3. `params.logo` (JPG or PNG).
 
-SVG is never used. JSON-LD marks posts in `mainSections` as `BlogPosting` and other pages as `WebPage`, and adds a `BreadcrumbList` to every page but the home page.
+SVG is never used. JSON-LD marks posts in `mainSections` as `BlogPosting`, shorts as `SocialMediaPosting` and other pages as `WebPage`, and adds a `BreadcrumbList` to every page but the home page.

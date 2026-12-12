@@ -1,0 +1,152 @@
+/* Shorts (molecules/short_entry.html). In the list they are a stream, not
+   cards: one surface, entries split by a rule, each shown in full. On its
+   own page a short is the usual article card (article.css). */
+
+.shorts-description {
+  margin: 0 0 1rem;
+  color: var(--pochi-text-muted);
+}
+
+.short-list {
+  margin-bottom: 3rem;
+  background-color: var(--pochi-card);
+  border-radius: var(--pochi-radius-md);
+  box-shadow: var(--pochi-shadow-card);
+}
+
+/* Undo the card look article.css gives every article */
+.short-list .short {
+  margin: 0;
+  padding-block: 1.5rem;
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.short-list .short + .short {
+  border-top: 1px solid var(--pochi-border);
+}
+
+/* A short's title is a plain heading, without the accent rules of a
+   post's headings (article.css) */
+.short .short-title {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.short-list .short-title {
+  font-size: var(--pochi-step-2);
+}
+
+.short-body {
+  line-height: var(--pochi-leading-body);
+}
+
+.short-body > :first-child {
+  margin-top: 0;
+}
+
+.short-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* The time (the link to the short's page) and, on that page, the share
+   button */
+.short-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  font-size: var(--pochi-step--1);
+}
+
+.short-permalink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--pochi-target-min);
+  color: var(--pochi-text-muted);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .short-permalink:hover {
+    color: var(--pochi-link);
+    text-decoration: underline;
+  }
+}
+
+.short-meta .share-sidebar {
+  display: flex;
+  align-items: center;
+}
+
+.short-meta .share-btn,
+.short-meta .sns-share-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--pochi-target-min);
+  min-height: var(--pochi-target-min);
+  border: 0;
+  background: transparent;
+  color: var(--pochi-text-muted);
+  text-decoration: none;
+}
+
+.short-meta .share-btn {
+  position: relative;
+  cursor: pointer;
+}
+
+.short-meta .share-btn .icon,
+.short-meta .sns-share-link .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.short-meta .share-btn[data-copied] {
+  color: var(--pochi-link);
+}
+
+@media (hover: hover) {
+  .short-meta .share-btn:hover,
+  .short-meta .sns-share-link:hover {
+    color: var(--pochi-link);
+  }
+}
+
+/* Copied chip above the button (look: chip.css) */
+.short-meta .share-btn[data-copied]::after {
+  content: attr(data-feedback-copied);
+  bottom: 100%;
+  right: 0;
+  transform: translateY(-0.35rem);
+}
+
+/* Back to the list, under the short on its own page */
+.short-back {
+  margin: 0 0 3rem;
+}
+
+.short-back a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--pochi-target-min);
+}
+
+/* Forced colors drop the surface shadow: draw a frame instead */
+@media (forced-colors: active) {
+  .short-list {
+    border: 1px solid CanvasText;
+  }
+
+  .short-list .short {
+    border: 0;
+  }
+
+  .short-list .short + .short {
+    border-top: 1px solid CanvasText;
+  }
+}
