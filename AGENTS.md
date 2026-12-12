@@ -30,6 +30,7 @@ npm run style:diff           # Computed-style diff of the CSS against origin/mai
 npm run build:snapshot       # Deterministic static build used by VRT (.snapshot/site)
 npm run vendor:verify        # Verify vendored files match node_modules
 npm run vendor:update        # Bump patch versions & re-vendor
+pre-commit run --all-files   # gitleaks + actionlint, zizmor, shellcheck (.pre-commit-config.yaml)
 ```
 
 ### Running a single E2E test
@@ -46,7 +47,7 @@ npx playwright install --with-deps chromium
 
 ### CI pipeline
 
-CI runs three independent jobs: `lint` (Prettier, stylelint and contrast ratchets), `build` (Hugo build + html-validate ratchet), `vendor` (integrity check). E2E runs in a separate workflow, VRT and a11y run in `snapshot.yml` (jobs `vrt` and `a11y`), and Lighthouse runs in `lighthouse.yml` (report only, not required). All workflows install Hugo and Node from `mise.toml` via `jdx/mise-action`. `main` is protected: `lint`, `build`, `vendor`, `e2e`, `vrt` and `a11y` are required status checks.
+CI runs three independent jobs: `lint` (Prettier, stylelint and contrast ratchets), `build` (Hugo build + html-validate ratchet), `vendor` (integrity check). E2E runs in a separate workflow, VRT and a11y run in `snapshot.yml` (jobs `vrt` and `a11y`), Lighthouse runs in `lighthouse.yml` (report only, not required), and `lint-gha.yml` (job `pre-commit`) runs the hooks in `.pre-commit-config.yaml`: actionlint, zizmor (security audit of the workflows), shellcheck and gitleaks. Workflows grant write scopes per job, never at the top, and check out with `persist-credentials: false`; a zizmor finding is fixed, not suppressed, unless a `# zizmor: ignore[...]` comment gives the reason. All workflows install Hugo and Node from `mise.toml` via `jdx/mise-action`. `main` is protected: `lint`, `build`, `vendor`, `e2e`, `vrt` and `a11y` are required status checks.
 
 ### Visual regression tests (VRT)
 
