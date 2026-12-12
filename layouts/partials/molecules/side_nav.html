@@ -20,12 +20,16 @@
     </button>
   </div>
   <ul id="menu-global-nav-for-phone" class="menu">
+    {{/* aria-current as in nav.html: the helper's result goes in a variable
+      before the <a>, never a `with partial` inside the tag (ZgotmplZ).
+    */}}
     {{ range .Site.Menus.main }}
       {{ if .HasChildren }}
         <li>
+          {{ $current := partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
           <a
             href="{{ .URL | relLangURL }}"
-            {{ with partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
+            {{ with $current }}
               aria-current="{{ . }}"
             {{ end }}
             >{{ .Name }}</a
@@ -33,9 +37,10 @@
           <ul>
             {{ range .Children }}
               <li>
+                {{ $current := partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
                 <a
                   href="{{ .URL | relLangURL }}"
-                  {{ with partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
+                  {{ with $current }}
                     aria-current="{{ . }}"
                   {{ end }}
                   >{{ .Name }}</a
@@ -46,9 +51,10 @@
         </li>
       {{ else }}
         <li>
+          {{ $current := partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
           <a
             href="{{ .URL | relLangURL }}"
-            {{ with partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
+            {{ with $current }}
               aria-current="{{ . }}"
             {{ end }}
             >{{ .Name }}</a

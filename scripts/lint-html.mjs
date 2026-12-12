@@ -51,6 +51,18 @@ for (const file of files) {
       });
     }
   }
+  // Go's html/template writes "ZgotmplZ" where it refused to print a value
+  // (e.g. `{{ with partial … }}` inside a tag). It is always a template bug,
+  // so it is counted like a rule; with no baseline entry, one fails.
+  html.split("\n").forEach((line, i) => {
+    for (const match of line.matchAll(/ZgotmplZ/g)) {
+      messages.push({
+        rule: "template-zgotmplz",
+        where: `${file}:${i + 1}:${match.index + 1}`,
+        text: "html/template refused a value here",
+      });
+    }
+  });
 }
 
 process.exitCode = ratchet.run({
