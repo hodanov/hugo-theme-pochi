@@ -100,9 +100,9 @@ Semantic color tokens pick their light and dark values with `light-dark()`, whic
 
 ### Search
 
-Client-side via Fuse.js. Index served as `index.json` from Hugo's output (every regular page, with its `section`). Search form reads `data-index-url` attribute for the index URL.
+Client-side via Fuse.js. Index served as `index.json` from Hugo's output (every regular page, with its `section`, and `untitled` when it has no title of its own and is named by `helpers/page_title.html`). Search form reads `data-index-url` attribute for the index URL.
 
-Results are filled into the `#search-result-template` card in `_default/search.html` by `render()` in `main.js`: `${key}` takes a value, HTML-escaped, and `${isset key} … ${end}` (may span lines, not nested) is kept only when the value is truthy. A short is marked with the shorts section's title (the menu's name) and shows its publish date only, as on the shorts list.
+Results are filled into the `#search-result-template` card in `_default/search.html` by `render()` in `main.js`: `${key}` takes a value, HTML-escaped, and `${isset key} … ${end}` (may span lines, not nested; for "else", give the template the opposite key too) is kept only when the value is truthy. A short is marked with the shorts section's title (the menu's name) and shows its publish date only, as on the shorts list. An untitled short's name is the start of its text, which the excerpt shows too, so its heading is for screen readers only, as on the shorts list: the text inside the title link is `u-visually-hidden`, not the link, whose `::after` still covers the card (`.post-title--hidden` takes away the gap above the date). With no text to show (an image only), the name stays visible.
 
 ### Shorts (`content/shorts/`)
 

@@ -123,6 +123,13 @@
   font-size: var(--pochi-step--2);
 }
 
+/* A search result whose heading is for screen readers only (a short with
+   no title, search.html): the heading takes no height, so the date starts
+   the card without the gap that sets it off from a title. */
+.article-list .post-title--hidden + .post-meta .post-info {
+  margin-top: 0;
+}
+
 .article-list p {
   margin: 0;
 }
