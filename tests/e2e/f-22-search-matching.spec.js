@@ -41,6 +41,13 @@ test.describe("F-22 Search matching", () => {
     ]);
   });
 
+  // The index holds ’ " & as characters, not as entities, so an entity's
+  // name is not a word of a post ("registrar’s" in a short)
+  test("an entity's name is not found as a word", async ({ page }) => {
+    await search(page, "/search/", "rsquo");
+    expect(await titles(page)).toEqual([]);
+  });
+
   test("an English word still forgives a typo", async ({ page }) => {
     await search(page, "/search/", "Pagnation");
     expect((await titles(page)).length).toBeGreaterThan(0);

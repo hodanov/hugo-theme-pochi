@@ -1,8 +1,12 @@
 {{- /* Search index. Every regular page, named by helpers/page_title.html (a
   short may have no title: "untitled" is then true), with the section it is
-  from. */ -}}
+  from.
+
+  The summary and the text hold the characters, not the entities Hugo writes
+  for them (&rsquo; &quot; &amp; &lt;): main.js escapes the summary when it
+  shows it, and Fuse searches the text. */ -}}
 {{- $.Scratch.Add "index" slice -}}
 {{- range .Site.RegularPages -}}
-{{- $.Scratch.Add "index" (dict "title" (partial "helpers/page_title.html" .) "untitled" (eq .Title "") "section" .Section "permalink" .Permalink "tags" .Params.tags "categories" .Params.categories "publishDate" .PublishDate "lastmod" .Lastmod "featuredImage" .Params.featuredImage "summary" (.Summary | plainify) "contents" .Plain) -}}
+{{- $.Scratch.Add "index" (dict "title" (partial "helpers/page_title.html" .) "untitled" (eq .Title "") "section" .Section "permalink" .Permalink "tags" .Params.tags "categories" .Params.categories "publishDate" .PublishDate "lastmod" .Lastmod "featuredImage" .Params.featuredImage "summary" (.Summary | plainify | htmlUnescape) "contents" (.Plain | htmlUnescape)) -}}
 {{- end -}}
 {{- $.Scratch.Get "index" | jsonify -}}

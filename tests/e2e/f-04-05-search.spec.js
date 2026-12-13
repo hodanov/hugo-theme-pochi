@@ -97,6 +97,26 @@ test.describe("F-04/05 Search", () => {
     await expect(page).toHaveURL(/\/shorts\/2026-01-01-0900\/$/);
   });
 
+  // The excerpt reads as written: ’ is shown, not "&rsquo;", and a tag in
+  // the text (raw `<img>`) stays text.
+  test("an excerpt shows its characters, not entities", async ({ page }) => {
+    await page.goto("/search/?q=registrar");
+    const quote = resultTo(page, "/shorts/2026-01-01-0900/").locator(
+      ".post-excerpt",
+    );
+    await expect(quote).toContainText("the registrar’s guide");
+    await expect(quote).not.toContainText("&");
+    await expect(quote.locator("mark")).toHaveText(["registrar", "registrar"]);
+
+    await page.goto("/search/?q=hints");
+    const tag = resultTo(page, "/posts/p-19-image-size/").locator(
+      ".post-excerpt",
+    );
+    await expect(tag).toContainText("and raw <img> HTML.");
+    await expect(tag.locator("img")).toHaveCount(0);
+    await expect(tag.locator("mark")).toHaveText(["hints"]);
+  });
+
   // A title of its own (a post, a titled short) is shown as before. So is
   // the name of a short with no text to show (an image only), as nothing
   // else in the card would say what it is.
