@@ -123,4 +123,22 @@ test.describe("P-14 Short page", () => {
     );
     await expect(page.locator(".short-body img")).toHaveCount(1);
   });
+
+  test("a machine-translated short says so and links to the original", async ({
+    page,
+  }) => {
+    // The Japanese version of UNTITLED is marked machineTranslated
+    await page.goto("/ja/shorts/2026-01-01-0900/");
+    const note = page.locator(".short-translated");
+    await expect(note).toHaveCount(1);
+    await expect(note).toContainText("英語から AI で翻訳しました。");
+    const link = note.locator("a");
+    await expect(link).toHaveText("原文を読む");
+    await expect(link).toHaveAttribute("href", UNTITLED);
+    await expect(link).toHaveAttribute("hreflang", "en");
+
+    // The original says nothing
+    await page.goto(UNTITLED);
+    await expect(page.locator(".short-translated")).toHaveCount(0);
+  });
 });

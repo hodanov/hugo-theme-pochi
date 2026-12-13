@@ -176,7 +176,7 @@ test.describe("P-12 Language alternates (hreflang)", () => {
     expect(await alternates(page, baseURL)).toEqual(homes);
   });
 
-  for (const path of ["/posts/p-03-with-toc/", "/shorts/"]) {
+  for (const path of ["/posts/p-03-with-toc/", "/shorts/2026-01-02-0800/"]) {
     test(`a page with no translation has none: ${path}`, async ({
       page,
       baseURL,

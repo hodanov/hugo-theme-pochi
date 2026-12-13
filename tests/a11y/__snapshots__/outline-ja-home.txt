@@ -6,6 +6,9 @@
   - region "最新の記事"
     - heading "最新の記事" [level=2]
     - heading "サンプル記事1" [level=3]
+  - region "最新のショート"
+    - heading "最新のショート" [level=2]
+    - heading "今日、サンプルのドメインを新しいレジストラに移した。手順はレジストラのガイドにあ …" [level=3]
   - region "記事を探す"
     - heading "記事を探す" [level=2]
     - search

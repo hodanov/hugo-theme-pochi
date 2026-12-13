@@ -155,7 +155,9 @@ test.describe("P-01 Home", () => {
 });
 
 test.describe("P-01 Home (ja)", () => {
-  test("is in Japanese, with the profile, and without shorts (there are none)", async ({
+  // The one ja short is a machine-translated one: the section lists it like
+  // any other
+  test("is in Japanese, with the profile and the one translated short", async ({
     page,
   }) => {
     await page.goto("/ja/");
@@ -165,7 +167,9 @@ test.describe("P-01 Home (ja)", () => {
     await expect(
       page.getByRole("region", { name: "記事を探す" }),
     ).toBeVisible();
-    await expect(page.locator(".home-shorts")).toHaveCount(0);
+    const shorts = page.getByRole("region", { name: "最新のショート" });
+    await expect(shorts.locator(".short")).toHaveCount(1);
+    await expect(shorts).toContainText("レジストラ");
 
     const profile = page.getByRole("region", { name: "プロフィール" });
     await expect(profile).toContainText("Pochi");

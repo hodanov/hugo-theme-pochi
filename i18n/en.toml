@@ -186,6 +186,20 @@ other = "Post from {{ .Date }}"
 one = "{{ .Count }} more in thread"
 other = "{{ .Count }} more in thread"
 
+# A short translated by AI (layouts/shorts/single.html). Name is the
+# original's language, from lang_<code> below.
+[short_machine_translated]
+other = "Translated from {{ .Name }} with AI."
+
+[short_read_original]
+other = "Read the original"
+
+[lang_ja]
+other = "Japanese"
+
+[lang_en]
+other = "English"
+
 # Home page (home.html)
 [latest_shorts]
 other = "Latest shorts"
