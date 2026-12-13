@@ -11,8 +11,8 @@ test.describe("P-11 Search index", () => {
   });
 
   // Shorts are searchable too. They may have no title, so the index names
-  // them by the start of their text, and says which section each entry is
-  // from.
+  // them by the start of their text, says which ones it named so
+  // ("untitled"), and which section each entry is from.
   test("every entry has a title and a section", async ({ request }) => {
     const data = await (await request.get("/index.json")).json();
     for (const entry of data) {
@@ -22,10 +22,12 @@ test.describe("P-11 Search index", () => {
 
     const shorts = data.filter((entry) => entry.section === "shorts");
     expect(shorts).toHaveLength(8);
-    const untitled = shorts.find((entry) =>
-      entry.permalink.endsWith("/shorts/2026-01-01-0900/"),
-    );
+    const byPath = (path) => data.find((e) => e.permalink.endsWith(path));
+    const untitled = byPath("/shorts/2026-01-01-0900/");
     expect(untitled.title).toMatch(/^Moved the example domain/);
+    expect(untitled.untitled).toBe(true);
+    expect(byPath("/shorts/2026-01-02-0800/").untitled).toBe(false);
+    expect(byPath("/posts/p-03-with-toc/").untitled).toBe(false);
     expect(data.some((entry) => entry.section === "posts")).toBeTruthy();
   });
 });

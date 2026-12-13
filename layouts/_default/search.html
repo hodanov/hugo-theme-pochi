@@ -40,15 +40,28 @@
               with its section's name (the menu's) and shows when it was
               written only, as on the shorts list: main.js sets "short" and
               leaves "lastmod" empty for one.
+
+              A short with no title is named by the start of its text, which
+              the excerpt shows too. As on the shorts list, the name is then
+              its heading for screen readers only ("titleHidden"): the text
+              inside the link is hidden, not the link, whose ::after still
+              covers the card.
             */}}
             {{ $shorts := "" }}
             {{ with site.GetPage "/shorts" }}{{ $shorts = .Title }}{{ end }}
             <script id="search-result-template" type="text/x-js-template">
               <div class="post-row" id="summary-${key}">
                 <div class="post-card">
+                  ${isset titleShown}
                   <div class="post-title">
                     <h2><a class="post-card-link" href="${link}">${title}</a></h2>
                   </div>
+                  ${end}
+                  ${isset titleHidden}
+                  <div class="post-title post-title--hidden">
+                    <h2><a class="post-card-link" href="${link}"><span class="u-visually-hidden">${title}</span></a></h2>
+                  </div>
+                  ${end}
                   <div class="post-meta">
                     <div class="post-info">
                       <div class="kiji-date">

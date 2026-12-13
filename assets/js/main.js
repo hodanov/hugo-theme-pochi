@@ -372,10 +372,17 @@ function populateResults(results) {
     var snippet = value.item.summary;
     // A short is marked as one and shows its publish date only (search.html)
     var isShort = value.item.section === "shorts";
+    // A short with no title is named by the start of its text: the name is
+    // then for screen readers only, so the text is shown once, in the
+    // excerpt (search.html). With no text to show (an image only), the name
+    // stays in sight.
+    var titleHidden = value.item.untitled && snippet.trim() !== "";
 
     html += render(templateDefinition, {
       key: key,
       title: value.item.title,
+      titleShown: !titleHidden,
+      titleHidden: titleHidden,
       link: value.item.permalink,
       publishDate: value.item.publishDate.split("T")[0],
       lastmod: isShort ? "" : value.item.lastmod.split("T")[0],
