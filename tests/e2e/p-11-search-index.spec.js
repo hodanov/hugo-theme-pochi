@@ -30,4 +30,29 @@ test.describe("P-11 Search index", () => {
     expect(byPath("/posts/p-03-with-toc/").untitled).toBe(false);
     expect(data.some((entry) => entry.section === "posts")).toBeTruthy();
   });
+
+  // Hugo writes ’ " & < in a page as entities (&rsquo; &quot; &amp; &lt;).
+  // The summary and the text hold the characters: the search page escapes
+  // what it shows (render() in main.js), so an entity would be shown as
+  // written, and Fuse would match a word by an entity's name.
+  test("the summary and text hold no HTML entity", async ({ request }) => {
+    const entity = /&(#\d+|#x[\da-f]+|[a-z][a-z\d]*);/i;
+    for (const path of ["/index.json", "/ja/index.json"]) {
+      const data = await (await request.get(path)).json();
+      for (const entry of data) {
+        for (const key of ["summary", "contents"]) {
+          expect(entry[key], `${entry.permalink} ${key}`).not.toMatch(entity);
+        }
+      }
+    }
+
+    const data = await (await request.get("/index.json")).json();
+    const byPath = (path) => data.find((e) => e.permalink.endsWith(path));
+    expect(byPath("/shorts/2026-01-01-0900/").summary).toContain(
+      "the registrar’s guide",
+    );
+    expect(byPath("/posts/p-19-image-size/").summary).toContain(
+      "raw <img> HTML",
+    );
+  });
 });
