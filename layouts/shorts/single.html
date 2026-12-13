@@ -30,6 +30,28 @@
           {{ else }}
             {{ partial "molecules/short_entry.html" (dict "page" . "heading" "h1" "share" true) }}
           {{ end }}
+          {{/* A short translated by AI (front matter machineTranslated) says
+            so once, under the short or its thread, and links to the
+            original: the first translation that is not machine-translated
+            itself. Without one, nothing is said.
+          */}}
+          {{ if .Params.machineTranslated }}
+            {{ $original := false }}
+            {{ range .Translations }}
+              {{ if and (not $original) (not .Params.machineTranslated) }}
+                {{ $original = . }}
+              {{ end }}
+            {{ end }}
+            {{ with $original }}
+              {{ $name := T (printf "lang_%s" .Lang) | default .Language.Label }}
+              <p class="short-translated">
+                {{ T "short_machine_translated" (dict "Name" $name) }}
+                <a href="{{ .RelPermalink }}" hreflang="{{ .Lang }}"
+                  >{{ T "short_read_original" }}</a
+                >
+              </p>
+            {{ end }}
+          {{ end }}
           {{/* Someone who opens a short from a shared link sees one; the
             next step is the others. Shown whether or not breadcrumbs are on.
           */}}

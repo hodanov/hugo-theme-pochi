@@ -184,6 +184,20 @@ other = "{{ .Date }} の投稿"
 [thread_count]
 other = "スレッド（{{ .Count }} 件）"
 
+# A short translated by AI (layouts/shorts/single.html). Name is the
+# original's language, from lang_<code> below.
+[short_machine_translated]
+other = "{{ .Name }}から AI で翻訳しました。"
+
+[short_read_original]
+other = "原文を読む"
+
+[lang_ja]
+other = "日本語"
+
+[lang_en]
+other = "英語"
+
 # Home page (home.html)
 [latest_shorts]
 other = "最新のショート"

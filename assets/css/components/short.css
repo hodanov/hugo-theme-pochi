@@ -211,6 +211,19 @@
   border-left: 4px solid var(--pochi-accent);
 }
 
+/* "Translated with AI", under a machine-translated short on its own page */
+.short-translated {
+  margin: 0 0 1rem;
+  color: var(--pochi-text-muted);
+  font-size: var(--pochi-step--1);
+}
+
+.short-translated a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--pochi-target-min);
+}
+
 /* Back to the list, under the short on its own page */
 .short-back {
   margin: 0 0 3rem;
