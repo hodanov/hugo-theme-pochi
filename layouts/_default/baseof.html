@@ -26,5 +26,9 @@
     {{ block "footer" . }}
     {{ end }}
     {{ partial "core/resources_js.html" . }}
+    {{/* A site's own scripts, on every page (see README "Template Contract") */}}
+    {{ if templates.Exists "partials/hooks/body-end.html" }}
+      {{ partial "hooks/body-end.html" . }}
+    {{ end }}
   </body>
 </html>
