@@ -65,6 +65,7 @@ Set `ALLOWED_ORIGIN` in `wrangler.toml` to match your blog domain for CORS prote
 
 - Each page template must render exactly one `.main-content` wrapper. PJAX navigation relies on swapping this node.
 - Put everything that changes per page inside `.main-content`, including the hero of a fixed page (`molecules/hero.html`, rendered as the first child of `<main>`), so one swap replaces it.
+- A `<script>` inside `.main-content` does not run when PJAX swaps the page in. A site's own scripts go in its `layouts/partials/hooks/body-end.html`, which the theme renders at the end of `<body>` on every page when it exists. Such a script runs once per full load: it finds its elements again on `pochi:afterSwap` (a `CustomEvent` on `document` after each swap), as `like-button.js` does.
 
 ## Site Configuration
 
