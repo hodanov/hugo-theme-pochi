@@ -23,3 +23,35 @@
   display: inline-block;
   margin-top: 12px;
 }
+
+/* A form's main action (the ask page's submit): outlined like the language
+   switcher and the form fields, a full target in height, filled with the
+   accent on hover like the search submit. */
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--pochi-target-min);
+  padding: 0 1.25rem;
+  font: inherit;
+  font-size: var(--pochi-step-0);
+  line-height: var(--pochi-leading-tight);
+  color: var(--pochi-text);
+  background-color: var(--pochi-card);
+  border: 1px solid var(--pochi-border-control);
+  border-radius: var(--pochi-radius-md);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .btn-action:hover:not(:disabled) {
+    background-color: var(--pochi-accent);
+    border-color: var(--pochi-accent);
+    color: var(--pochi-on-accent);
+  }
+}
+
+.btn-action:disabled {
+  color: var(--pochi-text-muted);
+  cursor: progress;
+}

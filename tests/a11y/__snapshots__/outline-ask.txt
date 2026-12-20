@@ -1,0 +1,5 @@
+- banner
+  - navigation "Main navigation"
+- main
+  - heading "Ask" [level=1]
+- contentinfo

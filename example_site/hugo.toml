@@ -22,6 +22,11 @@ avatar = "/favicon.svg"
 [params.likeApi]
 baseUrl = "http://localhost:9999"
 
+# The ask page (/page/ask/). E2E mocks the endpoint; no Turnstile site key,
+# so the form sends no token and no third-party script loads.
+[params.ask]
+endpoint = "/api/ask"
+
 [params.viewTransitions]
 enable = true
 

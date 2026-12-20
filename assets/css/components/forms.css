@@ -42,6 +42,27 @@ input:focus-visible {
   outline-offset: var(--pochi-focus-ring-offset-inset);
 }
 
+/* A textarea grows only downward */
+textarea.form-control {
+  resize: vertical;
+}
+
+/* A short line under a field, such as how many characters are left; the
+   field names it with aria-describedby. data-over marks a limit passed. */
+.form-control:has(+ .form-hint) {
+  margin-bottom: 0.25rem;
+}
+
+.form-hint {
+  margin: 0 0 1rem;
+  font-size: var(--pochi-step--1);
+  color: var(--pochi-text-muted);
+}
+
+.form-hint[data-over] {
+  color: var(--pochi-required);
+}
+
 /* input */
 input.form-control {
   color: var(--pochi-text);

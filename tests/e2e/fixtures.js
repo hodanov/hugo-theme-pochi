@@ -14,7 +14,10 @@ const formatConsoleError = (msg) => {
 };
 
 const test = base.test.extend({
-  page: async ({ page }, use, testInfo) => {
+  // Console errors a test expects, as regexps: an error response it mocks
+  // on purpose, which the browser reports as a failed load.
+  allowedConsoleErrors: [[], { option: true }],
+  page: async ({ page, allowedConsoleErrors }, use, testInfo) => {
     const pageErrors = [];
     const consoleErrors = [];
 
@@ -29,6 +32,7 @@ const test = base.test.extend({
       if (msg.type() !== "error") return;
       const text = msg.text();
       if (matchesAllowList(ALLOWED_CONSOLE_ERRORS, text)) return;
+      if (matchesAllowList(allowedConsoleErrors, text)) return;
       consoleErrors.push(msg);
     });
 

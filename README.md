@@ -61,6 +61,82 @@ pnpm exec wrangler deploy              # deploy to Cloudflare
 
 Set `ALLOWED_ORIGIN` in `wrangler.toml` to match your blog domain for CORS protection.
 
+## Ask
+
+A page where readers ask a question and get an answer from the posts, with links to the posts it rests on. The theme draws the page; answering is an API of the site's own (an LLM over a search index of the posts, say).
+
+### Site configuration
+
+Make a page with `layout: ask`. Its text is the lead above the form:
+
+```markdown
+---
+title: "Ask"
+layout: "ask"
+---
+
+Ask a question and it is answered from the posts.
+```
+
+Then give the endpoint in `params`:
+
+```yaml
+# params.yaml
+ask:
+  endpoint: "/api/ask"
+  turnstileSiteKey: "" # optional: a Cloudflare Turnstile site key
+  maxChars: 200 # optional: the longest question, in characters (default 200)
+```
+
+- Without `endpoint` the page says that asking is not available yet (`ask_unavailable`).
+- With `turnstileSiteKey`, the page loads Cloudflare Turnstile (`https://challenges.cloudflare.com`; allow it in a Content Security Policy) and sends its token with each question. Without it, no third-party script loads and no token is sent.
+- The strings are `ask_*` in `i18n/`. A site can override any of them in its own `i18n/`, such as `ask_note` (below the form) to say what it keeps of a question.
+
+### API
+
+`POST <endpoint>` with `Content-Type: application/json`:
+
+```json
+{
+  "question": "How is the site built?",
+  "lang": "en",
+  "token": "<Turnstile token, only with a site key>"
+}
+```
+
+`question` is trimmed and at most `maxChars` characters; `lang` is the page's language. A `200` response is one of:
+
+```json
+{
+  "status": "answered",
+  "answer": "Hugo builds it [1].",
+  "sources": [
+    {
+      "n": 1,
+      "title": "…",
+      "url": "https://…/post/",
+      "section": "Setup",
+      "publishDate": "2024-05-03T09:00:00+09:00"
+    }
+  ]
+}
+```
+
+```json
+{
+  "status": "not_found",
+  "related": [{ "title": "…", "url": "https://…/post/", "publishDate": "…" }]
+}
+```
+
+`status` may also be `"busy"` (no more answers for now), with `related` as for `not_found`.
+
+- `answer` is plain text: paragraphs are split on blank lines, and each `[n]` that names a source becomes a link to it. It is never read as HTML, and links come only from `sources` and `related`, never from the answer.
+- `section` (the heading the source was found under) may be empty.
+- `429` says the reader asked too often, `403` that the Turnstile check failed; any other error says the question could not be answered just now.
+
+`workers/ask-hodalog/` in the hodalog.com repository is an implementation on Cloudflare Workers AI.
+
 ## Template Contract
 
 - Each page template must render exactly one `.main-content` wrapper. PJAX navigation relies on swapping this node.

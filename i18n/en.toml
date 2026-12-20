@@ -212,3 +212,58 @@ other = "All shorts"
 
 [find_posts]
 other = "Find posts"
+
+# Ask (molecules/ask.html, js/ask.js). {n} and {max} are filled in by ask.js.
+[ask_label]
+other = "Question (up to {{ .max }} characters)"
+
+[ask_submit]
+other = "Ask"
+
+[ask_remaining]
+other = "{n} characters left"
+
+[ask_too_long]
+other = "{n} characters over the limit of {max}"
+
+[ask_empty]
+other = "Enter a question."
+
+[ask_loading]
+other = "Looking through the posts and writing an answer…"
+
+[ask_answer]
+other = "Answer"
+
+[ask_sources]
+other = "Posts it rests on"
+
+[ask_not_found]
+other = "No answer was found in the posts."
+
+[ask_related]
+other = "Posts that may be close"
+
+[ask_busy]
+other = "No more answers today. Please try again later."
+
+[ask_error]
+other = "The question could not be answered just now. Please try again in a while."
+
+[ask_rate_limited]
+other = "Too many questions in a row. Please wait a moment and try again."
+
+[ask_human_failed]
+other = "The check that you are not a robot failed. Reload the page and try again."
+
+[ask_wait_check]
+other = "Please wait until the check that you are not a robot is done."
+
+[ask_note]
+other = "Answers are written by an AI from the posts and can be wrong: check the posts they cite."
+
+[ask_unavailable]
+other = "Asking is not available yet."
+
+[ask_needs_js]
+other = "Asking needs JavaScript."
