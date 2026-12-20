@@ -22,16 +22,16 @@ jobs:
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
       - name: Show tool versions
-        run: node -v && npm -v && hugo version
+        run: node -v && pnpm -v && hugo version
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Install Playwright (Chromium only)
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
 
       - name: Run E2E tests
-        run: npm run e2e
+        run: pnpm run e2e
 
       - name: Upload Playwright artifacts
         if: failure()

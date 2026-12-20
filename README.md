@@ -2,11 +2,11 @@
 
 ## Local Development
 
-- Install pinned Hugo/Node (see `mise.toml`): `mise install`
+- Install pinned Hugo/Node/pnpm (see `mise.toml`): `mise install`
 - Install deps and sync vendor libraries:
-  - `npm ci`
-  - `npm run vendor:sync` (copies Fuse/Mark into `assets/js/vendor/`)
-- Start preview: `npm run serve`
+  - `pnpm install --frozen-lockfile`
+  - `pnpm run vendor:sync` (copies Fuse/Mark into `assets/js/vendor/`)
+- Start preview: `pnpm run serve`
 
 ## Search Vendors (CSP/Offline)
 
@@ -14,8 +14,8 @@
 - Files live under `assets/js/vendor/` with stable names: `fuse.js`, `mark.js`.
 - To update:
   - Bump versions in `package.json` devDependencies.
-  - Run `npm i` then `npm run vendor:sync`.
-  - Verify with `npm run vendor:verify`.
+  - Run `pnpm install` then `pnpm run vendor:sync`.
+  - Verify with `pnpm run vendor:verify`.
 
 ## Like Button
 
@@ -46,17 +46,17 @@ Setup:
 
 ```bash
 cd workers/like-counter
-npm install
-npx wrangler login
-npx wrangler kv namespace create LIKES            # production
-npx wrangler kv namespace create LIKES --preview   # local dev
+pnpm install
+pnpm exec wrangler login
+pnpm exec wrangler kv namespace create LIKES            # production
+pnpm exec wrangler kv namespace create LIKES --preview   # local dev
 ```
 
 Paste the returned IDs into `wrangler.toml`, then:
 
 ```bash
-npx wrangler dev --env preview   # local dev at localhost:8787
-npx wrangler deploy              # deploy to Cloudflare
+pnpm exec wrangler dev --env preview   # local dev at localhost:8787
+pnpm exec wrangler deploy              # deploy to Cloudflare
 ```
 
 Set `ALLOWED_ORIGIN` in `wrangler.toml` to match your blog domain for CORS protection.

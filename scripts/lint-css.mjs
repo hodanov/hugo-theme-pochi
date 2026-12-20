@@ -83,7 +83,7 @@ const ratchetCode = ratchet.run({
   baselineFile,
   current: ratchet.countBy(warnings, (w) => w.key),
   update,
-  updateHint: "`npm run lint:css:update`",
+  updateHint: "`pnpm run lint:css:update`",
   details: (key) =>
     warnings.filter((w) => w.key === key).map((w) => `${w.where} ${w.text}`),
 });

@@ -20,23 +20,20 @@ jobs:
           # create-pull-request brings its own credentials for the push.
           persist-credentials: false
 
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 25
-          cache: npm
+      # Node/pnpm versions come from mise.toml (single source of truth).
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
-      - name: Show Node and npm versions
-        run: node -v && npm -v
+      - name: Show Node and pnpm versions
+        run: node -v && pnpm -v
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Upgrade vendors to latest (may include majors)
-        run: npm run vendor:upgrade:major
+        run: pnpm run vendor:upgrade:major
 
       - name: Verify vendor lock/hashes
-        run: npm run vendor:verify
+        run: pnpm run vendor:verify
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
@@ -46,9 +43,9 @@ jobs:
           body: |
             This PR was created automatically to upgrade vendored libraries to their latest versions and sync them into `assets/` via Hugo Pipes.
 
-            - Updated devDependencies (fuse.js, mark.js, modern-normalize) using npm-check-updates
+            - Updated devDependencies (fuse.js, mark.js, modern-normalize) using `pnpm update --latest`
             - Synced vendored files and updated VENDOR.lock.json
-            - Verified hashes with `npm run vendor:verify`
+            - Verified hashes with `pnpm run vendor:verify`
 
             Review notes:
             - Fuse.js may introduce behavior changes across major versions. Please verify search quality and performance.

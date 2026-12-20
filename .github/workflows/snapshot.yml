@@ -30,7 +30,7 @@ jobs:
           diff -rq "$RUNNER_TEMP/build-a" "$RUNNER_TEMP/build-b"
 
       - name: Run visual regression tests
-        run: npm run vrt
+        run: pnpm run vrt
 
       - name: Upload VRT artifacts
         if: failure()
@@ -54,7 +54,7 @@ jobs:
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
       - name: Run accessibility checks
-        run: npm run a11y
+        run: pnpm run a11y
 
       - name: Upload a11y artifacts
         if: failure()

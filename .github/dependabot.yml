@@ -1,5 +1,7 @@
 version: 2
 updates:
+  # pnpm (pnpm-lock.yaml): Dependabot's npm ecosystem covers it. pnpm itself
+  # is pinned in mise.toml.
   - package-ecosystem: "npm"
     directory: "/"
     schedule:

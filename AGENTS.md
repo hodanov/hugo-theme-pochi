@@ -8,41 +8,41 @@ Pochi is a Hugo theme for the hodalog.com blog. It supports light/dark mode, cli
 
 ## Build & Development Commands
 
-Hugo and Node versions are pinned in `mise.toml` (single source of truth for local dev and CI; keep Hugo in sync with the site repo). Run `mise install` before the commands below.
+Hugo, Node and pnpm versions are pinned in `mise.toml` (single source of truth for local dev and CI; keep Hugo in sync with the site repo). Run `mise install` before the commands below. JS dependencies are managed with pnpm (`pnpm-lock.yaml`); never use npm or npx. Its supply-chain settings live in `pnpm-workspace.yaml`: `minimumReleaseAge` (14 days, so a version range must allow a release at least that old), `trustPolicy: no-downgrade`, and `allowBuilds` (dependencies' install scripts stay off unless listed as true; a new dependency with one stops the install until it is listed).
 
 ```bash
-npm ci                      # Install dependencies
-npm run vendor:sync          # Copy Fuse/Mark/normalize into assets/js/vendor/ (required after npm ci)
-npm run serve                # Dev server with live reload via example_site
-npm run build                # Production-like build of example_site
-npm run lint                 # Prettier check + stylelint and contrast ratchets
-npm run lint:css             # stylelint ratchet (lint:css:update rewrites the baseline)
-npm run lint:contrast        # WCAG contrast of token pairs (scripts/contrast-pairs.json)
-npm run lint:html            # Build unminified site + html-validate ratchet (lint:html:update)
-npm run format               # Auto-format all files with Prettier
-npm run e2e                  # Playwright E2E tests (auto-starts Hugo server)
-npm run vrt                  # Visual regression tests in Docker (see below)
-npm run vrt:update           # Re-generate changed VRT baselines in Docker
-npm run a11y                 # axe + landmark/heading outline in Docker (see below)
-npm run a11y:update          # Rewrite the axe baseline and changed outline snapshots
-npm run lighthouse           # Lighthouse on the static build (report only, see below)
-npm run style:diff           # Computed-style diff of the CSS against origin/main (see below)
-npm run build:snapshot       # Deterministic static build used by VRT (.snapshot/site)
-npm run vendor:verify        # Verify vendored files match node_modules
-npm run vendor:update        # Bump patch versions & re-vendor
+pnpm install --frozen-lockfile # Install dependencies
+pnpm run vendor:sync         # Copy Fuse/Mark/normalize into assets/js/vendor/ (required after install)
+pnpm run serve               # Dev server with live reload via example_site
+pnpm run build               # Production-like build of example_site
+pnpm run lint                # Prettier check + stylelint and contrast ratchets
+pnpm run lint:css            # stylelint ratchet (lint:css:update rewrites the baseline)
+pnpm run lint:contrast       # WCAG contrast of token pairs (scripts/contrast-pairs.json)
+pnpm run lint:html           # Build unminified site + html-validate ratchet (lint:html:update)
+pnpm run format              # Auto-format all files with Prettier
+pnpm run e2e                 # Playwright E2E tests (auto-starts Hugo server)
+pnpm run vrt                 # Visual regression tests in Docker (see below)
+pnpm run vrt:update          # Re-generate changed VRT baselines in Docker
+pnpm run a11y                # axe + landmark/heading outline in Docker (see below)
+pnpm run a11y:update         # Rewrite the axe baseline and changed outline snapshots
+pnpm run lighthouse          # Lighthouse on the static build (report only, see below)
+pnpm run style:diff          # Computed-style diff of the CSS against origin/main (see below)
+pnpm run build:snapshot      # Deterministic static build used by VRT (.snapshot/site)
+pnpm run vendor:verify       # Verify vendored files match node_modules
+pnpm run vendor:update       # Bump patch versions & re-vendor
 pre-commit run --all-files   # gitleaks + actionlint, zizmor, shellcheck (.pre-commit-config.yaml)
 ```
 
 ### Running a single E2E test
 
 ```bash
-npx playwright test tests/e2e/f-03-theme-toggle.spec.js
+pnpm exec playwright test tests/e2e/f-03-theme-toggle.spec.js
 ```
 
 ### Playwright setup (first time)
 
 ```bash
-npx playwright install --with-deps chromium
+pnpm exec playwright install --with-deps chromium
 ```
 
 ### CI pipeline
@@ -51,12 +51,12 @@ CI runs three independent jobs: `lint` (Prettier, stylelint and contrast ratchet
 
 ### Visual regression tests (VRT)
 
-- Baselines live in `tests/vrt/__snapshots__/` and are committed to git. They are only ever produced inside the official Playwright Docker image (`linux/amd64`), so `npm run vrt` / `vrt:update` need Docker. On Apple silicon, enable "Use Rosetta for x86_64/amd64 emulation" in Docker Desktop.
+- Baselines live in `tests/vrt/__snapshots__/` and are committed to git. They are only ever produced inside the official Playwright Docker image (`linux/amd64`), so `pnpm run vrt` / `vrt:update` need Docker. On Apple silicon, enable "Use Rosetta for x86_64/amd64 emulation" in Docker Desktop.
 - `scripts/pw-docker.sh` builds `example_site` with `scripts/build-site.sh` (likeApi removed, footer year fixed, `TZ=UTC`) and runs `playwright.snapshot.config.js` against a static server. That config refuses to run outside the container.
 - The styleguide page (`example_site/content/page/styleguide/`) is excluded from lists, search, related posts and the sitemap; VRT shoots it section by section.
 - Two shots run with forced colors (Windows high contrast), where backgrounds and shadows are replaced by system colors.
-- When a UI change is intended, run `npm run vrt:update`, review the PNG diff, and commit the updated baselines with the change. Delete baselines that a renamed test no longer produces.
-- Dependabot PRs for `@playwright/test` are excluded from auto-merge (the browser and Docker image change with it). Check out the PR branch, run `npm run vrt:update`, review, and push the baselines before merging.
+- When a UI change is intended, run `pnpm run vrt:update`, review the PNG diff, and commit the updated baselines with the change. Delete baselines that a renamed test no longer produces.
+- Dependabot PRs for `@playwright/test` are excluded from auto-merge (the browser and Docker image change with it). Check out the PR branch, run `pnpm run vrt:update`, review, and push the baselines before merging.
 - Vendor auto-update PRs are created with `GITHUB_TOKEN`, so CI does not run on them and required checks stay pending; merge them manually as an admin after checking the diff.
 
 ### Ratchets (stylelint, html-validate, contrast, axe)
@@ -66,15 +66,15 @@ Existing findings are recorded as counts, and every check must match its baselin
 - stylelint (`.stylelintrc.json`): rules at `error` severity are not ratcheted and must have no violations. They allow no raw colors outside `tokens.css` (hex, named colors, color functions, `light-dark()`), only `var(--pochi-z-*)` in `z-index` and `var(--pochi-radius-*)` in `border-*radius` (or `0`), no raw times, easing keywords, `all`, `cubic-bezier()` or `steps()` in `transition*` / `animation*` (use the motion tokens; hover feedback comes from `base.css`), and no `!important` (the two that stay carry a `stylelint-disable-next-line` comment with the reason). The warnings are counted per `rule[property]` in `tests/baselines/stylelint.json`; custom properties share the key `--*`. They ask for a token in `font-size` and a unitless `line-height`; both are at 0, so any new warning fails.
 - html-validate (`.htmlvalidate.json`): counts per rule in `tests/baselines/html-validate.json`, over an unminified build in `.snapshot/html`. Hugo's alias redirect pages are skipped. The same run counts `ZgotmplZ` (what Go's html/template prints where it refused a value) as `template-zgotmplz`; it has no baseline entry, so one fails.
 - Contrast (`scripts/check-contrast.mjs`): resolves the tokens in `tokens.css` for light and dark (`var()`, `light-dark()`, `color-mix()`, alpha compositing) and checks each pair in `scripts/contrast-pairs.json` with WCAG 2.1 contrast, and with APCA where the pair sets `apcaMin` (body text: Lc 75; elsewhere APCA is printed for reference). A failing pair must carry the roadmap audit ID in `known`, and a known failure that starts passing fails until the ID is removed. It also checks the theme wiring: `color-scheme` on `:root` / `:root.light` / `:root.dark` (which set nothing else), the `@supports not (color: light-dark(...))` fallback redeclaring every `light-dark()` token with its light value, and the `theme-color` meta tags in `head/meta.html` matching `--pochi-card`. When adding a color token, add the pairs it is used in.
-- a11y (`tests/a11y/`, Docker like VRT, pages in `pages.js` at 1280px, a few also at 375px): axe (WCAG 2.0–2.2 A/AA + best-practice, including the 24px `target-size`) per page and theme, counted per rule in `tests/a11y/known-violations.json`; the landmark/heading outline from the accessibility tree is a text snapshot per page in `tests/a11y/__snapshots__/`. `npm run a11y:update` (`A11Y_UPDATE=1`) rewrites both. `target-size.spec.js` (not a ratchet) checks that the main controls are at least 44px. `measure.spec.js` (not a ratchet) checks the line length of Japanese body text (20+ full-width characters at 375px, 36–42 at 1280px) and that no page scrolls sideways at 320–1280px.
+- a11y (`tests/a11y/`, Docker like VRT, pages in `pages.js` at 1280px, a few also at 375px): axe (WCAG 2.0–2.2 A/AA + best-practice, including the 24px `target-size`) per page and theme, counted per rule in `tests/a11y/known-violations.json`; the landmark/heading outline from the accessibility tree is a text snapshot per page in `tests/a11y/__snapshots__/`. `pnpm run a11y:update` (`A11Y_UPDATE=1`) rewrites both. `target-size.spec.js` (not a ratchet) checks that the main controls are at least 44px. `measure.spec.js` (not a ratchet) checks the line length of Japanese body text (20+ full-width characters at 375px, 36–42 at 1280px) and that no page scrolls sideways at 320–1280px.
 
 ### Lighthouse
 
-`npm run lighthouse` builds `.snapshot/site`, serves it with gzip and runs Lighthouse 3 times per page (mobile defaults) through its Node API (`scripts/lighthouse.mjs`), keeping the median run. Pages and assertions live in `scripts/lighthouse-targets.json` (Lighthouse CI's assertion shape): `warn` is only reported, `error` exits 1. Reports and `summary.md` go to `.lighthouse/`; on CI the table is written to the job summary and the reports are uploaded as the `lighthouse-reports` artifact. Chrome is Playwright's Chromium unless `CHROME_PATH` is set. Lighthouse CI itself is not used because its pinned dependencies carry known vulnerabilities.
+`pnpm run lighthouse` builds `.snapshot/site`, serves it with gzip and runs Lighthouse 3 times per page (mobile defaults) through its Node API (`scripts/lighthouse.mjs`), keeping the median run. Pages and assertions live in `scripts/lighthouse-targets.json` (Lighthouse CI's assertion shape): `warn` is only reported, `error` exits 1. Reports and `summary.md` go to `.lighthouse/`; on CI the table is written to the job summary and the reports are uploaded as the `lighthouse-reports` artifact. Chrome is Playwright's Chromium unless `CHROME_PATH` is set. Lighthouse CI itself is not used because its pinned dependencies carry known vulnerabilities.
 
 ### Computed-style diff
 
-`npm run style:diff` (`scripts/style-diff.mjs`, host Chromium) is for CSS refactors that must not change the look. It builds example_site from the working tree and from a base ref (`--base`, default `origin/main`, via `git archive`), then renders the working-tree HTML twice per page, once with each CSS bundle, and compares every computed property of every element and its `::before` / `::after` (colors normalized to 8-bit sRGB). It covers the a11y pages × light / dark × 375 / 768 / 1280px × four states: `default`, `hover` and `focus` (the CSS's `:hover` / `:focus*` are rewritten to always match, with the same specificity) and `active` (every `aria-pressed` / `aria-expanded` set to `true`, share buttons marked `data-copied`, side nav opened with `showModal()`, scroll-to-top shown). Changes inherited from the parent are folded into the parent, and a difference must show up on a second read to count. The report goes to `.snapshot/style-diff/report.md`; exit 1 means something differs. Narrow a run with `--pages`, `--themes`, `--widths`, `--states`. It is not in CI: put the expected differences in the PR instead.
+`pnpm run style:diff` (`scripts/style-diff.mjs`, host Chromium) is for CSS refactors that must not change the look. It builds example_site from the working tree and from a base ref (`--base`, default `origin/main`, via `git archive`), then renders the working-tree HTML twice per page, once with each CSS bundle, and compares every computed property of every element and its `::before` / `::after` (colors normalized to 8-bit sRGB). It covers the a11y pages × light / dark × 375 / 768 / 1280px × four states: `default`, `hover` and `focus` (the CSS's `:hover` / `:focus*` are rewritten to always match, with the same specificity) and `active` (every `aria-pressed` / `aria-expanded` set to `true`, share buttons marked `data-copied`, side nav opened with `showModal()`, scroll-to-top shown). Changes inherited from the parent are folded into the parent, and a difference must show up on a second read to count. The report goes to `.snapshot/style-diff/report.md`; exit 1 means something differs. Narrow a run with `--pages`, `--themes`, `--widths`, `--states`. It is not in CI: put the expected differences in the PR instead.
 
 ## Architecture
 
@@ -151,6 +151,6 @@ Playwright tests using a custom fixture (`fixtures.js`) that auto-fails on uncau
 - **Indentation**: 2 spaces
 - **Template files**: kebab-case (e.g., `post-card.html`)
 - **JS hooks**: use `data-pochi-*` attributes for JS selectors to avoid coupling with styling classes
-- **Formatting**: Prettier with `prettier-plugin-go-template` for `.html`, plus SCSS/JS/YAML. A PostToolUse hook auto-runs `npm run format` after edits.
+- **Formatting**: Prettier with `prettier-plugin-go-template` for `.html`, plus SCSS/JS/YAML. A PostToolUse hook auto-runs `pnpm run format` after edits.
 - **Commits**: imperative mood with scope (e.g., `fix(list): correct ellipsis wrap`)
 - **PRs**: include before/after screenshots for UI changes

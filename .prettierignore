@@ -10,3 +10,5 @@ example_site/content/page/styleguide/*.md
 # Ratchet baselines, written by the *:update scripts.
 tests/baselines/
 tests/a11y/known-violations.json
+
+pnpm-lock.yaml
