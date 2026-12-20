@@ -23,6 +23,7 @@ module.exports = [
   { id: "post-toc@375", path: "/posts/p-03-with-toc/", viewport: 375 },
   { id: "post-no-toc", path: "/posts/p-04-no-toc/" },
   { id: "about", path: "/page/about/" },
+  { id: "ask", path: "/page/ask/" },
   {
     id: "search",
     path: "/search/?q=TOC",

@@ -210,3 +210,58 @@ other = "すべてのショート"
 
 [find_posts]
 other = "記事を探す"
+
+# 質問ページ（molecules/ask.html、js/ask.js）。{n} と {max} は ask.js が埋める。
+[ask_label]
+other = "質問（{{ .max }} 字まで）"
+
+[ask_submit]
+other = "質問する"
+
+[ask_remaining]
+other = "残り {n} 字"
+
+[ask_too_long]
+other = "{max} 字を超えています（{n} 字オーバー）"
+
+[ask_empty]
+other = "質問を入力してください。"
+
+[ask_loading]
+other = "記事を探して、答えを書いています…"
+
+[ask_answer]
+other = "回答"
+
+[ask_sources]
+other = "根拠にした記事"
+
+[ask_not_found]
+other = "記事には、答えになる内容が見つかりませんでした。"
+
+[ask_related]
+other = "近いかもしれない記事"
+
+[ask_busy]
+other = "今日の回答の枠を使い切りました。時間をおいて、また試してください。"
+
+[ask_error]
+other = "いまは答えられませんでした。しばらくしてから、もう一度試してください。"
+
+[ask_rate_limited]
+other = "質問が続いたので、少し待ってから試してください。"
+
+[ask_human_failed]
+other = "ロボットでないことの確認に失敗しました。ページを読み込み直して、もう一度試してください。"
+
+[ask_wait_check]
+other = "ロボットでないことの確認が終わるまで、少し待ってください。"
+
+[ask_note]
+other = "回答は AI が記事をもとに作ったもので、間違うことがあります。根拠の記事も確かめてください。"
+
+[ask_unavailable]
+other = "この機能は準備中です。"
+
+[ask_needs_js]
+other = "この機能を使うには JavaScript が必要です。"

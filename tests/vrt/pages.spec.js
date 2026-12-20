@@ -13,6 +13,7 @@ const PAGES = [
   },
   { id: "post-toc", path: "/posts/p-03-with-toc/", shots: ALL },
   { id: "about", path: "/page/about/", shots: ALL },
+  { id: "ask", path: "/page/ask/", shots: ["375-light", "1280-light"] },
   {
     id: "post-no-toc",
     path: "/posts/p-04-no-toc/",
@@ -60,6 +61,60 @@ for (const { id, path, waitFor, shots } of PAGES) {
       });
     });
   }
+}
+
+// The ask page with an answer in it, from a mocked endpoint
+// (params.ask.endpoint of the example site)
+const ASK_ANSWER = {
+  status: "answered",
+  answer:
+    "The table of contents is built from the headings [1]. A post without headings has none [2].\n\nIt sits beside the text on wide screens [1].",
+  sources: [
+    {
+      n: 1,
+      title: "P-03 With TOC",
+      url: "/posts/p-03-with-toc/",
+      section: "Section A",
+      publishDate: "2024-05-03T09:00:00+09:00",
+    },
+    {
+      n: 2,
+      title: "P-04 No TOC",
+      url: "/posts/p-04-no-toc/",
+      section: "",
+      publishDate: "2024-05-04T09:00:00+09:00",
+    },
+  ],
+};
+
+for (const shot of ["375-light", "1280-light", "1280-dark"]) {
+  const [width, theme] = shot.split("-");
+  test.describe(`ask-answer @${shot}`, () => {
+    test.use({ viewport: VIEWPORTS[width], colorScheme: theme });
+
+    test("matches baseline", async ({ page }) => {
+      await page.route("**/api/ask", (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(ASK_ANSWER),
+        }),
+      );
+      await page.goto("/page/ask/");
+      await page
+        .locator("[data-pochi-ask-question]")
+        .fill("How is the table of contents made?");
+      await page.locator("[data-pochi-ask-form] button").click();
+      await settle(page, { theme, waitFor: ".ask-answer" });
+      // The answer's heading has focus and the pointer is on the button;
+      // neither the ring nor the hover is what is compared
+      await page.evaluate(() => document.activeElement.blur());
+      await page.mouse.move(0, 0);
+      await expect(page).toHaveScreenshot(`ask-answer-${shot}.png`, {
+        fullPage: true,
+      });
+    });
+  });
 }
 
 // Forced colors (Windows high contrast) replace backgrounds and shadows with

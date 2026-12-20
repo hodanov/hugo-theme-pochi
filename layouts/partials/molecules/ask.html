@@ -1,0 +1,58 @@
+{{/* The ask form and where its answer goes (js/ask.js). Shown only with
+  params.ask.endpoint; params.ask.turnstileSiteKey adds a Cloudflare
+  Turnstile check, params.ask.maxChars (200) caps a question. ask.js reads
+  the strings it needs from data-i18n-*.
+*/}}
+{{ $ask := site.Params.ask | default dict }}
+{{ $endpoint := $ask.endpoint | default "" }}
+{{ $siteKey := $ask.turnstileSiteKey | default "" }}
+{{ $max := $ask.maxChars | default 200 | int }}
+<div
+  class="ask"
+  data-pochi-ask
+  data-endpoint="{{ $endpoint }}"
+  data-sitekey="{{ $siteKey }}"
+  data-max="{{ $max }}"
+  data-lang="{{ site.Language.Lang }}"
+  data-i18n-remaining="{{ T "ask_remaining" }}"
+  data-i18n-too-long="{{ T "ask_too_long" }}"
+  data-i18n-empty="{{ T "ask_empty" }}"
+  data-i18n-loading="{{ T "ask_loading" }}"
+  data-i18n-answer="{{ T "ask_answer" }}"
+  data-i18n-sources="{{ T "ask_sources" }}"
+  data-i18n-not-found="{{ T "ask_not_found" }}"
+  data-i18n-related="{{ T "ask_related" }}"
+  data-i18n-busy="{{ T "ask_busy" }}"
+  data-i18n-error="{{ T "ask_error" }}"
+  data-i18n-rate-limited="{{ T "ask_rate_limited" }}"
+  data-i18n-human-failed="{{ T "ask_human_failed" }}"
+  data-i18n-wait-check="{{ T "ask_wait_check" }}"
+>
+  {{ if $endpoint }}
+    <form class="ask-form" data-pochi-ask-form novalidate>
+      <label for="ask-question">{{ T "ask_label" (dict "max" $max) }}</label>
+      <textarea
+        id="ask-question"
+        class="form-control"
+        name="question"
+        rows="3"
+        required
+        aria-describedby="ask-count"
+        data-pochi-ask-question
+      ></textarea>
+      {{/* Filled in by ask.js; read out as the field's description */}}
+      <p id="ask-count" class="form-hint" data-pochi-ask-count></p>
+      {{ with $siteKey }}
+        <div class="ask-check" data-pochi-ask-check></div>
+      {{ end }}
+      <button type="submit" class="btn btn-action">{{ T "ask_submit" }}</button>
+    </form>
+    <noscript><p>{{ T "ask_needs_js" }}</p></noscript>
+  {{ else }}
+    <p>{{ T "ask_unavailable" }}</p>
+  {{ end }}
+  <p class="ask-status" role="status" data-pochi-ask-status></p>
+  {{/* ask.js moves focus to the result's heading when it arrives */}}
+  <section class="ask-result" data-pochi-ask-result hidden></section>
+  <p class="ask-note" data-pochi-ask-note>{{ T "ask_note" }}</p>
+</div>

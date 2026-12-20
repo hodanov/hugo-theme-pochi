@@ -1,0 +1,26 @@
+{{/* A page where readers ask questions answered from the posts: set
+  `layout: ask` on a page, and `params.ask.endpoint` (see README "Ask").
+  Laid out like a fixed page (organisms/single_page_content.html); the
+  page's text is the lead, the form and the answer follow it.
+*/}}
+{{ define "main" }}
+  <main id="main-content" class="main-content">
+    {{ partial "molecules/hero" . }}
+    <div class="l-container single-page">
+      <div class="l-shell l-shell--single">
+        <div id="contents">
+          {{ partial "molecules/breadcrumbs.html" . }}
+          <article>
+            {{ if not .Params.featuredImage }}
+              <h1>{{ .Title }}</h1>
+            {{ end }}
+            <div>
+              {{ partial "atoms/content.html" . }}
+            </div>
+            {{ partial "molecules/ask.html" . }}
+          </article>
+        </div>
+      </div>
+    </div>
+  </main>
+{{ end }}

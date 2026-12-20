@@ -1,0 +1,45 @@
+/* Ask (molecules/ask.html, js/ask.js): the form, the answer and the posts
+   it rests on, below the page's text */
+.ask {
+  margin-block-start: 1.5rem;
+}
+
+.ask-form label {
+  display: block;
+  margin-block-end: 0.25rem;
+  font-weight: 700;
+}
+
+.ask-check {
+  margin-block-end: 1rem;
+}
+
+.ask-status:empty {
+  margin: 0;
+}
+
+.ask-result {
+  margin-block-start: 1.5rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--pochi-border);
+}
+
+.ask-result > h2 {
+  margin-block-start: 0;
+}
+
+.ask-posts li + li {
+  margin-block-start: 0.5rem;
+}
+
+.ask-post-meta {
+  display: block;
+  font-size: var(--pochi-step--1);
+  color: var(--pochi-text-muted);
+}
+
+.ask-note {
+  margin-block-start: 2rem;
+  font-size: var(--pochi-step--1);
+  color: var(--pochi-text-muted);
+}
