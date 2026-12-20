@@ -86,10 +86,14 @@ ask:
   endpoint: "/api/ask"
   turnstileSiteKey: "" # optional: a Cloudflare Turnstile site key
   maxChars: 200 # optional: the longest question, in characters (default 200)
+  examples: # optional: questions to ask in one click
+    - "How is the site built?"
 ```
 
 - Without `endpoint` the page says that asking is not available yet (`ask_unavailable`).
-- With `turnstileSiteKey`, the page loads Cloudflare Turnstile (`https://challenges.cloudflare.com`; allow it in a Content Security Policy) and sends its token with each question. Without it, no third-party script loads and no token is sent.
+- The answer comes first: once a question is sent, the page scrolls to just below its text, where the question heads the answer and the posts it rests on (as cards); the form stays below with the question in it, to be refined and asked again. Ctrl+Enter (Cmd+Enter) sends.
+- `examples` are per language: give them in `languages.<lang>.params.ask.examples` on a multilingual site.
+- With `turnstileSiteKey`, the page loads Cloudflare Turnstile (`https://challenges.cloudflare.com`; allow it in a Content Security Policy) and sends its token with each question. The widget shows only when the reader must be asked something (`appearance: interaction-only`); a question sent before the check is done goes when it is. Without it, no third-party script loads and no token is sent.
 - The strings are `ask_*` in `i18n/`. A site can override any of them in its own `i18n/`, such as `ask_note` (below the form) to say what it keeps of a question.
 
 ### API

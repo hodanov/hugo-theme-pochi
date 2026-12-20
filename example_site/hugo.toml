@@ -23,9 +23,14 @@ avatar = "/favicon.svg"
 baseUrl = "http://localhost:9999"
 
 # The ask page (/page/ask/). E2E mocks the endpoint; no Turnstile site key,
-# so the form sends no token and no third-party script loads.
+# so the form sends no token and no third-party script loads. The examples
+# are per language (languages.ja.params.ask below).
 [params.ask]
 endpoint = "/api/ask"
+examples = [
+  "How is the table of contents made?",
+  "Which posts have no table of contents?",
+]
 
 [params.viewTransitions]
 enable = true
@@ -88,6 +93,9 @@ weight = 1
 label = "日本語"
 locale = "ja"
 weight = 2
+
+[languages.ja.params.ask]
+examples = ["目次はどうやって作られる？", "目次のない記事はどれ？"]
 
 # A profile for Japanese only: the home page shows it (P-01), while the
 # English sidebars stay without one
