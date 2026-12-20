@@ -1,12 +1,17 @@
 {{/* The ask form and where its answer goes (js/ask.js). Shown only with
   params.ask.endpoint; params.ask.turnstileSiteKey adds a Cloudflare
-  Turnstile check, params.ask.maxChars (200) caps a question. ask.js reads
-  the strings it needs from data-i18n-*.
+  Turnstile check, params.ask.maxChars (200) caps a question, and
+  params.ask.examples (a list, per language) offers questions to ask in one
+  click. ask.js reads the strings it needs from data-i18n-*.
+
+  Answer first: the answer goes above the form, right below the page's
+  text, and the question stays in the form to be refined.
 */}}
 {{ $ask := site.Params.ask | default dict }}
 {{ $endpoint := $ask.endpoint | default "" }}
 {{ $siteKey := $ask.turnstileSiteKey | default "" }}
 {{ $max := $ask.maxChars | default 200 | int }}
+{{ $examples := $ask.examples | default slice }}
 <div
   class="ask"
   data-pochi-ask
@@ -18,7 +23,6 @@
   data-i18n-too-long="{{ T "ask_too_long" }}"
   data-i18n-empty="{{ T "ask_empty" }}"
   data-i18n-loading="{{ T "ask_loading" }}"
-  data-i18n-answer="{{ T "ask_answer" }}"
   data-i18n-sources="{{ T "ask_sources" }}"
   data-i18n-not-found="{{ T "ask_not_found" }}"
   data-i18n-related="{{ T "ask_related" }}"
@@ -29,6 +33,14 @@
   data-i18n-wait-check="{{ T "ask_wait_check" }}"
 >
   {{ if $endpoint }}
+    {{/* ask.js scrolls this to the top of the screen when a question is
+      sent and shows a placeholder in the result while it waits; the result
+      is headed by the question, which gets focus when the answer arrives
+    */}}
+    <div class="ask-output" data-pochi-ask-output>
+      <p class="ask-status" role="status" data-pochi-ask-status></p>
+      <section class="ask-result" data-pochi-ask-result hidden></section>
+    </div>
     <form class="ask-form" data-pochi-ask-form novalidate>
       <label for="ask-question">{{ T "ask_label" (dict "max" $max) }}</label>
       <textarea
@@ -47,17 +59,29 @@
       {{ end }}
       <button type="submit" class="btn btn-action">{{ T "ask_submit" }}</button>
     </form>
+    {{ with $examples }}
+      <div class="ask-examples">
+        <p id="ask-examples-label" class="ask-examples-label">
+          {{ T "ask_examples" }}
+        </p>
+        <ul class="ask-examples-list" aria-labelledby="ask-examples-label">
+          {{ range . }}
+            <li>
+              <button
+                type="button"
+                class="btn btn-action"
+                data-pochi-ask-example
+              >
+                {{- . -}}
+              </button>
+            </li>
+          {{ end }}
+        </ul>
+      </div>
+    {{ end }}
     <noscript><p>{{ T "ask_needs_js" }}</p></noscript>
   {{ else }}
     <p>{{ T "ask_unavailable" }}</p>
   {{ end }}
-  {{/* ask.js scrolls this to the top of the screen when a question is sent,
-    shows a placeholder in the result while it waits, and moves focus to the
-    result's heading when the answer arrives
-  */}}
-  <div class="ask-output" data-pochi-ask-output>
-    <p class="ask-status" role="status" data-pochi-ask-status></p>
-    <section class="ask-result" data-pochi-ask-result hidden></section>
-  </div>
   <p class="ask-note" data-pochi-ask-note>{{ T "ask_note" }}</p>
 </div>

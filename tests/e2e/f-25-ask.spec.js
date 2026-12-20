@@ -51,6 +51,39 @@ async function ask(page, question) {
   await page.getByRole("button", { name: "Ask" }).click();
 }
 
+// The example site sets no site key: the page is given one, and the box the
+// template adds with it, and Turnstile is a stub that records how it was
+// set up. Its token comes at once, or with `late` when the test calls
+// window.__issue(token). hugo server's live reload is dropped: from a
+// fulfilled response, Chromium blocks its local WebSocket.
+async function withTurnstile(page, { late = false } = {}) {
+  await page.route("**/page/ask/", async (route) => {
+    const res = await route.fetch();
+    const html = (await res.text())
+      .replace(/<script src="\/livereload\.js[^>]*><\/script>/, "")
+      .replace('data-sitekey=""', 'data-sitekey="test-site-key"')
+      .replace(
+        '<button type="submit"',
+        '<div class="ask-check" data-pochi-ask-check></div><button type="submit"',
+      );
+    await route.fulfill({ response: res, body: html });
+  });
+  await page.route("https://challenges.cloudflare.com/**", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: `window.turnstile = {
+        render(el, opts) {
+          window.__turnstile = opts;
+          if (${late}) window.__issue = opts.callback;
+          else opts.callback("tok");
+          return 1;
+        },
+        reset() {},
+      };`,
+    }),
+  );
+}
+
 test.describe("F-25 Ask", () => {
   test("shows the form with the page's text as its lead", async ({ page }) => {
     await page.goto("/page/ask/");
@@ -114,9 +147,10 @@ test.describe("F-25 Ask", () => {
 
     expect(sent).toEqual([{ question: "How is the site built?", lang: "en" }]);
     const result = page.locator("[data-pochi-ask-result]");
-    // Focus moves to the answer, as a page change moves it to the h1
+    // The question heads its answer; focus moves there, as a page change
+    // moves it to the h1
     await expect(
-      result.getByRole("heading", { level: 2, name: "Answer" }),
+      result.getByRole("heading", { level: 2, name: "How is the site built?" }),
     ).toBeFocused();
     await expect(result.locator(".ask-answer")).toHaveText(ANSWERED.answer);
 
@@ -127,7 +161,10 @@ test.describe("F-25 Ask", () => {
       result.getByRole("heading", { level: 3, name: "Posts it rests on" }),
     ).toBeVisible();
     const first = sources.locator("#ask-source-1");
-    await expect(first.getByRole("link")).toHaveText("P-03 With TOC");
+    // The card's number is for the eye; its name starts with the title
+    await expect(first.getByRole("link")).toHaveAccessibleName(
+      /^P-03 With TOC/,
+    );
     await expect(first.getByRole("link")).toHaveAttribute(
       "href",
       "/posts/p-03-with-toc/",
@@ -186,7 +223,10 @@ test.describe("F-25 Ask", () => {
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
     release();
-    const heading = result.getByRole("heading", { level: 2, name: "Answer" });
+    const heading = result.getByRole("heading", {
+      level: 2,
+      name: "How is the site built?",
+    });
     await expect(heading).toBeFocused();
     await expect(result.locator(".ask-skeleton")).toHaveCount(0);
     await expect(heading).toBeInViewport();
@@ -198,29 +238,7 @@ test.describe("F-25 Ask", () => {
   test("runs the Turnstile check out of sight and sends its token", async ({
     page,
   }) => {
-    // The example site sets no site key: the page is given one, and the
-    // box the template adds with it. hugo server's live reload is dropped:
-    // from a fulfilled response, Chromium blocks its local WebSocket.
-    await page.route("**/page/ask/", async (route) => {
-      const res = await route.fetch();
-      const html = (await res.text())
-        .replace(/<script src="\/livereload\.js[^>]*><\/script>/, "")
-        .replace('data-sitekey=""', 'data-sitekey="test-site-key"')
-        .replace(
-          '<button type="submit"',
-          '<div class="ask-check" data-pochi-ask-check></div><button type="submit"',
-        );
-      await route.fulfill({ response: res, body: html });
-    });
-    await page.route("https://challenges.cloudflare.com/**", (route) =>
-      route.fulfill({
-        contentType: "text/javascript",
-        body: `window.turnstile = {
-          render(el, opts) { window.__turnstile = opts; opts.callback("tok"); return 1; },
-          reset() {},
-        };`,
-      }),
-    );
+    await withTurnstile(page);
     const sent = await mockAsk(page, { body: ANSWERED });
     await page.goto("/page/ask/");
     await expect
@@ -233,6 +251,97 @@ test.describe("F-25 Ask", () => {
     await ask(page, "How is the site built?");
     await expect(page.locator(".ask-answer")).toBeVisible();
     expect(sent[0].token).toBe("tok");
+  });
+
+  // Sent before the check is done (the reader is quick, or Turnstile asks
+  // them something): the question waits for the token and then goes.
+  test("a question sent before the check waits for it", async ({ page }) => {
+    await withTurnstile(page, { late: true });
+    const sent = await mockAsk(page, { body: ANSWERED });
+    await page.goto("/page/ask/");
+    await expect
+      .poll(() => page.evaluate(() => typeof window.__issue))
+      .toBe("function");
+
+    await ask(page, "How is the site built?");
+    await expect(page.getByRole("status")).toHaveText(
+      "Please wait until the check that you are not a robot is done.",
+    );
+    expect(sent).toHaveLength(0);
+    await page.evaluate(() => window.__issue("late-tok"));
+    await expect(page.locator(".ask-answer")).toBeVisible();
+    expect(sent).toEqual([
+      { question: "How is the site built?", lang: "en", token: "late-tok" },
+    ]);
+  });
+
+  // Answer first: the question and its answer come above the form, right
+  // below the page's text, and the question stays in the field to be
+  // refined and asked again.
+  test("shows the answer above the form and keeps the question", async ({
+    page,
+  }) => {
+    await mockAsk(page, { body: ANSWERED });
+    await page.goto("/page/ask/");
+    await ask(page, "How is the site built?");
+
+    const result = page.locator("[data-pochi-ask-result]");
+    await expect(result.locator(".ask-answer")).toBeVisible();
+    const before = await page.evaluate(() => {
+      const r = document.querySelector("[data-pochi-ask-result]");
+      const f = document.querySelector("[data-pochi-ask-form]");
+      return Boolean(
+        r.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+    expect(before).toBe(true);
+    await expect(page.getByRole("textbox", { name: /Question/ })).toHaveValue(
+      "How is the site built?",
+    );
+    // Each source is a card: one link with the post's title and its date
+    const card = result.locator("#ask-source-1").getByRole("link");
+    await expect(card).toContainText("P-03 With TOC");
+    await expect(card).toContainText("May 3, 2024");
+  });
+
+  test("asks one of the example questions in one click", async ({ page }) => {
+    const sent = await mockAsk(page, { body: ANSWERED });
+    await page.goto("/page/ask/");
+
+    const examples = page.getByRole("list", { name: "Try asking" });
+    await expect(examples.getByRole("button")).toHaveCount(2);
+    await examples
+      .getByRole("button", { name: "How is the table of contents made?" })
+      .click();
+    await expect(page.locator(".ask-answer")).toBeVisible();
+    expect(sent).toEqual([
+      { question: "How is the table of contents made?", lang: "en" },
+    ]);
+    await expect(page.getByRole("textbox", { name: /Question/ })).toHaveValue(
+      "How is the table of contents made?",
+    );
+  });
+
+  test("the examples follow the page's language", async ({ page }) => {
+    await page.goto("/ja/page/ask/");
+    await expect(
+      page
+        .getByRole("list", { name: "たとえば" })
+        .getByRole("button", { name: "目次はどうやって作られる？" }),
+    ).toBeVisible();
+  });
+
+  test("sends with Ctrl+Enter; Enter alone is a new line", async ({ page }) => {
+    const sent = await mockAsk(page, { body: ANSWERED });
+    await page.goto("/page/ask/");
+    const question = page.getByRole("textbox", { name: /Question/ });
+    await question.fill("How is the site built?");
+    await question.press("Enter");
+    await expect(question).toHaveValue("How is the site built?\n");
+    expect(sent).toHaveLength(0);
+    await question.press("Control+Enter");
+    await expect(page.locator(".ask-answer")).toBeVisible();
+    expect(sent).toHaveLength(1);
   });
 
   test("puts the model's text in as text, never as HTML", async ({ page }) => {
@@ -258,7 +367,10 @@ test.describe("F-25 Ask", () => {
 
     const result = page.locator("[data-pochi-ask-result]");
     await expect(
-      result.getByRole("heading", { level: 2, name: "Answer" }),
+      result.getByRole("heading", {
+        level: 2,
+        name: "What is the weather tomorrow?",
+      }),
     ).toBeFocused();
     await expect(result.getByRole("paragraph").first()).toHaveText(
       "No answer was found in the posts.",
