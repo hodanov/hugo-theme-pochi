@@ -11,7 +11,7 @@
 //
 // Chrome comes from CHROME_PATH, or Playwright's Chromium by default.
 //
-// Usage: node scripts/lighthouse.mjs [--runs N]   (`npm run lighthouse` builds first)
+// Usage: node scripts/lighthouse.mjs [--runs N]   (`pnpm run lighthouse` builds first)
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -36,13 +36,13 @@ const chromePath = process.env.CHROME_PATH || chromium.executablePath();
 
 if (!fs.existsSync(path.join(siteDir, "index.html"))) {
   console.error(
-    "[lighthouse] .snapshot/site が無い。`npm run lighthouse` で実行して",
+    "[lighthouse] .snapshot/site が無い。`pnpm run lighthouse` で実行して",
   );
   process.exit(2);
 }
 if (!fs.existsSync(chromePath)) {
   console.error(
-    `[lighthouse] Chrome が見つからない（${chromePath}）。\`npx playwright install chromium\` か CHROME_PATH で指定して`,
+    `[lighthouse] Chrome が見つからない（${chromePath}）。\`pnpm exec playwright install chromium\` か CHROME_PATH で指定して`,
   );
   process.exit(2);
 }

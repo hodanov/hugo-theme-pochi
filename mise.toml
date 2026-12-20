@@ -4,3 +4,6 @@
 # Standard (non-extended) build: the theme ships plain CSS, no .scss/.sass.
 hugo = "0.164.0"
 node = "24"
+# JS package manager. Pinned to the patch here, not in package.json
+# "packageManager" (same as the site repo).
+pnpm = "12.27.0"

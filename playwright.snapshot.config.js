@@ -6,7 +6,7 @@ const path = require("path");
 
 if (!process.env.POCHI_PW_DOCKER || process.platform !== "linux") {
   throw new Error(
-    "playwright.snapshot.config.js runs only inside Docker. Use the `npm run vrt` / `npm run a11y` scripts.",
+    "playwright.snapshot.config.js runs only inside Docker. Use the `pnpm run vrt` / `pnpm run a11y` scripts.",
   );
 }
 

@@ -2,7 +2,7 @@
 // html-validate over a built site with a ratchet: messages are counted per
 // rule and compared with tests/baselines/html-validate.json (see
 // scripts/lib/ratchet.cjs). Build the site first, unminified so locations
-// stay readable (`npm run lint:html` does both).
+// stay readable (`pnpm run lint:html` does both).
 //
 // Usage: node scripts/lint-html.mjs <siteDir> [--update]
 import fs from "node:fs";
@@ -70,7 +70,7 @@ process.exitCode = ratchet.run({
   baselineFile,
   current: ratchet.countBy(messages, (m) => m.rule),
   update,
-  updateHint: "`npm run lint:html:update`",
+  updateHint: "`pnpm run lint:html:update`",
   details: (rule) =>
     messages.filter((m) => m.rule === rule).map((m) => `${m.where} ${m.text}`),
 });

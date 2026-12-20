@@ -1,0 +1,19 @@
+# pnpm settings for the theme's tooling (one package, no workspace members).
+# pnpm itself is pinned in mise.toml. Same supply-chain settings as the site
+# repo (hodalog-hugo, ADR-0002).
+
+# Ignore releases younger than 14 days (in minutes), like Dependabot's
+# cooldown.
+minimumReleaseAge: 20160
+# Refuse a version that lost the provenance / trusted publishing its earlier
+# releases had (the mark of a release made with a stolen token).
+trustPolicy: no-downgrade
+# Dependencies' install scripts run only when listed here as true; one not
+# listed stops the install. None of the current dependencies has one.
+allowBuilds: {}
+# Exceptions to trustPolicy, each pinned to one version so a bump is checked
+# again. chromium-bidi (lighthouse -> puppeteer-core pins it exactly) moved
+# from GitHub Actions trusted publishing to Google's chrome-devtools-npm
+# account at 157.x, and no release since carries provenance.
+trustPolicyExclude:
+  - chromium-bidi@157.0.8090-0

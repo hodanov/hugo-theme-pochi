@@ -96,7 +96,7 @@ function sync() {
   const lock = readLock();
   for (const s of specs) {
     if (!fs.existsSync(s.src)) {
-      throw new Error(`Missing ${s.name} at ${s.src}. Run: npm i`);
+      throw new Error(`Missing ${s.name} at ${s.src}. Run: pnpm install`);
     }
     const out = copyWithHeader(s.src, s.dest, s.header(s.version));
     const hash = sha256(out);

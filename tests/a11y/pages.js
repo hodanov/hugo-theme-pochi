@@ -1,6 +1,6 @@
 // Pages audited by the a11y suite (axe and the landmark/heading outline).
 // Ids are part of the baseline keys and snapshot names; renaming one means
-// re-running `npm run a11y:update`. `viewport` is a width in
+// re-running `pnpm run a11y:update`. `viewport` is a width in
 // tests/vrt/helpers.js VIEWPORTS (the project default is 1280); the 375px
 // entries cover what only mobile shows (action bar, inline table of
 // contents). `click` is a selector clicked after the page loads, to audit a

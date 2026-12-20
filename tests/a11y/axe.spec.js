@@ -66,7 +66,7 @@ for (const { id, path: url, waitFor, viewport, click } of PAGES) {
           name: `axe ${id} @${theme}`,
           baselineFile: BASELINE_NAME,
           diff,
-          updateHint: "`npm run a11y:update`",
+          updateHint: "`pnpm run a11y:update`",
           details: (key) => {
             const v = byKey[key];
             if (!v) return [];
@@ -95,5 +95,5 @@ test("baseline only lists audited pages", () => {
     return;
   }
   const stale = Object.keys(baseline).filter((key) => !isKnown(key));
-  expect(stale, "`npm run a11y:update` で消して").toEqual([]);
+  expect(stale, "`pnpm run a11y:update` で消して").toEqual([]);
 });
