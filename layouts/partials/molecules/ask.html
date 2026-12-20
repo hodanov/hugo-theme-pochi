@@ -51,8 +51,13 @@
   {{ else }}
     <p>{{ T "ask_unavailable" }}</p>
   {{ end }}
-  <p class="ask-status" role="status" data-pochi-ask-status></p>
-  {{/* ask.js moves focus to the result's heading when it arrives */}}
-  <section class="ask-result" data-pochi-ask-result hidden></section>
+  {{/* ask.js scrolls this to the top of the screen when a question is sent,
+    shows a placeholder in the result while it waits, and moves focus to the
+    result's heading when the answer arrives
+  */}}
+  <div class="ask-output" data-pochi-ask-output>
+    <p class="ask-status" role="status" data-pochi-ask-status></p>
+    <section class="ask-result" data-pochi-ask-result hidden></section>
+  </div>
   <p class="ask-note" data-pochi-ask-note>{{ T "ask_note" }}</p>
 </div>

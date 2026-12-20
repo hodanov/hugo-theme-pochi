@@ -24,6 +24,26 @@
   border-block-start: 1px solid var(--pochi-border);
 }
 
+/* Where the answer will be, while it is written: still lines, as the status
+   above says what is going on. ask.js scrolls .ask-output to the top of the
+   screen then; html's scroll-padding keeps it clear of the nav bar. */
+.ask-skeleton {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+}
+
+.ask-skeleton-line {
+  display: block;
+  block-size: 1rem;
+  border-radius: var(--pochi-radius-sm);
+  background: color-mix(in oklch, var(--pochi-text) 12%, var(--pochi-card));
+}
+
+.ask-skeleton-line:last-child {
+  inline-size: 60%;
+}
+
 .ask-result > h2 {
   margin-block-start: 0;
 }

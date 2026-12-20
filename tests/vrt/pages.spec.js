@@ -110,6 +110,9 @@ for (const shot of ["375-light", "1280-light", "1280-dark"]) {
       // neither the ring nor the hover is what is compared
       await page.evaluate(() => document.activeElement.blur());
       await page.mouse.move(0, 0);
+      // Sending scrolls the answer up; back at the top, the fixed nav bar is
+      // drawn where it belongs in the full-page shot
+      await page.evaluate(() => window.scrollTo(0, 0));
       await expect(page).toHaveScreenshot(`ask-answer-${shot}.png`, {
         fullPage: true,
       });

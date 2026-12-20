@@ -108,6 +108,7 @@
     const check = form.querySelector("[data-pochi-ask-check]");
     const button = form.querySelector("button[type=submit]");
     const status = root.querySelector("[data-pochi-ask-status]");
+    const output = root.querySelector("[data-pochi-ask-output]");
     const result = root.querySelector("[data-pochi-ask-result]");
     let token = "";
     let widget = null;
@@ -138,6 +139,8 @@
           widget = ts.render(check, {
             sitekey: siteKey,
             size: "flexible",
+            // The box shows only when the reader must be asked something
+            appearance: "interaction-only",
             language: lang,
             callback: function (tok) {
               token = tok;
@@ -158,6 +161,27 @@
     function resetCheck() {
       token = "";
       if (window.turnstile && widget !== null) window.turnstile.reset(widget);
+    }
+
+    // While waiting: a placeholder where the answer will be, and that place
+    // brought to the top of the screen (below the form, it is out of sight
+    // on a phone). The textarea gives up focus, which closes the keyboard.
+    function showPending() {
+      const lines = [0, 1, 2].map(function () {
+        return el("span", { class: "ask-skeleton-line" });
+      });
+      result.replaceChildren(
+        el("div", { class: "ask-skeleton", "aria-hidden": "true" }, lines),
+      );
+      result.hidden = false;
+      question.blur();
+      const reduceMotion = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      output.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "start",
+      });
     }
 
     // The result replaces the last one; focus moves to its heading, as a
@@ -219,7 +243,7 @@
       button.disabled = true;
       root.setAttribute("aria-busy", "true");
       status.textContent = t("loading");
-      result.hidden = true;
+      showPending();
       fetch(root.dataset.endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -233,6 +257,8 @@
         })
         .then(showResult)
         .catch(function (err) {
+          result.hidden = true;
+          result.replaceChildren();
           const key = err && err.message;
           status.textContent = t(
             key === "rate-limited" || key === "human-failed" ? key : "error",

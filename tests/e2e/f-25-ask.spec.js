@@ -140,6 +140,101 @@ test.describe("F-25 Ask", () => {
     await expect(page.getByRole("status")).toHaveText("");
   });
 
+  // The answer comes below the form, out of sight on a phone: sending brings
+  // its place to the top of the screen at once, with a placeholder, so the
+  // wait and then the answer are seen without scrolling.
+  test("brings the answer's place to the top of the screen when sending", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    let release;
+    const held = new Promise((r) => (release = r));
+    await page.route("**/api/ask", async (route) => {
+      await held;
+      await route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(ANSWERED),
+      });
+    });
+    await page.goto("/page/ask/");
+    await ask(page, "How is the site built?");
+
+    const output = page.locator("[data-pochi-ask-output]");
+    const result = page.locator("[data-pochi-ask-result]");
+    await expect(page.getByRole("status")).toHaveText(
+      "Looking through the posts and writing an answer…",
+    );
+    await expect(result.locator(".ask-skeleton")).toBeVisible();
+    // The keyboard closes, and the answer's place is brought up to just
+    // below the nav bar, or as far as the page scrolls
+    await expect(
+      page.getByRole("textbox", { name: /Question/ }),
+    ).not.toBeFocused();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const top = document
+            .querySelector("[data-pochi-ask-output]")
+            .getBoundingClientRect().top;
+          const end =
+            document.documentElement.scrollHeight - window.innerHeight;
+          return top < 120 || Math.abs(window.scrollY - end) < 2;
+        }),
+      )
+      .toBe(true);
+    await expect(output).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+    release();
+    const heading = result.getByRole("heading", { level: 2, name: "Answer" });
+    await expect(heading).toBeFocused();
+    await expect(result.locator(".ask-skeleton")).toHaveCount(0);
+    await expect(heading).toBeInViewport();
+    await expect(result.locator(".ask-answer")).toBeInViewport();
+  });
+
+  // Turnstile shows its box only when it must ask the reader something
+  // (appearance interaction-only); its token goes with the question.
+  test("runs the Turnstile check out of sight and sends its token", async ({
+    page,
+  }) => {
+    // The example site sets no site key: the page is given one, and the
+    // box the template adds with it. hugo server's live reload is dropped:
+    // from a fulfilled response, Chromium blocks its local WebSocket.
+    await page.route("**/page/ask/", async (route) => {
+      const res = await route.fetch();
+      const html = (await res.text())
+        .replace(/<script src="\/livereload\.js[^>]*><\/script>/, "")
+        .replace('data-sitekey=""', 'data-sitekey="test-site-key"')
+        .replace(
+          '<button type="submit"',
+          '<div class="ask-check" data-pochi-ask-check></div><button type="submit"',
+        );
+      await route.fulfill({ response: res, body: html });
+    });
+    await page.route("https://challenges.cloudflare.com/**", (route) =>
+      route.fulfill({
+        contentType: "text/javascript",
+        body: `window.turnstile = {
+          render(el, opts) { window.__turnstile = opts; opts.callback("tok"); return 1; },
+          reset() {},
+        };`,
+      }),
+    );
+    const sent = await mockAsk(page, { body: ANSWERED });
+    await page.goto("/page/ask/");
+    await expect
+      .poll(() => page.evaluate(() => window.__turnstile?.appearance))
+      .toBe("interaction-only");
+    expect(await page.evaluate(() => window.__turnstile.sitekey)).toBe(
+      "test-site-key",
+    );
+
+    await ask(page, "How is the site built?");
+    await expect(page.locator(".ask-answer")).toBeVisible();
+    expect(sent[0].token).toBe("tok");
+  });
+
   test("puts the model's text in as text, never as HTML", async ({ page }) => {
     await mockAsk(page, {
       body: {
