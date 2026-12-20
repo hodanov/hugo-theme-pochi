@@ -232,8 +232,8 @@ other = "Enter a question."
 [ask_loading]
 other = "Looking through the posts and writing an answer…"
 
-[ask_answer]
-other = "Answer"
+[ask_examples]
+other = "Try asking"
 
 [ask_sources]
 other = "Posts it rests on"

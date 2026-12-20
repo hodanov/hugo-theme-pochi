@@ -1,36 +1,42 @@
-/* Ask (molecules/ask.html, js/ask.js): the form, the answer and the posts
-   it rests on, below the page's text */
+/* Ask (molecules/ask.html, js/ask.js), below the page's text. Answer first:
+   the question asked and its answer, then the form, then example questions */
 .ask {
   margin-block-start: 1.5rem;
-}
-
-.ask-form label {
-  display: block;
-  margin-block-end: 0.25rem;
-  font-weight: 700;
-}
-
-.ask-check {
-  margin-block-end: 1rem;
 }
 
 .ask-status:empty {
   margin: 0;
 }
 
+/* The answer, headed by the question, and set off from the form below */
 .ask-result {
-  margin-block-start: 1.5rem;
-  padding-block-start: 1rem;
-  border-block-start: 1px solid var(--pochi-border);
+  margin-block-end: 2rem;
+  padding-block-end: 1.5rem;
+  border-block-end: 1px solid var(--pochi-border);
 }
 
-/* Where the answer will be, while it is written: still lines, as the status
-   above says what is going on. ask.js scrolls .ask-output to the top of the
-   screen then; html's scroll-padding keeps it clear of the nav bar. */
+.ask-result > .ask-asked {
+  margin-block-start: 0;
+  overflow-wrap: anywhere;
+}
+
+.ask-result > :last-child {
+  margin-block-end: 0;
+}
+
+/* While the answer is written: under the question, what is going on and
+   still lines where the answer will be. ask.js scrolls .ask-output to the
+   top of the screen then; html's scroll-padding keeps it clear of the nav
+   bar. */
 .ask-skeleton {
   display: grid;
   gap: 0.75rem;
   padding-block: 0.5rem;
+}
+
+.ask-pending {
+  margin: 0;
+  color: var(--pochi-text-muted);
 }
 
 .ask-skeleton-line {
@@ -44,18 +50,89 @@
   inline-size: 60%;
 }
 
-.ask-result > h2 {
-  margin-block-start: 0;
+/* The posts an answer rests on (or that may be close), as cards: each is
+   one link, framed, so it is told apart from the text by more than color */
+.ask-posts {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
 }
 
-.ask-posts li + li {
-  margin-block-start: 0.5rem;
+.ask-posts .ask-post {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  min-block-size: var(--pochi-target-min);
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--pochi-border);
+  border-radius: var(--pochi-radius-md);
+  text-decoration: none;
+  transition: var(--pochi-transition-interactive);
+}
+
+@media (hover: hover) {
+  .ask-posts .ask-post:hover {
+    border-color: var(--pochi-accent);
+  }
+}
+
+.ask-post-n {
+  min-inline-size: 1.5ch;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  color: var(--pochi-accent);
+}
+
+.ask-post-body {
+  min-inline-size: 0;
+}
+
+.ask-post-title {
+  display: block;
+  overflow-wrap: anywhere;
 }
 
 .ask-post-meta {
   display: block;
   font-size: var(--pochi-step--1);
   color: var(--pochi-text-muted);
+}
+
+.ask-form label {
+  display: block;
+  margin-block-end: 0.25rem;
+  font-weight: 700;
+}
+
+.ask-check {
+  margin-block-end: 1rem;
+}
+
+/* Questions to ask in one click */
+.ask-examples {
+  margin-block-start: 1.5rem;
+}
+
+.ask-examples-label {
+  margin-block-end: 0.5rem;
+  font-size: var(--pochi-step--1);
+  color: var(--pochi-text-muted);
+}
+
+.ask-examples-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ask-examples-list .btn-action {
+  padding: 0.5rem 1rem;
+  text-align: start;
 }
 
 .ask-note {

@@ -230,8 +230,8 @@ other = "質問を入力してください。"
 [ask_loading]
 other = "記事を探して、答えを書いています…"
 
-[ask_answer]
-other = "回答"
+[ask_examples]
+other = "たとえば"
 
 [ask_sources]
 other = "根拠にした記事"
