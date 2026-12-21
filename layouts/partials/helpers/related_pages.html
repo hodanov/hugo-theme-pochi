@@ -1,0 +1,41 @@
+{{/* The related posts of a page, best first, at most count, in mainSections
+  only.
+
+  params.related.provider picks where the ranking comes from:
+
+  - "hugo" (the default): Hugo's .Related, ranked by the site's `related`
+  config (README has a recommended one).
+  - "data": the site's own ranking, in data/<params.related.data>.json
+  ("related" by default), shaped {"<lang>": {"<slug>": ["<slug>", ...]
+}}
+and made however the site likes (by meaning, say). A slug that names no post in
+mainSections is skipped, and Hugo's ranking fills in what is left, so a post the
+file does not list yet (a new one) still has related posts. Called with (dict
+"page" . "count" 3); returns a slice of pages. */}}
+{{- $page := .page -}}
+{{- $count := .count | default 3 -}}
+{{- $mainSections := or site.Params.mainSections (slice "post" "posts") -}}
+{{- $posts := where site.RegularPages "Section" "in" $mainSections -}}
+{{- $out := slice -}}
+{{- with site.Params.related -}}
+  {{- if eq (.provider | default "hugo") "data" -}}
+    {{- $ranking := index hugo.Data (.data | default "related") -}}
+    {{- with and $ranking $page.Slug (index $ranking site.Language.Lang) -}}
+      {{- range index . $page.Slug -}}
+        {{- if lt (len $out) $count -}}
+          {{- with where $posts "Slug" . | first 1 -}}
+            {{- $out = $out | append (index . 0) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if lt (len $out) $count -}}
+  {{- range where (site.RegularPages.Related $page) "Section" "in" $mainSections -}}
+    {{- if and (lt (len $out) $count) (not (in $out .)) -}}
+      {{- $out = $out | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}
