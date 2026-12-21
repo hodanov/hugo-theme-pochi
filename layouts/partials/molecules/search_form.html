@@ -1,3 +1,17 @@
+{{/* params.search.provider picks where the search page looks: "fuse" (the
+  default, index.json in the page), "hybrid" (params.search.endpoint first,
+  then the keyword results it did not find) or "api" (the endpoint only).
+  main.js falls back to the keyword search when the endpoint fails or is
+  slow. README "Search".
+*/}}
+{{ $provider := "fuse" }}
+{{ $endpoint := "" }}
+{{ with site.Params.search }}
+  {{ if .endpoint }}
+    {{ $endpoint = .endpoint }}
+    {{ $provider = .provider | default "fuse" }}
+  {{ end }}
+{{ end }}
 <form
   role="search"
   method="GET"
@@ -5,6 +19,9 @@
   class="searchform"
   action="{{ "search" | relLangURL }}"
   data-index-url="{{ "index.json" | relLangURL }}"
+  data-pochi-search-provider="{{ $provider }}"
+  {{ with $endpoint }}data-pochi-search-endpoint="{{ . }}"{{ end }}
+  data-pochi-search-lang="{{ site.Language.Lang }}"
 >
   <div class="form-group ">
     <div class="input-group">

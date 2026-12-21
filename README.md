@@ -259,6 +259,39 @@ The file lists each post's related posts by language and slug, best first:
 
 A slug that names no post in `mainSections` is skipped, and Hugo's `.Related` fills in what is left, so a post the file does not list yet (a new one) still gets related posts. Remove `provider` to go back to Hugo's ranking.
 
+### Search
+
+The search page looks in `index.json` with Fuse (every word must appear). To put a search by meaning of your own in front of it, set:
+
+```yaml
+params:
+  search:
+    provider: hybrid # fuse (the default) | hybrid | api
+    endpoint: /api/search
+```
+
+- `hybrid`: the endpoint's results first, then the keyword results it did not find (shorts, say, or a word it missed).
+- `api`: the endpoint's results only.
+
+Either falls back to the keyword search when the endpoint fails, answers with something else, or takes more than 2 seconds. Without `endpoint`, `provider` is ignored.
+
+The page asks `GET <endpoint>?q=<question>&lang=<language>&limit=10` and expects the posts worth showing, best first (the endpoint decides what is close enough):
+
+```json
+{
+  "results": [
+    {
+      "title": "…",
+      "url": "https://…/post/",
+      "publishDate": "…",
+      "summary": "…"
+    }
+  ]
+}
+```
+
+A result is shown as the card of the page in `index.json` with the same path; one that `index.json` does not hold (a post newer than the page) is shown from `title`, `summary` and `publishDate`.
+
 ### Comments (Giscus)
 
 The Giscus iframe loads lazily (`data-loading="lazy"`), when the comments come near the screen, and the theme keeps the height of an empty comment form before it arrives. To load it with the page instead, set:
