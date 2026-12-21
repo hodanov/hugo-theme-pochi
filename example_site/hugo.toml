@@ -32,6 +32,11 @@ examples = [
   "Which posts have no table of contents?",
 ]
 
+# Related posts from a ranking the site makes (data/related.json), with
+# Hugo's ranking filling in for the posts it has not ranked
+[params.related]
+provider = "data"
+
 [params.viewTransitions]
 enable = true
 
