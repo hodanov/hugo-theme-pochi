@@ -91,3 +91,31 @@ test.describe("F-22 Related posts", () => {
     ).toHaveText("Post With TOC");
   });
 });
+
+// params.related.provider "data": the site's ranking
+// (example_site/data/related.json), by language and slug, with Hugo's
+// filling in.
+test.describe("F-22 Related posts from data", () => {
+  const related = (page) =>
+    page.locator(".related-posts .post-card-link").allTextContents();
+
+  test("the ranked posts come first, in order; one that is gone is skipped and Hugo's fill in", async ({
+    page,
+  }) => {
+    await page.goto("/posts/p-06-pagination-2/");
+    const got = await related(page);
+    expect(got.slice(0, 2)).toEqual(["Post With Code Blocks", "Lightbox Test"]);
+    // a post sharing its tag ("pager"), from Hugo's ranking
+    expect(got).toHaveLength(3);
+    expect(got[2]).toMatch(/^Pagination/);
+  });
+
+  test("three at most", async ({ page }) => {
+    await page.goto("/posts/p-16-footnotes/");
+    expect(await related(page)).toEqual([
+      "Lightbox Test",
+      "Post With Code Blocks",
+      "Image Size Hints",
+    ]);
+  });
+});

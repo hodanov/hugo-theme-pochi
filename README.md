@@ -239,6 +239,26 @@ related:
 
 Lower `threshold` (for example to 40) to fill in posts that share only a category.
 
+To rank them yourself (by meaning, with embeddings, say), put the ranking in `data/related.json` and set:
+
+```yaml
+params:
+  related:
+    provider: data # hugo (the default) | data
+    data: related # data/<data>.json
+```
+
+The file lists each post's related posts by language and slug, best first:
+
+```json
+{
+  "ja": { "my-post": ["near-post", "next-post"] },
+  "en": { "my-post": ["near-post"] }
+}
+```
+
+A slug that names no post in `mainSections` is skipped, and Hugo's `.Related` fills in what is left, so a post the file does not list yet (a new one) still gets related posts. Remove `provider` to go back to Hugo's ranking.
+
 ### Search
 
 The search page looks in `index.json` with Fuse (every word must appear). To put a search by meaning of your own in front of it, set:
