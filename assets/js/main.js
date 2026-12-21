@@ -299,48 +299,144 @@ function executeSearch(searchQuery) {
 
   show(document.querySelector(".search-loading"));
 
-  // Resolve search index URL from template-provided data attribute
+  // Where to look: the index URL and the provider come from the form
+  // (molecules/search_form.html, params.search)
   var searchForm = document.getElementById("searchform");
-  var indexURL =
-    (searchForm && searchForm.getAttribute("data-index-url")) || "index.json";
-  fetch(indexURL).then(function (response) {
-    if (response.status !== 200) {
-      console.log(
-        "Looks like there was a problem. Status Code: " + response.status,
-      );
-      return;
-    }
-    // Examine the text in the response
-    response
-      .json()
-      .then(function (pages) {
-        var fuse = new Fuse(pages, fuseOptions);
-        var result = fuse.search(fuseQuery);
-        announceResults(result.length);
-        if (result.length > 0) {
-          populateResults(result);
-        } else {
-          var resultsEl = document.getElementById("search-results");
-          var noResultsText =
-            (resultsEl && resultsEl.getAttribute("data-i18n-no-results")) ||
-            "No matches found";
-          if (resultsEl) {
-            var emptyParagraph = document.createElement("p");
-            emptyParagraph.className = "search-results-empty";
-            emptyParagraph.textContent = noResultsText;
-            resultsEl.innerHTML = "";
-            resultsEl.appendChild(emptyParagraph);
-          }
-          // What to try next (search.html)
-          var help = document.querySelector(".search-results-help");
-          if (help) help.hidden = false;
+  var attr = function (name) {
+    return (searchForm && searchForm.getAttribute(name)) || "";
+  };
+  var indexURL = attr("data-index-url") || "index.json";
+  var provider = attr("data-pochi-search-provider") || "fuse";
+  var endpoint = attr("data-pochi-search-endpoint");
+  var byMeaning =
+    provider !== "fuse" && endpoint
+      ? searchByMeaning(endpoint, searchQuery, attr("data-pochi-search-lang"))
+      : Promise.resolve(null);
+
+  Promise.all([
+    fetch(indexURL).then(function (response) {
+      if (response.status !== 200) {
+        throw new Error("index.json: HTTP " + response.status);
+      }
+      return response.json();
+    }),
+    byMeaning,
+  ])
+    .then(function (got) {
+      var pages = got[0];
+      var keyword = new Fuse(pages, fuseOptions).search(fuseQuery);
+      var result = combineResults(provider, got[1], keyword, pages);
+      announceResults(result.length);
+      if (result.length > 0) {
+        populateResults(result);
+      } else {
+        var resultsEl = document.getElementById("search-results");
+        var noResultsText =
+          (resultsEl && resultsEl.getAttribute("data-i18n-no-results")) ||
+          "No matches found";
+        if (resultsEl) {
+          var emptyParagraph = document.createElement("p");
+          emptyParagraph.className = "search-results-empty";
+          emptyParagraph.textContent = noResultsText;
+          resultsEl.innerHTML = "";
+          resultsEl.appendChild(emptyParagraph);
         }
-        hide(document.querySelector(".search-loading"));
-      })
-      .catch(function (err) {
-        console.log("Fetch Error :-S", err);
-      });
+        // What to try next (search.html)
+        var help = document.querySelector(".search-results-help");
+        if (help) help.hidden = false;
+      }
+      hide(document.querySelector(".search-loading"));
+    })
+    .catch(function (err) {
+      console.log("Fetch Error :-S", err);
+    });
+}
+
+// The site's search by meaning (params.search.endpoint): GET
+// <endpoint>?q=&lang=&limit=10, answering {results: [{title, url,
+// publishDate, summary, ...}]}, best first (README "Search"). null when it
+// fails, answers with something else, or takes longer than
+// SEARCH_BY_MEANING_TIMEOUT_MS: the keyword search then stands alone.
+var SEARCH_BY_MEANING_TIMEOUT_MS = 2000;
+
+function searchByMeaning(endpoint, query, lang) {
+  var params = new URLSearchParams({ q: query, limit: "10" });
+  if (lang) params.set("lang", lang);
+  var controller =
+    typeof AbortController === "function" ? new AbortController() : null;
+  var timer = setTimeout(function () {
+    if (controller) controller.abort();
+  }, SEARCH_BY_MEANING_TIMEOUT_MS);
+  var timeout = new Promise(function (resolve) {
+    setTimeout(function () {
+      resolve(null);
+    }, SEARCH_BY_MEANING_TIMEOUT_MS);
   });
+  var request = fetch(endpoint + "?" + params.toString(), {
+    signal: controller ? controller.signal : undefined,
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : null;
+    })
+    .then(function (body) {
+      return body && Array.isArray(body.results) ? body.results : null;
+    })
+    .catch(function () {
+      return null;
+    })
+    .then(function (results) {
+      clearTimeout(timer);
+      return results;
+    });
+  return Promise.race([request, timeout]);
+}
+
+// The results to show, as Fuse gives them ({item}). Results by meaning are
+// shown as the index's page when it holds one (so the card is the same as a
+// keyword result's), else from what the endpoint said (a post newer than
+// the page's index.json). "hybrid" adds the keyword results not already
+// there; with no results by meaning (null), the keyword search stands alone.
+function combineResults(provider, byMeaning, keyword, pages) {
+  if (byMeaning === null) return keyword;
+  var pathOf = function (url) {
+    try {
+      return new URL(url, location.href).pathname;
+    } catch (e) {
+      return url;
+    }
+  };
+  var pageByPath = {};
+  pages.forEach(function (page) {
+    pageByPath[pathOf(page.permalink)] = page;
+  });
+  var seen = {};
+  var out = [];
+  byMeaning.forEach(function (hit) {
+    if (!hit || typeof hit.url !== "string") return;
+    var path = pathOf(hit.url);
+    if (seen[path]) return;
+    seen[path] = true;
+    out.push({
+      item: pageByPath[path] || {
+        title: String(hit.title || ""),
+        untitled: false,
+        section: "",
+        permalink: hit.url,
+        publishDate: String(hit.publishDate || ""),
+        lastmod: "",
+        summary: String(hit.summary || ""),
+      },
+    });
+  });
+  if (provider === "hybrid") {
+    keyword.forEach(function (value) {
+      var path = pathOf(value.item.permalink);
+      if (seen[path]) return;
+      seen[path] = true;
+      out.push(value);
+    });
+  }
+  return out;
 }
 
 // Read the number of results out through the role="status" element
