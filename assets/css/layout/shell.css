@@ -56,11 +56,6 @@
     grid-template-areas: ". . contents contents contents contents contents contents contents contents . .";
   }
 
-  /* A page that needs the full width (the graph's map) */
-  .l-shell--wide {
-    grid-template-areas: "contents contents contents contents contents contents contents contents contents contents contents contents";
-  }
-
   /* Search: results and sidebar */
   .l-shell--search {
     grid-template-areas: "contents contents contents contents contents contents contents contents contents right right right";

@@ -147,7 +147,7 @@ A page showing how the posts connect, as a map to move around in and as a list. 
 
 ### Adding the page
 
-Put the graph in `data/graph/computed.json` and make a page with `layout: graph`. Its text is the lead above the map:
+Put the graph in `data/graph/computed.json` and make a page with `layout: graph`. The map fills the window under the nav bar, with the title, the page's text (keep it to a sentence or two) and the controls over it; a `featuredImage` is not shown:
 
 ```markdown
 ---
@@ -171,7 +171,8 @@ Without the data the page says that the graph is not available yet (`graph_unava
       "en": "Headings and contents",
       "summary": "…",
       "summaryEn": "…",
-      "size": 8
+      "size": 8,
+      "freshness": 2.6
     }
   ],
   "nodes": [
@@ -185,7 +186,8 @@ Without the data the page says that the graph is not available yet (`graph_unava
       "y": 20,
       "rank": 1.4,
       "community": 0,
-      "betweenness": 0.42
+      "betweenness": 0.42,
+      "freshness": 0.53
     },
     {
       "id": "e:toc",
@@ -196,7 +198,8 @@ Without the data the page says that the graph is not available yet (`graph_unava
       "x": -230,
       "y": 40,
       "rank": 1.6,
-      "community": 0
+      "community": 0,
+      "freshness": 0.53
     }
   ],
   "edges": [{ "source": "d:p-03-with-toc", "target": "e:toc", "type": "about" }]
@@ -205,12 +208,13 @@ Without the data the page says that the graph is not available yet (`graph_unava
 
 - `kind` is `post`, `short` or `entity` (what posts are about); an entity's `type` is `tech`, `concept`, `project`, `place` or `thing`. `en` and `summaryEn` are optional: English pages use them where they are given.
 - `x` and `y` are the places on the map, in any unit; `rank` (about 1 on average) sets a point's size and which names show first. The 8 posts with the highest `betweenness` are marked as bridges between topics. Communities under 3 points get no name on the map.
+- `freshness` is optional and says how recent things are, apart from how big they are. A node's is from 1 (current) to 0 (long ago): its color fades toward `--pochi-graph-old`. A community's is any number: the list shows the highest first (without it, the order given). How to count it is the site's choice. The years beside a topic and a subject come from the posts' `date`.
 - An edge's `type` is `about`, `mentions`, `continues`, `revisits`, `links`, `broader` or `similar`; another one is shown as "Connected". It points from the newer post to the older one, from a post to an entity, and from an entity to a broader one. `similar` is drawn dotted and can be turned off.
 - An edge to a node that is not in `nodes` is left out, with a warning at build time.
 
 ### What readers can do
 
-- Search for a point, or click one, to see what it connects to; open the post; look for the shortest way between two points; show one topic. Ctrl (⌘) + scroll or a pinch zooms, and a plain scroll scrolls the page.
+- Search for a point, or click one, to see what it connects to in a panel that is there only while something is selected; open the post; look for the shortest way between two points; show one topic. Ctrl (⌘) + scroll or a pinch zooms, and a plain scroll scrolls the page.
 - The canvas is hidden from assistive technology. The search field, the buttons and the panel do all it does, and the list of topics holds every point, also without JavaScript.
 - The script (`js/graph.js`), the styles (`css/components/graph.css`) and the map's data load on this page only. The strings are `graph_*` in `i18n/`, the colors `--pochi-graph-*` in `tokens.css`.
 

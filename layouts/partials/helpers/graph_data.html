@@ -1,5 +1,5 @@
 {{/* The site's knowledge graph (data/graph/computed.json, README "Graph") in
-  the page's language: {"topics", "nodes", "edges"}, or nothing when there is
+  the page's language: {"topics", "nodes", "edges", "fresh"}, or nothing when there is
   no graph. A label's or a summary's English version is used on English pages
   when there is one, else the main one.
 
@@ -7,6 +7,10 @@
   {"from", "to", "type"} with the nodes as positions in "nodes", which keeps
   the map's file small. An edge to a node that is not there is an error in
   the data: it is dropped with a warning.
+
+  "fresh" says whether the site gave freshness (1 new, near 0 old): then the
+  topics come with the ones written about lately first. A topic's "period"
+  counts its posts and says from which year to which.
 */}}
 {{- $out := dict -}}
 {{- $en := eq site.Language.Lang "en" -}}
@@ -21,6 +25,9 @@
       {{- with $n.date }}{{ $node = merge $node (dict "date" .) }}{{ end -}}
       {{- with $n.url }}
         {{ $node = merge $node (dict "url" (strings.TrimPrefix "/" . | relURL)) }}
+      {{ end -}}
+      {{- if isset $n "freshness" }}
+        {{ $node = merge $node (dict "fresh" (div (math.Round (mul $n.freshness 100.0)) 100.0)) }}
       {{ end -}}
       {{- with $n.betweenness }}
         {{ $node = merge $node (dict "between" .) }}
@@ -37,11 +44,27 @@
       {{- end -}}
     {{- end -}}
     {{- $topics := slice -}}
-    {{- range .communities -}}
-      {{- $topics = $topics | append (dict "id" .id "label" (cond (and $en (ne (.en | default "") "")) .en .label) "summary" (cond (and $en (ne (.summaryEn | default "") "")) .summaryEn (.summary | default "")) "size" .size) -}}
+    {{- $communities := .communities -}}
+    {{- $fresh := gt (len (where $communities "freshness" "gt" 0)) 0 -}}
+    {{- if $fresh -}}
+      {{- $communities = sort $communities "freshness" "desc" -}}
+    {{- end -}}
+    {{- range $communities -}}
+      {{- $posts := sort (where (where $nodes "topic" .id) "kind" "ne" "entity") "date" -}}
+      {{- $period := "" -}}
+      {{- with $posts -}}
+        {{- $from := substr (index . 0).date 0 4 -}}
+        {{- $to := substr (index (last 1 .) 0).date 0 4 -}}
+        {{- $years := $from -}}
+        {{- if ne $from $to -}}
+          {{- $years = replace (replace (T "graph_years") "{from}" $from) "{to}" $to -}}
+        {{- end -}}
+        {{- $period = replace (replace (T "graph_period") "{count}" (string (len .))) "{years}" $years -}}
+      {{- end -}}
+      {{- $topics = $topics | append (dict "id" .id "label" (cond (and $en (ne (.en | default "") "")) .en .label) "summary" (cond (and $en (ne (.summaryEn | default "") "")) .summaryEn (.summary | default "")) "size" .size "period" $period) -}}
     {{- end -}}
     {{- if $nodes -}}
-      {{- $out = dict "topics" $topics "nodes" $nodes "edges" $edges -}}
+      {{- $out = dict "topics" $topics "nodes" $nodes "edges" $edges "fresh" $fresh -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

@@ -1,14 +1,14 @@
 - banner
   - navigation "Main navigation"
 - main
-  - heading "Graph" [level=1]
-  - region "Map"
+  - region "Graph"
+    - heading "Graph" [level=1]
   - region "Topics"
     - heading "Topics" [level=2]
-    - heading "Headings and contents" [level=3]
+    - heading "Paging" [level=3]
     - heading "Subject" [level=4]
     - heading "Post" [level=4]
-    - heading "Paging" [level=3]
+    - heading "Headings and contents" [level=3]
     - heading "Parts of a post" [level=3]
     - heading "Shorts" [level=3]
 - contentinfo
