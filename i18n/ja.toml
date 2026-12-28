@@ -322,6 +322,9 @@ other = "{name}を選びました。つながりは {count} 件です。"
 [graph_open]
 other = "読む"
 
+[graph_open_in]
+other = "読む（{language}）"
+
 [graph_clear]
 other = "選択を外す"
 

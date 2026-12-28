@@ -59,6 +59,12 @@
     return node;
   }
 
+  // For text in a point's own words: they may be of another language than the
+  // page (a post that is not translated)
+  function langOf(n) {
+    return n.lang ? { lang: n.lang } : {};
+  }
+
   function button(text, onClick, attrs) {
     const b = el("button", Object.assign({ type: "button" }, attrs), [text]);
     b.addEventListener("click", onClick);
@@ -722,7 +728,10 @@
         function () {
           select(i, { focus: true, center: true });
         },
-        { class: "graph-link", "data-kind": nodes[i].kind },
+        Object.assign(
+          { class: "graph-link", "data-kind": nodes[i].kind },
+          langOf(nodes[i]),
+        ),
       );
     }
 
@@ -818,7 +827,7 @@
         n.bridge && el("strong", { class: "graph-bridge" }, [t("bridge")]),
       ]);
       const actions = show(
-        n.label,
+        el("span", langOf(n), [n.label]),
         [
           meta,
           topic &&
@@ -849,7 +858,14 @@
       );
       if (n.url) {
         actions.prepend(
-          el("a", { class: "btn btn-action", href: n.url }, [t("open")]),
+          el(
+            "a",
+            Object.assign(
+              { class: "btn btn-action", href: n.url },
+              n.lang && { hreflang: n.lang },
+            ),
+            [n.lang ? t("open_in") : t("open")],
+          ),
         );
       }
     }
@@ -1006,7 +1022,10 @@
               function () {
                 choose(i);
               },
-              { class: "graph-link", "data-kind": nodes[i].kind },
+              Object.assign(
+                { class: "graph-link", "data-kind": nodes[i].kind },
+                langOf(nodes[i]),
+              ),
             ),
           ]);
         }),

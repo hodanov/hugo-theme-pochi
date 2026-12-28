@@ -3,7 +3,8 @@
   no graph. A label's or a summary's English version is used on English pages
   when there is one, else the main one.
 
-  Topics keep their id; a node names its topic by that id, and an edge is
+  A topic named as one of its nodes (a topic of one post, say) is named as
+  that node is here. Topics keep their id; a node names its topic by that id, and an edge is
   {"from", "to", "type"} with the nodes as positions in "nodes", which keeps
   the map's file small. An edge to a node that is not there is an error in
   the data: it is dropped with a warning.
@@ -11,9 +12,30 @@
   "fresh" says whether the site gave freshness (1 new, near 0 old): then the
   topics come with the ones written about lately first. A topic's "period"
   counts its posts and says from which year to which.
+
+  The posts of the data are the default language's. On another language's
+  page a post that is translated has its translation's title and link; one
+  that is not keeps its own, and "lang" says which language that is (for
+  lang and hreflang), with its name in "langName".
 */}}
 {{- $out := dict -}}
 {{- $en := eq site.Language.Lang "en" -}}
+{{- $translated := newScratch -}}
+{{- $origin := false -}}
+{{- $langName := "" -}}
+{{- if not site.Language.IsDefault -}}
+  {{- range partialCached "core/get_languages.html" . -}}
+    {{- if .Language.IsDefault }}
+      {{ $origin = .Language }}{{ $langName = .Language.Label }}
+    {{ end -}}
+  {{- end -}}
+  {{- range $page := site.RegularPages -}}
+    {{- range where .Translations "Lang" $origin.Lang -}}
+      {{- $translated.SetInMap "of" .RelPermalink $page -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $translations := $translated.Get "of" | default dict -}}
 {{- with hugo.Data.graph -}}
   {{- with .computed -}}
     {{- $index := newScratch -}}
@@ -24,7 +46,15 @@
       {{- with $n.type }}{{ $node = merge $node (dict "type" .) }}{{ end -}}
       {{- with $n.date }}{{ $node = merge $node (dict "date" .) }}{{ end -}}
       {{- with $n.url }}
-        {{ $node = merge $node (dict "url" (strings.TrimPrefix "/" . | relURL)) }}
+        {{ $url := strings.TrimPrefix "/" . | relURL }}
+        {{ with index $translations $url }}
+          {{ $node = merge $node (dict "url" .RelPermalink "label" (partial "helpers/page_title.html" .)) }}
+        {{ else }}
+          {{ $node = merge $node (dict "url" $url) }}
+          {{ with $origin }}
+            {{ $node = merge $node (dict "lang" .Lang) }}
+          {{ end }}
+        {{ end }}
       {{ end -}}
       {{- if isset $n "freshness" }}
         {{ $node = merge $node (dict "fresh" (div (math.Round (mul $n.freshness 100.0)) 100.0)) }}
@@ -32,9 +62,11 @@
       {{- with $n.betweenness }}
         {{ $node = merge $node (dict "between" .) }}
       {{ end -}}
+      {{- $index.SetInMap "name" $n.label $node.label -}}
       {{- $nodes = $nodes | append $node -}}
     {{- end -}}
     {{- $at := $index.Get "at" | default dict -}}
+    {{- $names := $index.Get "name" | default dict -}}
     {{- $edges := slice -}}
     {{- range .edges -}}
       {{- if and (isset $at .source) (isset $at .target) -}}
@@ -61,10 +93,10 @@
         {{- end -}}
         {{- $period = replace (replace (T "graph_period") "{count}" (string (len .))) "{years}" $years -}}
       {{- end -}}
-      {{- $topics = $topics | append (dict "id" .id "label" (cond (and $en (ne (.en | default "") "")) .en .label) "summary" (cond (and $en (ne (.summaryEn | default "") "")) .summaryEn (.summary | default "")) "size" .size "period" $period) -}}
+      {{- $topics = $topics | append (dict "id" .id "label" (cond (and $en (ne (.en | default "") "")) .en (index $names .label | default .label)) "summary" (cond (and $en (ne (.summaryEn | default "") "")) .summaryEn (.summary | default "")) "size" .size "period" $period) -}}
     {{- end -}}
     {{- if $nodes -}}
-      {{- $out = dict "topics" $topics "nodes" $nodes "edges" $edges "fresh" $fresh -}}
+      {{- $out = dict "topics" $topics "nodes" $nodes "edges" $edges "fresh" $fresh "langName" $langName -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
