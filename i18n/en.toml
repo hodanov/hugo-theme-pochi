@@ -217,8 +217,14 @@ other = "Find posts"
 [ask_label]
 other = "Question (up to {{ .max }} characters)"
 
+[ask_placeholder]
+other = "What would you like to know?"
+
 [ask_submit]
 other = "Ask"
+
+[ask_again]
+other = "Ask another question"
 
 [ask_remaining]
 other = "{n} characters left"
@@ -237,6 +243,12 @@ other = "Try asking"
 
 [ask_sources]
 other = "Posts it rests on"
+
+[ask_post]
+other = "Post"
+
+[ask_short]
+other = "Short"
 
 [ask_not_found]
 other = "No answer was found in the posts."
@@ -259,7 +271,7 @@ other = "The check that you are not a robot failed. Reload the page and try agai
 [ask_wait_check]
 other = "Please wait until the check that you are not a robot is done."
 
-[ask_note]
+[ask_caution]
 other = "Answers are written by an AI from the posts and can be wrong: check the posts they cite."
 
 [ask_unavailable]

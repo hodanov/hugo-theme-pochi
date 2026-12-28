@@ -354,6 +354,69 @@
       "bg": "--pochi-graph-bg",
       "min": 4.5,
       "use": "パネルの点の名前"
+    },
+    {
+      "id": "ask-ink",
+      "fg": "--pochi-ask-ink",
+      "bg": "--pochi-ask-ground",
+      "min": 4.5,
+      "use": "質問ページの質問と見出し"
+    },
+    {
+      "id": "ask-ink-soft",
+      "fg": "--pochi-ask-ink-soft",
+      "bg": "--pochi-ask-ground",
+      "min": 4.5,
+      "use": "質問ページの説明、残り文字数、記録の注意"
+    },
+    {
+      "id": "ask-placeholder",
+      "fg": "--pochi-ask-placeholder",
+      "bg": "--pochi-ask-ground",
+      "min": 4.5,
+      "use": "質問の入力欄のプレースホルダー"
+    },
+    {
+      "id": "ask-alert",
+      "fg": "--pochi-ask-alert",
+      "bg": "--pochi-ask-ground",
+      "min": 4.5,
+      "use": "文字数オーバーの表示"
+    },
+    {
+      "id": "ask-line",
+      "fg": "--pochi-ask-line",
+      "bg": "--pochi-ask-ground",
+      "min": 3,
+      "use": "質問の入力欄の下線、例の矢印"
+    },
+    {
+      "id": "ask-ground-on-ink",
+      "fg": "--pochi-ask-ground",
+      "bg": "--pochi-ask-ink",
+      "min": 4.5,
+      "use": "送信ボタンの文字"
+    },
+    {
+      "id": "ask-ground-on-line",
+      "fg": "--pochi-ask-ground",
+      "bg": "--pochi-ask-line",
+      "min": 4.5,
+      "use": "送信ボタンの文字（ホバー、送信中）"
+    },
+    {
+      "id": "link-on-ask-mark",
+      "fg": "--pochi-link",
+      "bg": "--pochi-ask-mark",
+      "min": 4.5,
+      "use": "答えの番号、指した根拠の題名"
+    },
+    {
+      "id": "text-on-ask-mark",
+      "fg": "--pochi-text",
+      "bg": "--pochi-ask-mark",
+      "min": 4.5,
+      "use": "指した根拠の種類と日付"
     }
   ]
 }

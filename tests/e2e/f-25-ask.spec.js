@@ -13,6 +13,7 @@ const ANSWERED = {
       url: "/posts/p-03-with-toc/",
       section: "Setup",
       publishDate: "2024-05-03T09:00:00+09:00",
+      kind: "post",
     },
     {
       n: 2,
@@ -20,6 +21,7 @@ const ANSWERED = {
       url: "/posts/p-04-no-toc/",
       section: "",
       publishDate: "2024-05-04T09:00:00+09:00",
+      kind: "short",
     },
   ],
 };
@@ -48,7 +50,7 @@ async function mockAsk(page, reply) {
 
 async function ask(page, question) {
   await page.getByRole("textbox", { name: /Question/ }).fill(question);
-  await page.getByRole("button", { name: "Ask" }).click();
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
 }
 
 // The example site sets no site key: the page is given one, and the box the
@@ -89,19 +91,20 @@ test.describe("F-25 Ask", () => {
     await page.goto("/page/ask/");
 
     await expect(page.locator("h1")).toHaveText("Ask");
-    await expect(page.locator("article")).toContainText(
+    await expect(page.locator(".main-content")).toContainText(
       "answered from the posts",
     );
+    // Not an article: the page is the form, from edge to edge
+    await expect(page.locator(".main-content article")).toHaveCount(0);
     const question = page.getByRole("textbox", {
       name: "Question (up to 200 characters)",
     });
     await expect(question).toBeVisible();
     // The counter describes the field
     await expect(question).toHaveAccessibleDescription("200 characters left");
-    await expect(page.getByRole("button", { name: "Ask" })).toBeVisible();
-    await expect(page.locator("[data-pochi-ask-note]")).toContainText(
-      "can be wrong",
-    );
+    await expect(
+      page.getByRole("button", { name: "Ask", exact: true }),
+    ).toBeVisible();
   });
 
   test("counts characters and refuses a question that is too long", async ({
@@ -121,7 +124,7 @@ test.describe("F-25 Ask", () => {
     await question.fill("a".repeat(205));
     await expect(count).toHaveText("5 characters over the limit of 200");
     await expect(count).toHaveAttribute("data-over", "");
-    await page.getByRole("button", { name: "Ask" }).click();
+    await page.getByRole("button", { name: "Ask", exact: true }).click();
     await expect(page.getByRole("status")).toHaveText(
       "5 characters over the limit of 200",
     );
@@ -132,7 +135,7 @@ test.describe("F-25 Ask", () => {
     const sent = await mockAsk(page, { body: ANSWERED });
     await page.goto("/page/ask/");
 
-    await page.getByRole("button", { name: "Ask" }).click();
+    await page.getByRole("button", { name: "Ask", exact: true }).click();
     await expect(page.getByRole("status")).toHaveText("Enter a question.");
     await expect(page.getByRole("textbox", { name: /Question/ })).toBeFocused();
     expect(sent).toHaveLength(0);
@@ -177,12 +180,10 @@ test.describe("F-25 Ask", () => {
     await expect(page.getByRole("status")).toHaveText("");
   });
 
-  // The answer comes below the form, out of sight on a phone: sending brings
-  // its place to the top of the screen at once, with a placeholder, so the
-  // wait and then the answer are seen without scrolling.
-  test("brings the answer's place to the top of the screen when sending", async ({
-    page,
-  }) => {
+  // The question shrinks to a heading and the answer's place, with a
+  // placeholder, comes into view at once, so the wait and then the answer are
+  // seen without scrolling.
+  test("brings the answer's place into view when sending", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     let release;
     const held = new Promise((r) => (release = r));
@@ -202,25 +203,13 @@ test.describe("F-25 Ask", () => {
       "Looking through the posts and writing an answer…",
     );
     await expect(result.locator(".ask-skeleton")).toBeVisible();
-    // The keyboard closes, and the answer's place is brought up to just
-    // below the nav bar, or as far as the page scrolls
+    // The keyboard closes, and the question and the answer's place are in view
     await expect(
       page.getByRole("textbox", { name: /Question/ }),
     ).not.toBeFocused();
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const top = document
-            .querySelector("[data-pochi-ask-output]")
-            .getBoundingClientRect().top;
-          const end =
-            document.documentElement.scrollHeight - window.innerHeight;
-          return top < 120 || Math.abs(window.scrollY - end) < 2;
-        }),
-      )
-      .toBe(true);
     await expect(output).toBeInViewport();
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await expect(result.locator(".ask-pending")).toBeInViewport();
+    await expect(page.getByRole("list", { name: "Try asking" })).toBeHidden();
 
     release();
     const heading = result.getByRole("heading", {
@@ -229,7 +218,6 @@ test.describe("F-25 Ask", () => {
     });
     await expect(heading).toBeFocused();
     await expect(result.locator(".ask-skeleton")).toHaveCount(0);
-    await expect(heading).toBeInViewport();
     await expect(result.locator(".ask-answer")).toBeInViewport();
   });
 
@@ -275,33 +263,83 @@ test.describe("F-25 Ask", () => {
     ]);
   });
 
-  // Answer first: the question and its answer come above the form, right
-  // below the page's text, and the question stays in the field to be
-  // refined and asked again.
-  test("shows the answer above the form and keeps the question", async ({
-    page,
-  }) => {
+  // The question is typed at the size of a heading and becomes the heading of
+  // its answer: it stays in the field, above the answer, and is not shown
+  // twice. The h2 with the same words is for screen readers.
+  test("the question heads its answer and can be edited", async ({ page }) => {
     await mockAsk(page, { body: ANSWERED });
     await page.goto("/page/ask/");
     await ask(page, "How is the site built?");
 
     const result = page.locator("[data-pochi-ask-result]");
+    const question = page.getByRole("textbox", { name: /Question/ });
+    const heading = result.getByRole("heading", { level: 2 });
     await expect(result.locator(".ask-answer")).toBeVisible();
-    const before = await page.evaluate(() => {
-      const r = document.querySelector("[data-pochi-ask-result]");
-      const f = document.querySelector("[data-pochi-ask-form]");
-      return Boolean(
-        r.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING,
-      );
-    });
-    expect(before).toBe(true);
-    await expect(page.getByRole("textbox", { name: /Question/ })).toHaveValue(
-      "How is the site built?",
+    await expect(question).toHaveValue("How is the site built?");
+    expect((await question.boundingBox()).y).toBeLessThan(
+      (await result.boundingBox()).y,
     );
-    // Each source is a card: one link with the post's title and its date
-    const card = result.locator("#ask-source-1").getByRole("link");
-    await expect(card).toContainText("P-03 With TOC");
-    await expect(card).toContainText("May 3, 2024");
+    await expect(heading).toHaveClass(/u-visually-hidden/);
+    // Edited, the field no longer says what was answered: the heading does
+    await question.fill("How is the site deployed?");
+    await expect(heading).toHaveText("How is the site built?");
+    await expect(heading).not.toHaveClass(/u-visually-hidden/);
+    await question.fill("How is the site built?");
+    await expect(heading).toHaveClass(/u-visually-hidden/);
+  });
+
+  test("each source says what it is and when it is from", async ({ page }) => {
+    await mockAsk(page, { body: ANSWERED });
+    await page.goto("/page/ask/");
+    await ask(page, "How is the site built?");
+
+    const link = (n) => page.locator(`#ask-source-${n}`).getByRole("link");
+    await expect(link(1)).toContainText("P-03 With TOC");
+    await expect(link(1)).toContainText("Post · Setup · May 3, 2024");
+    await expect(link(2)).toContainText("Short · May 4, 2024");
+  });
+
+  test("an answer always says that it can be wrong", async ({ page }) => {
+    await mockAsk(page, { body: ANSWERED });
+    await page.goto("/page/ask/");
+    await ask(page, "How is the site built?");
+    await expect(page.locator(".ask-caution")).toContainText("can be wrong");
+  });
+
+  test("a marker points out its source beside the answer", async ({ page }) => {
+    await mockAsk(page, { body: ANSWERED });
+    await page.goto("/page/ask/");
+    await ask(page, "How is the site built?");
+
+    const marker = page.getByRole("link", { name: "[2]" });
+    const source = page.locator("#ask-source-2");
+    await marker.hover();
+    await expect(source).toHaveAttribute("data-active", "");
+    await page.mouse.move(0, 0);
+    await expect(source).not.toHaveAttribute("data-active");
+    await marker.focus();
+    await expect(source).toHaveAttribute("data-active", "");
+    // In view already: focus moves there and the page stays where it is
+    const before = await page.evaluate(() => window.scrollY);
+    await marker.click();
+    await expect(source).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
+  test("another question starts over", async ({ page }) => {
+    await mockAsk(page, { body: ANSWERED });
+    await page.goto("/page/ask/");
+    const another = page.getByRole("button", { name: "Ask another question" });
+    await expect(another).toBeHidden();
+    await ask(page, "How is the site built?");
+    await another.click();
+
+    const question = page.getByRole("textbox", { name: /Question/ });
+    await expect(question).toHaveValue("");
+    await expect(question).toBeFocused();
+    await expect(page.locator("[data-pochi-ask-result]")).toBeHidden();
+    await expect(page.getByRole("list", { name: "Try asking" })).toBeVisible();
+    await expect(another).toBeHidden();
   });
 
   test("asks one of the example questions in one click", async ({ page }) => {
@@ -413,7 +451,13 @@ test.describe("F-25 Ask", () => {
 
         await expect(page.getByRole("status")).toContainText(message);
         await expect(page.locator("[data-pochi-ask-result]")).toBeHidden();
-        await expect(page.getByRole("button", { name: "Ask" })).toBeEnabled();
+        // The question is still there, to be sent again
+        await expect(
+          page.getByRole("textbox", { name: /Question/ }),
+        ).toHaveValue("Anything?");
+        await expect(
+          page.getByRole("button", { name: "Ask", exact: true }),
+        ).toBeEnabled();
       });
     });
   }

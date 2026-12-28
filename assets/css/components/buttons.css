@@ -24,7 +24,7 @@
   margin-top: 12px;
 }
 
-/* A form's main action (the ask page's submit): outlined like the language
+/* A form's main action (the graph's search submit): outlined like the language
    switcher and the form fields, a full target in height, filled with the
    accent on hover like the search submit. */
 .btn-action {

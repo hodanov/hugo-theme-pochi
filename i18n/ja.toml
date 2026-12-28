@@ -215,8 +215,14 @@ other = "記事を探す"
 [ask_label]
 other = "質問（{{ .max }} 字まで）"
 
+[ask_placeholder]
+other = "何が知りたい？"
+
 [ask_submit]
 other = "質問する"
+
+[ask_again]
+other = "別の質問をする"
 
 [ask_remaining]
 other = "残り {n} 字"
@@ -235,6 +241,12 @@ other = "たとえば"
 
 [ask_sources]
 other = "根拠にした記事"
+
+[ask_post]
+other = "記事"
+
+[ask_short]
+other = "ショート"
 
 [ask_not_found]
 other = "記事には、答えになる内容が見つかりませんでした。"
@@ -257,7 +269,7 @@ other = "ロボットでないことの確認に失敗しました。ページ�
 [ask_wait_check]
 other = "ロボットでないことの確認が終わるまで、少し待ってください。"
 
-[ask_note]
+[ask_caution]
 other = "回答は AI が記事をもとに作ったもので、間違うことがあります。根拠の記事も確かめてください。"
 
 [ask_unavailable]
