@@ -1,0 +1,42 @@
+{{/* A page showing the site's knowledge graph as a map and as a list: set
+  `layout: graph` on a page and put the graph in data/graph/computed.json
+  (see README "Graph"). The page's text is the lead; the map needs more room
+  than text does, so the card spans the page.
+
+  css/components/graph.css and js/graph.js are loaded here only, so other
+  pages do not carry them. The styles go into the bundle's components layer
+  (core/resources_css.html). On a PJAX visit, navigation.js waits for a
+  stylesheet inside main before the swap, and runs the scripts marked
+  data-pochi-page-script after it.
+*/}}
+{{ define "main" }}
+  <main id="main-content" class="main-content">
+    {{ $open := resources.FromString "css/layers/graph-open.css" "@layer components {\n" }}
+    {{ $close := resources.FromString "css/layers/graph-close.css" "}\n" }}
+    {{ $css := slice $open (resources.Get "css/components/graph.css") $close | resources.Concat "css/graph.css" | resources.Minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $css.RelPermalink }}" />
+    {{ partial "molecules/hero" . }}
+    <div class="l-container single-page">
+      <div class="l-shell l-shell--wide">
+        <div id="contents">
+          {{ partial "molecules/breadcrumbs.html" . }}
+          <article>
+            {{ if not .Params.featuredImage }}
+              <h1>{{ .Title }}</h1>
+            {{ end }}
+            <div>
+              {{ partial "atoms/content.html" . }}
+            </div>
+            {{ partial "molecules/graph.html" . }}
+          </article>
+        </div>
+      </div>
+    </div>
+    {{ $graph := resources.Get "js/graph.js" | resources.Minify | fingerprint }}
+    <script
+      defer
+      src="{{ $graph.RelPermalink }}"
+      data-pochi-page-script
+    ></script>
+  </main>
+{{ end }}

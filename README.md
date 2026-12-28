@@ -141,11 +141,84 @@ ask:
 
 `workers/ask-hodalog/` in the hodalog.com repository is an implementation on Cloudflare Workers AI.
 
+## Graph
+
+A page showing how the posts connect, as a map to move around in and as a list. The theme draws a graph the site has made; it computes nothing itself.
+
+### Adding the page
+
+Put the graph in `data/graph/computed.json` and make a page with `layout: graph`. Its text is the lead above the map:
+
+```markdown
+---
+title: "Graph"
+layout: "graph"
+---
+
+How the posts connect.
+```
+
+Without the data the page says that the graph is not available yet (`graph_unavailable`). There is nothing to set in `params`.
+
+### Data
+
+```json
+{
+  "communities": [
+    {
+      "id": 0,
+      "label": "目次と見出し",
+      "en": "Headings and contents",
+      "summary": "…",
+      "summaryEn": "…",
+      "size": 8
+    }
+  ],
+  "nodes": [
+    {
+      "id": "d:p-03-with-toc",
+      "kind": "post",
+      "label": "Post With TOC",
+      "url": "/posts/p-03-with-toc/",
+      "date": "2024-03-10",
+      "x": -120,
+      "y": 20,
+      "rank": 1.4,
+      "community": 0,
+      "betweenness": 0.42
+    },
+    {
+      "id": "e:toc",
+      "kind": "entity",
+      "type": "concept",
+      "label": "目次",
+      "en": "Table of contents",
+      "x": -230,
+      "y": 40,
+      "rank": 1.6,
+      "community": 0
+    }
+  ],
+  "edges": [{ "source": "d:p-03-with-toc", "target": "e:toc", "type": "about" }]
+}
+```
+
+- `kind` is `post`, `short` or `entity` (what posts are about); an entity's `type` is `tech`, `concept`, `project`, `place` or `thing`. `en` and `summaryEn` are optional: English pages use them where they are given.
+- `x` and `y` are the places on the map, in any unit; `rank` (about 1 on average) sets a point's size and which names show first. The 8 posts with the highest `betweenness` are marked as bridges between topics. Communities under 3 points get no name on the map.
+- An edge's `type` is `about`, `mentions`, `continues`, `revisits`, `links`, `broader` or `similar`; another one is shown as "Connected". It points from the newer post to the older one, from a post to an entity, and from an entity to a broader one. `similar` is drawn dotted and can be turned off.
+- An edge to a node that is not in `nodes` is left out, with a warning at build time.
+
+### What readers can do
+
+- Search for a point, or click one, to see what it connects to; open the post; look for the shortest way between two points; show one topic. Ctrl (⌘) + scroll or a pinch zooms, and a plain scroll scrolls the page.
+- The canvas is hidden from assistive technology. The search field, the buttons and the panel do all it does, and the list of topics holds every point, also without JavaScript.
+- The script (`js/graph.js`), the styles (`css/components/graph.css`) and the map's data load on this page only. The strings are `graph_*` in `i18n/`, the colors `--pochi-graph-*` in `tokens.css`.
+
 ## Template Contract
 
 - Each page template must render exactly one `.main-content` wrapper. PJAX navigation relies on swapping this node.
 - Put everything that changes per page inside `.main-content`, including the hero of a fixed page (`molecules/hero.html`, rendered as the first child of `<main>`), so one swap replaces it.
-- A `<script>` inside `.main-content` does not run when PJAX swaps the page in. A site's own scripts go in its `layouts/partials/hooks/body-end.html`, which the theme renders at the end of `<body>` on every page when it exists. Such a script runs once per full load: it finds its elements again on `pochi:afterSwap` (a `CustomEvent` on `document` after each swap), as `like-button.js` does.
+- A `<script>` inside `.main-content` does not run when PJAX swaps the page in, unless it has a `src` and is marked `data-pochi-page-script` (as the graph page's): then it runs again on each visit, so it must set up its page-wide listeners once only, and clean up on `pochi:afterSwap`. A site's own scripts go in its `layouts/partials/hooks/body-end.html`, which the theme renders at the end of `<body>` on every page when it exists. Such a script runs once per full load: it finds its elements again on `pochi:afterSwap` (a `CustomEvent` on `document` after each swap), as `like-button.js` does.
 
 ## Site Configuration
 

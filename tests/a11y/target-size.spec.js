@@ -46,6 +46,17 @@ const CASES = [
     ],
   },
   {
+    path: "/page/graph/",
+    width: 375,
+    selectors: [
+      "#graph-q",
+      ".graph-search button[type=submit]",
+      ".graph-zoom button",
+      ".graph-toggle",
+      ".graph-topic summary",
+    ],
+  },
+  {
     path: "/posts/p-15-code-copy/",
     width: 375,
     selectors: ["pre .code-copy-button"],

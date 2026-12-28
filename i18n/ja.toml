@@ -265,3 +265,167 @@ other = "この機能は準備中です。"
 
 [ask_needs_js]
 other = "この機能を使うには JavaScript が必要です。"
+
+# 知識グラフ（layouts/partials/molecules/graph.html、js/graph.js）。
+# {name}・{count}・{from}・{to} はスクリプトが埋める。
+[graph_map]
+other = "地図"
+
+[graph_topics]
+other = "トピックの一覧"
+
+[graph_unavailable]
+other = "グラフは準備中です。"
+
+[graph_needs_js]
+other = "地図を使うには JavaScript が必要です。下の一覧に、同じ記事があります。"
+
+[graph_failed]
+other = "地図を読み込めませんでした。下の一覧に、同じ記事があります。"
+
+[graph_search]
+other = "記事や言葉を探す"
+
+[graph_search_submit]
+other = "表示"
+
+[graph_search_results]
+other = "見つかった点"
+
+[graph_search_none]
+other = "見つかりません"
+
+[graph_search_count]
+other = "{count} 件見つかりました"
+
+[graph_zoom_in]
+other = "拡大"
+
+[graph_zoom_out]
+other = "縮小"
+
+[graph_zoom_fit]
+other = "全体を表示"
+
+[graph_show_similar]
+other = "内容が近い記事の線も表示"
+
+[graph_help]
+other = "地図の点を選ぶか、上の欄で探すと、つながりを表示します。ドラッグで移動、ピンチか、Ctrl（⌘）を押しながらのスクロールで拡大と縮小。Esc で選択を外します。"
+
+[graph_details]
+other = "選んだ点"
+
+[graph_selected]
+other = "{name}を選びました。つながりは {count} 件です。"
+
+[graph_open]
+other = "読む"
+
+[graph_clear]
+other = "選択を外す"
+
+[graph_topic]
+other = "トピック"
+
+[graph_topic_show]
+other = "地図で見る"
+
+[graph_bridge]
+other = "トピックをつなぐ記事"
+
+[graph_path_from]
+other = "ここからの道順を調べる"
+
+[graph_path_pick]
+other = "{name}から出発します。行き先を選んでください。"
+
+[graph_path_title]
+other = "{from}から{to}まで"
+
+[graph_path_none]
+other = "この 2 つをつなぐ道はありません。"
+
+[graph_path_found]
+other = "{count} 歩でつながります。"
+
+[graph_kind_post]
+other = "記事"
+
+[graph_kind_short]
+other = "ショート"
+
+[graph_kind_entity]
+other = "言葉"
+
+[graph_type_tech]
+other = "技術"
+
+[graph_type_concept]
+other = "考え方"
+
+[graph_type_project]
+other = "プロジェクト"
+
+[graph_type_place]
+other = "場所"
+
+[graph_type_thing]
+other = "もの"
+
+[graph_out_about]
+other = "主な話題"
+
+[graph_in_about]
+other = "主に扱う記事"
+
+[graph_out_mentions]
+other = "触れている話題"
+
+[graph_in_mentions]
+other = "触れている記事"
+
+[graph_out_continues]
+other = "前の記事"
+
+[graph_in_continues]
+other = "続きの記事"
+
+[graph_out_revisits]
+other = "見直した元の記事"
+
+[graph_in_revisits]
+other = "見直した新しい記事"
+
+[graph_out_links]
+other = "リンク先"
+
+[graph_in_links]
+other = "リンク元"
+
+[graph_out_broader]
+other = "上位の言葉"
+
+[graph_in_broader]
+other = "下位の言葉"
+
+[graph_out_similar]
+other = "内容が近い記事"
+
+[graph_in_similar]
+other = "内容が近い記事"
+
+[graph_out_other]
+other = "つながり"
+
+[graph_in_other]
+other = "つながり"
+
+[graph_legend]
+other = "凡例"
+
+[graph_legend_line]
+other = "つながり"
+
+[graph_legend_similar]
+other = "内容が近い記事"
