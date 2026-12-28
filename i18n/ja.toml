@@ -292,20 +292,20 @@ other = "グラフを使うには JavaScript が必要です。下の一覧に�
 [graph_failed]
 other = "グラフを読み込めませんでした。下の一覧に、同じ記事があります。"
 
-[graph_search]
-other = "記事や言葉を探す"
+[graph_surprise]
+other = "おまかせで 1 本"
 
-[graph_search_submit]
-other = "表示"
+[graph_play]
+other = "最初の年から流す"
 
-[graph_search_results]
-other = "見つかった点"
+[graph_pause]
+other = "止める"
 
-[graph_search_none]
-other = "見つかりません"
+[graph_years_label]
+other = "表示する年月"
 
-[graph_search_count]
-other = "{count} 件見つかりました"
+[graph_clock]
+other = "{month}・{count}本"
 
 [graph_zoom_in]
 other = "拡大"
@@ -326,7 +326,7 @@ other = "内容が近い記事の線も表示"
 other = "使い方"
 
 [graph_help]
-other = "グラフの点を選ぶか、上のフォームから気になる単語で検索すると、つながりを表示します。ドラッグで移動、ピンチか、Ctrl（⌘）を押しながらのスクロールで拡大と縮小。Esc で選択を外します。"
+other = "点を選ぶと、つながる記事と言葉を表示します。「おまかせ」は、記事を 1 本選びます。スライダーは、その年月までに書いた記事だけを表示します。ドラッグで移動、ピンチか、Ctrl（⌘）を押しながらのスクロールで拡大と縮小。Esc で選択を外します。"
 
 [graph_details]
 other = "選んだ点"
@@ -340,8 +340,8 @@ other = "読む"
 [graph_open_in]
 other = "読む（{language}）"
 
-[graph_clear]
-other = "選択を外す"
+[graph_close]
+other = "閉じる"
 
 [graph_topic]
 other = "トピック"
@@ -357,6 +357,9 @@ other = "ここからの道順を調べる"
 
 [graph_path_pick]
 other = "{name}から出発します。行き先を選んでください。"
+
+[graph_path_help]
+other = "グラフの点を選ぶか、話題から探すか、「おまかせ」で決められます。"
 
 [graph_path_title]
 other = "{from}から{to}まで"

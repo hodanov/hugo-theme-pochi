@@ -18,7 +18,7 @@
   const CELL = 52; // the side of the lattice's triangles, in px
   const ROW = (CELL * Math.sqrt(3)) / 2;
   const PANE_REACH = 300; // how far the light reaches the lattice's panes
-  const WORDS = ".graph-lead, .graph-search, .graph-help, .graph-under";
+  const WORDS = ".graph-lead, .graph-help, .graph-under";
   // The gems by their token: a subject's, then the topics'
   const GEMS = ["entity", 1, 2, 3, 4, 5, 6];
   // A stone's planes, from the one in shadow to the one that shines: what is
@@ -128,6 +128,7 @@
     const names = document.createElement("canvas");
     const traits = []; // for each node, how it twinkles and lies
     const figures = new Map(); // topic id -> the lines of its figure
+    const glow = new Map(); // topic id -> 0 to 1, how far its figure stands out
     const far = [];
     let dark = false;
     let gems = []; // for each gem and shade, the colors of its planes
@@ -203,6 +204,7 @@
       });
       map.topics.forEach(function (topic) {
         figures.set(topic.id, figureOf(topic));
+        glow.set(topic.id, 0);
       });
       for (let i = 0; i < STARS; i++) {
         far.push({
@@ -607,12 +609,15 @@
       const n = map.nodes[i];
       const x = n.x * map.view.k + map.view.x;
       const y = n.y * map.view.k + map.view.y;
+      if (!map.isBorn(n)) return;
       if (x < -40 || y < -40 || x > map.width + 40 || y > map.height + 40) {
         return;
       }
       // A stone needs room for its planes
       const r = map.radius(n) * (dark ? 1.05 : 1.65);
-      const b = faded ? 0 : clamp(shine(i, x, y, now), 0, 1.25);
+      const b = faded
+        ? 0
+        : clamp(shine(i, x, y, now) + map.flash(i, now), 0, 1.25);
       (dark ? star : stone)(g, i, x, y, r, b, faded);
       g.globalAlpha = 1;
       if (map.isMarked(i)) {
@@ -633,12 +638,16 @@
         g.globalCompositeOperation = "lighter";
         map.topics.forEach(function (topic) {
           if (topic.size < 8) return;
+          // A cloud grows with its topic
+          const size = map.nodes.filter(function (n) {
+            return n.topic === topic.id && map.isBorn(n);
+          }).length;
           stamp(
             g,
             sprites.mist[(Math.abs(topic.id) % map.POST_COLORS) + 1],
             topic.x * view.k + view.x,
             topic.y * view.k + view.y,
-            Math.sqrt(topic.size) * 58 * view.k,
+            Math.sqrt(size) * 58 * view.k,
             focus && map.state.topic !== topic.id ? 0.05 : 0.13,
           );
         });
@@ -648,12 +657,36 @@
       const zoom = view.k / map.fitScale;
       g.globalAlpha = focus ? 0.16 : clamp(0.16 + (zoom - 1) * 0.2, 0.16, 0.7);
       map.strokeAll(g);
-      g.globalAlpha = focus ? 0.12 : 0.5;
-      figures.forEach(function (figure) {
-        map.strokeEdges(g, figure.filter(map.shown), map.colors.strong, 0.8);
+      figures.forEach(function (figure, id) {
+        const on = glow.get(id);
+        g.globalAlpha = focus ? 0.12 : 0.5 + 0.5 * on;
+        map.strokeEdges(
+          g,
+          figure.filter(map.isDrawn),
+          map.colors.strong,
+          0.8 + 0.9 * on,
+        );
       });
       g.globalAlpha = 1;
       map.strokeFocus(g, focus);
+    }
+
+    // --- What passes over the map ------------------------------------------
+
+    function spark(g, n, x, y, size) {
+      g.globalCompositeOperation = dark ? "lighter" : "source-over";
+      stamp(g, sprites.glow[gemOf(n)], x, y, size, 0.95);
+      stamp(g, sprites.spark, x, y, size * 0.45, 1);
+      g.globalCompositeOperation = "source-over";
+      g.globalAlpha = 1;
+    }
+
+    // A shooting star in dark, a ray split by a prism in light
+    function bands() {
+      if (dark) return [[map.colors.label, 0, 2.4]];
+      return [0, 6, 1, 2, 4].map(function (gem, i) {
+        return [gems[gem][map.SHADES][2], i - 2, 3];
+      });
     }
 
     // --- Frames -------------------------------------------------------------
@@ -672,10 +705,26 @@
       return g;
     }
 
+    // The figure of the topic the pointer is on comes forward. Returns whether
+    // one is on its way.
+    function moveGlow() {
+      let moves = false;
+      glow.forEach(function (is, id) {
+        const goal = id === map.hoverTopic ? 1 : 0;
+        if (is === goal) return;
+        const next = is + (goal - is) * 0.16;
+        const there = map.reducedMotion.matches || Math.abs(goal - next) < 0.02;
+        glow.set(id, there ? goal : next);
+        moves = true;
+      });
+      return moves;
+    }
+
     // `changed`: the view, the selection or the colors are not what they were
     // at the last call. Returns whether it goes on moving by itself.
     function draw(g, focus, now, changed) {
-      const onlySparkles = !changed && !light.held;
+      const glows = moveGlow();
+      const onlySparkles = !changed && !light.held && !glows && !map.isBusy();
       if (onlySparkles && now - lastFrame < FRAME_MS) return true;
       lastFrame = now;
       const awake = moving() && now - lastTouch < REST_MS;
@@ -697,10 +746,8 @@
       }
       if (changed) findWords();
       drawGround();
-      if (changed) {
-        drawLines(layer(lines), focus);
-        map.drawLabels(layer(names), focus);
-      }
+      if (changed || glows) drawLines(layer(lines), focus);
+      if (changed) map.drawLabels(layer(names), focus);
       g.clearRect(0, 0, map.width, map.height);
       g.drawImage(lines, 0, 0, map.width, map.height);
       map.drawFlow(g, now);
@@ -713,12 +760,13 @@
       map.byRank.forEach(function (i) {
         if (!focus || focus.has(i)) drawPoint(g, i, false, now);
       });
+      map.drawPassing(g, now);
       g.drawImage(names, 0, 0, map.width, map.height);
       const drifts =
         light.held &&
         !map.reducedMotion.matches &&
         Math.hypot(light.toX - light.x, light.toY - light.y) > 0.5;
-      return inView && (calm > 0 || awake || drifts);
+      return glows || (inView && (calm > 0 || awake || drifts));
     }
 
     // --- The reader ---------------------------------------------------------
@@ -773,7 +821,15 @@
       });
     }
 
-    return { load: load, recolor: recolor, hide: hide, draw: draw, bind: bind };
+    return {
+      load: load,
+      recolor: recolor,
+      hide: hide,
+      draw: draw,
+      spark: spark,
+      bands: bands,
+      bind: bind,
+    };
   }
 
   window.__pochiGraphLooks = Object.assign(window.__pochiGraphLooks || {}, {

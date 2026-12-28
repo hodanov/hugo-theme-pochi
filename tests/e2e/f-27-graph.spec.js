@@ -15,14 +15,39 @@ async function open(page, path = PAGE) {
   await ready(page);
 }
 
-async function find(page, text) {
-  await page.getByRole("searchbox", { name: /Find a post/ }).fill(text);
-}
+const heading2 = (page) => panel(page).getByRole("heading", { level: 2 });
+const surprise = (page) => page.locator("[data-pochi-graph-surprise]");
+const years = (page) => page.locator("[data-pochi-graph-years]");
 
+// A point by part of its name (all of it first), the way that needs no map:
+// its topic in the list, then the point in the panel. By the keyboard only.
 async function pick(page, text) {
-  await find(page, text);
+  const topic = await page.evaluate((wanted) => {
+    const names = Array.from(
+      document.querySelectorAll(".graph-subjects li, .graph-posts a"),
+    );
+    const fold = (node) => node.textContent.trim().toLowerCase();
+    const found =
+      names.find((node) => fold(node) === wanted) ||
+      names.find((node) => fold(node).includes(wanted));
+    const details = found.closest(".graph-topic");
+    details.open = true;
+    return Array.from(document.querySelectorAll(".graph-topic")).indexOf(
+      details,
+    );
+  }, text.toLowerCase());
+  await page.locator(".graph-topic-show").nth(topic).focus();
   await page.keyboard.press("Enter");
-  await expect(panel(page).getByRole("heading", { level: 2 })).toBeFocused();
+  await expect(heading2(page)).toBeFocused();
+  const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const points = panel(page).locator(".graph-members button");
+  const exact = points.filter({ hasText: new RegExp(`^${escaped}$`, "i") });
+  const all = (await exact.count()) ? exact : points.filter({ hasText: text });
+  const name = await all.first().textContent();
+  await all.first().focus();
+  await page.keyboard.press("Enter");
+  await expect(heading2(page)).toContainText(name);
+  await expect(heading2(page)).toBeFocused();
 }
 
 // A topic of the list by its name: the order is by freshness
@@ -232,20 +257,121 @@ test("F-27: the keyboard moves along the connections, and Esc clears", async ({
   await expect(heading).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(p).toBeHidden();
-  await expect(page.getByRole("searchbox")).toBeFocused();
+  await expect(surprise(page)).toBeFocused();
 });
 
-test("F-27: a search with no match says so", async ({ page }) => {
+test("F-27: the cross closes the panel and clears the selection", async ({
+  page,
+}) => {
   await open(page);
-  await find(page, "zzz");
-  await expect(page.locator("[data-pochi-graph-status]")).toHaveText(
-    "Nothing found",
-  );
-  await expect(page.locator("[data-pochi-graph-results]")).toHaveText(
-    "Nothing found",
-  );
-  await page.keyboard.press("Enter");
+  await pick(page, "with toc");
+  const close = panel(page).getByRole("button", { name: "Close" });
+  const box = await close.boundingBox();
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  await close.click();
   await expect(panel(page)).toBeHidden();
+  await expect(surprise(page)).toBeFocused();
+});
+
+test("F-27: a post by chance opens, another one each time", async ({
+  page,
+}) => {
+  await open(page);
+  let before = "";
+  for (let i = 0; i < 3; i++) {
+    await surprise(page).click();
+    await expect(heading2(page)).not.toHaveText(before);
+    before = await heading2(page).textContent();
+    await expect(
+      panel(page).getByRole("link", { name: /^Read it/ }),
+    ).toBeVisible();
+    // Pressing it again needs no way back
+    await expect(surprise(page)).toBeFocused();
+  }
+});
+
+test("F-27: where to go can be left to chance", async ({ page }) => {
+  await open(page);
+  await pick(page, "Sample Post One");
+  await panel(page)
+    .getByRole("button", { name: "Find a way from here" })
+    .click();
+  await surprise(page).click();
+  await expect(heading2(page)).toHaveText(/^From Sample Post One to /);
+});
+
+test("F-27: the slider takes the map back through the years", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  await expect(years(page)).toHaveAttribute("aria-valuetext", /Posts: 16$/);
+  const now = await drawn(page);
+  await years(page).focus();
+  await page.keyboard.press("Home");
+  await expect(years(page)).toHaveAttribute(
+    "aria-valuetext",
+    /^[A-Z][a-z]{2} \d{4} · Posts: \d$/,
+  );
+  await expect.poll(() => drawn(page)).toBeLessThan(now);
+  // What was not there yet comes back when it is picked
+  await pick(page, "A short on its own");
+  await expect(years(page)).toHaveAttribute("aria-valuetext", /Posts: 16$/);
+  // …and what goes with the years is not selected any more
+  await years(page).focus();
+  await page.keyboard.press("Home");
+  await expect(panel(page)).toBeHidden();
+});
+
+test("F-27: the years go by when the page opens, and on a button", async ({
+  page,
+}) => {
+  await page.clock.install();
+  // Not each frame on the way: that takes many times as long
+  const pass = async (ms) => {
+    await page.clock.fastForward(ms);
+    await page.clock.runFor(50);
+  };
+  await page.goto(PAGE);
+  await ready(page);
+  const all = /Posts: 16$/;
+  await pass(200);
+  await expect(years(page)).not.toHaveAttribute("aria-valuetext", all);
+  await pass(3000);
+  await expect(years(page)).toHaveAttribute("aria-valuetext", all);
+  await page.getByRole("button", { name: "Play the years" }).click();
+  await pass(1000);
+  await expect(years(page)).not.toHaveAttribute("aria-valuetext", all);
+  await page.getByRole("button", { name: "Pause" }).click();
+  const paused = await years(page).getAttribute("aria-valuetext");
+  await pass(1000);
+  await expect(years(page)).toHaveAttribute("aria-valuetext", paused);
+  await page.getByRole("button", { name: "Play the years" }).click();
+  await pass(9500);
+  await expect(years(page)).toHaveAttribute("aria-valuetext", all);
+});
+
+test("F-27: a topic's name on the map opens the topic", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // Where the names are drawn, without the lines around them
+  await page.addInitScript(() => {
+    const own = CanvasRenderingContext2D.prototype.fillText;
+    window.__names = {};
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y) {
+      window.__names[text] = [x + this.measureText(text).width / 2, y - 4];
+      return own.call(this, text, x, y);
+    };
+  });
+  for (const path of [PAGE, "/page/graph-cyber/"]) {
+    await open(page, path);
+    await expect
+      .poll(() => page.evaluate(() => window.__names["Paging"]))
+      .toBeTruthy();
+    const [x, y] = await page.evaluate(() => window.__names["Paging"]);
+    const stage = await page.locator(".graph-stage").boundingBox();
+    await page.mouse.click(stage.x + x, stage.y + y);
+    await expect(heading2(page)).toHaveText("Paging");
+  }
 });
 
 test("F-27: the way between two points is listed step by step", async ({
@@ -402,7 +528,7 @@ test("F-27: the page works when reached by a link, twice", async ({ page }) => {
     await ready(page);
     await pick(page, "with toc");
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("searchbox")).toBeFocused();
+    await expect(surprise(page)).toBeFocused();
     await page.evaluate(() => window.__pochiNavigate("/page/about/"));
     await expect(page.locator("[data-pochi-graph]")).toHaveCount(0);
   }
@@ -434,17 +560,11 @@ test("F-27: another language's page uses the translations there are", async ({
 }) => {
   await open(page, "/ja/page/graph/");
   const p = panel(page);
-  const pickJa = async (text) => {
-    await page.getByRole("searchbox").fill(text);
-    await page.keyboard.press("Enter");
-    await expect(p.getByRole("heading", { level: 2 })).toBeFocused();
-  };
-
   const translated = page.locator('a[href="/ja/posts/p-01-sample-1/"]');
   await expect(translated).toHaveCount(1);
   const title = (await translated.textContent()).trim();
   await expect(translated).not.toHaveAttribute("lang");
-  await pickJa(title);
+  await pick(page, title);
   await expect(
     p.getByRole("link", { name: "読む", exact: true }),
   ).toHaveAttribute("href", "/ja/posts/p-01-sample-1/");
@@ -453,7 +573,7 @@ test("F-27: another language's page uses the translations there are", async ({
   const own = page.locator('.graph-posts a[href="/posts/p-03-with-toc/"]');
   await expect(own).toHaveAttribute("lang", "en");
   await expect(own).toHaveAttribute("hreflang", "en");
-  await pickJa("With TOC");
+  await pick(page, "With TOC");
   await expect(p.getByText("Post With TOC", { exact: true })).toHaveAttribute(
     "lang",
     "en",

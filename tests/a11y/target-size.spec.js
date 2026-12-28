@@ -49,8 +49,8 @@ const CASES = [
     path: "/page/graph/",
     width: 375,
     selectors: [
-      "#graph-q",
-      ".graph-search button[type=submit]",
+      "[data-pochi-graph-surprise]",
+      "[data-pochi-graph-years]",
       ".graph-zoom button",
       ".graph-toggle",
       ".graph-topic summary",

@@ -231,8 +231,10 @@ In `cosmos` a point sparkles as much as it is recent (`freshness`). The sparkle 
 
 ### What readers can do
 
-- Search for a point, or click one, to see what it connects to in a panel that is there only while something is selected; open the post; look for the shortest way between two points; show one topic. Ctrl (⌘) + scroll or a pinch zooms, and a plain scroll scrolls the page.
-- The canvas is hidden from assistive technology. The search field, the buttons and the panel do all it does, and the list of topics holds every point, also without JavaScript.
+- Press "Surprise me" for a post by chance, from any year.
+- Go back through the years with a slider: the map shows only what had been written by that month (a subject appears with the first post connected to it). A button plays the years, and they go by once when the page opens; a touch of the map skips that, and reduced motion leaves both out. Without dates in the data there is no slider.
+- Click a point, or a topic's name, to see what it connects to in a panel that is there only while something is selected; open the post; look for the shortest way between two points. Ctrl (⌘) + scroll or a pinch zooms, and a plain scroll scrolls the page.
+- The canvas is hidden from assistive technology. The buttons, the slider and the panel do all it does: every point can be reached from the list of topics ("Show on the map", then the point in the panel). The list is there without JavaScript too.
 - The script (`js/graph.js`), the styles (`css/components/graph.css`), those of the look (`graph-cosmos.js` and `graph-cosmos.css`, for `cosmos` only) and the map's data load on this page only. The strings are `graph_*` in `i18n/`, the colors `--pochi-graph-*` in `tokens.css`.
 
 ## Template Contract

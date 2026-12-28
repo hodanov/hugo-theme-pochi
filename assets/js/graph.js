@@ -2,8 +2,8 @@
 // The points come with their places (the site computes them), so nothing is
 // simulated here: this draws them on a canvas, moves the view, and shows what
 // a point connects to in the panel over it. The canvas is only for the eyes;
-// everything it does can be done with the search field, the buttons and the
-// panel, and the text of the graph is in the page's list.
+// everything it does can be done with the buttons, the slider and the panel,
+// and the text of the graph is in the page's list.
 //
 // How the map is drawn is up to the site (params.graph.look). This file has
 // the plain look, "cyber"; another one is a file of its own, put before this
@@ -19,12 +19,16 @@
   }
 
   const POST_COLORS = 6; // --pochi-graph-post-1 … -6
-  const MAX_RESULTS = 8;
   const MAX_ZOOM = 6; // screen pixels per unit of the map
   const BRIDGES = 8; // how many posts are marked as bridges
   const SHADES = 4; // steps of color from a topic left alone to a current one
   const MIN_ROOM = 480; // the least width for the map beside the head
   const FLOW_MS = 3000; // the way's moving dashes stop by themselves
+  const OPENING_MS = 2600; // the years go by when the page opens…
+  const PLAY_MS = 9000; // …and when the reader plays them
+  const RUN_MS = 560; // light running from a selected point along its lines
+  const COMET_MS = 950; // the flight to a point picked by chance
+  const LANDING_MS = 700;
 
   // What a step along a line costs when looking for a way: the surer the
   // line, the cheaper. Every step costs something, so short ways win.
@@ -80,11 +84,6 @@
     return Math.min(max, Math.max(min, v));
   }
 
-  // Case and full/half width do not matter in the search
-  function fold(s) {
-    return s.normalize("NFKC").toLowerCase().trim();
-  }
-
   function create(root, config, other) {
     const abort = new AbortController();
     const on = function (target, type, fn, options) {
@@ -104,10 +103,11 @@
     const head = find("head");
     const under = find("under");
     const status = find("status");
-    const form = find("search");
-    const field = form.querySelector("input");
-    const results = find("results");
     const similar = find("similar");
+    const surprise = find("surprise");
+    const slider = find("years");
+    const player = find("play");
+    const clockText = find("clock");
 
     let nodes = [];
     let edges = [];
@@ -129,6 +129,15 @@
     // One of: nothing, a node, a topic, or a way between two nodes
     let state = { node: -1, topic: -1, way: null };
     let wayFrom = -1; // set while the reader picks where to go
+    let hoverTopic = -1; // the topic the pointer is on, by a point or its name
+    let nameBoxes = []; // the topics' names on the map, as [id, box]
+    // The map as it was in a month, counted from year 0. The last one is now.
+    let first = 0;
+    let last = 0;
+    let clock = 0;
+    let run = null; // the years going by: { from, start, ms, opening }
+    let pulse = null; // light on its way to what connects: { from, start, hit }
+    let comet = null; // a flight to a point: { to, start, side }
     let look = null; // what draws the map, if not the plain look
 
     function t(key, values) {
@@ -158,7 +167,6 @@
         links[e.to].push({ to: e.from, type: e.type, dir: "in", edge: i });
       });
       nodes.forEach(function (n, i) {
-        n.folded = fold(n.label);
         n.size =
           n.kind === "entity"
             ? 2.6 + 2 * Math.sqrt(n.rank)
@@ -204,10 +212,59 @@
         topic.x = middle("x");
         topic.y = middle("y");
       });
+      findBirths();
+    }
+
+    // The month each point came to be: a post's is its own, a subject's that
+    // of the first post connected to it. What has neither was always there.
+    function findBirths() {
+      const monthOf = function (date) {
+        return Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1;
+      };
+      const earliest = function (i, known) {
+        return links[i].reduce(function (month, link) {
+          const n = nodes[link.to];
+          return known(n) ? Math.min(month, n.born) : month;
+        }, Infinity);
+      };
+      nodes.forEach(function (n) {
+        n.born = n.date ? monthOf(n.date) : Infinity;
+      });
+      const dated = nodes.filter(function (n) {
+        return n.date;
+      });
+      const months = dated.map(function (n) {
+        return n.born;
+      });
+      first = months.length ? Math.min(...months) : 0;
+      last = clock = months.length ? Math.max(...months) : 0;
+      nodes.forEach(function (n, i) {
+        if (n.date) return;
+        n.born = earliest(i, function (o) {
+          return o.date;
+        });
+      });
+      // A broader subject that no post names: from its narrower ones
+      nodes.forEach(function (n, i) {
+        if (n.born < Infinity) return;
+        const month = earliest(i, function (o) {
+          return o.born < Infinity;
+        });
+        n.born = month < Infinity ? month : first;
+      });
+    }
+
+    function isBorn(n) {
+      return n.born <= clock;
     }
 
     function shown(link) {
       return similar.checked || link.type !== "similar";
+    }
+
+    // An edge that is on the map in the month it shows
+    function isDrawn(e) {
+      return shown(e) && isBorn(nodes[e.from]) && isBorn(nodes[e.to]);
     }
 
     function topicOf(n) {
@@ -369,7 +426,7 @@
     }
 
     function strokeAll(g) {
-      const visible = edges.filter(shown);
+      const visible = edges.filter(isDrawn);
       strokeEdges(g, visible.filter(isSimilar), colors.edge, 1, [1, 4]);
       strokeEdges(g, visible.filter(isSure), colors.edge, 1);
     }
@@ -382,16 +439,20 @@
         });
         strokeEdges(g, way, colors.way, 2.5);
       } else if (state.node >= 0) {
-        const mine = links[state.node].filter(shown).map(function (link) {
-          return edges[link.edge];
-        });
+        const mine = links[state.node]
+          .map(function (link) {
+            return edges[link.edge];
+          })
+          .filter(isDrawn);
         strokeEdges(g, mine.filter(isSimilar), colors.strong, 1.25, [2, 4]);
         strokeEdges(g, mine.filter(isSure), colors.strong, 1.5);
       } else if (state.topic >= 0) {
         strokeEdges(
           g,
           edges.filter(function (e) {
-            return focus.has(e.from) && focus.has(e.to) && isSure(e);
+            return (
+              focus.has(e.from) && focus.has(e.to) && isSure(e) && isDrawn(e)
+            );
           }),
           colors.strong,
           1,
@@ -420,6 +481,21 @@
       ctx.globalAlpha = focus ? 0.35 : 1;
       strokeAll(ctx);
       ctx.globalAlpha = 1;
+      if (!focus && hoverTopic >= 0) {
+        strokeEdges(
+          ctx,
+          edges.filter(function (e) {
+            return (
+              nodes[e.from].topic === hoverTopic &&
+              nodes[e.to].topic === hoverTopic &&
+              isSure(e) &&
+              isDrawn(e)
+            );
+          }),
+          colors.strong,
+          1,
+        );
+      }
       strokeFocus(ctx, focus);
       drawFlow(ctx, now);
     }
@@ -444,6 +520,7 @@
 
     function drawNode(i, faded) {
       const n = nodes[i];
+      if (!isBorn(n)) return;
       const x = n.x * view.k + view.x;
       const y = n.y * view.k + view.y;
       const r = radius(n);
@@ -475,7 +552,119 @@
       ctx.globalAlpha = 1;
     }
 
+    // --- What passes over the map -------------------------------------------
+
+    function isBusy() {
+      return Boolean(animation || run || pulse || comet);
+    }
+
+    function active() {
+      return look && !forcedColors.matches ? look : null;
+    }
+
+    // A light at a point's place or on the way there
+    function spark(g, n, x, y, size) {
+      if (active()) {
+        look.spark(g, n, x, y, size);
+        return;
+      }
+      g.beginPath();
+      g.arc(x, y, size * 0.3, 0, Math.PI * 2);
+      g.fillStyle = colors.strong;
+      g.fill();
+    }
+
+    // Light runs from the selected point to what it connects to
+    function drawPulse(g, now) {
+      const p = (now - pulse.start) / RUN_MS;
+      if (p < 0 || p >= 1) return;
+      const e = 1 - Math.pow(1 - p, 3);
+      const from = nodes[pulse.from];
+      pulse.hit.forEach(function (i) {
+        const to = nodes[i];
+        if (!isBorn(to)) return;
+        spark(
+          g,
+          from,
+          (from.x + (to.x - from.x) * e) * view.k + view.x,
+          (from.y + (to.y - from.y) * e) * view.k + view.y,
+          11,
+        );
+      });
+    }
+
+    // A flight from above to a point, and a ring where it lands. The look
+    // says what it is made of: bands as [color, distance from the middle,
+    // width], which part toward the tail.
+    function drawComet(g, now) {
+      const n = nodes[comet.to];
+      const x = n.x * view.k + view.x;
+      const y = n.y * view.k + view.y;
+      const p = clamp((now - comet.start) / COMET_MS, 0, 1);
+      if (p === 1) {
+        const q = clamp((now - comet.start - COMET_MS) / LANDING_MS, 0, 1);
+        g.globalAlpha = 1 - q;
+        g.beginPath();
+        g.arc(x, y, 10 + 46 * (1 - Math.pow(1 - q, 3)), 0, Math.PI * 2);
+        g.strokeStyle = colors.strong;
+        g.lineWidth = 2;
+        g.stroke();
+        g.globalAlpha = 1;
+        return;
+      }
+      const dx = -comet.side * height * 0.95;
+      const dy = height * 0.8;
+      const long = Math.hypot(dx, dy) || 1;
+      const front = p * p * (3 - 2 * p);
+      const back = Math.max(0, front - 0.34);
+      const parts = 14;
+      const bands = active() ? look.bands() : [[colors.strong, 0, 2.4]];
+      bands.forEach(function (band) {
+        const at = function (share) {
+          const along = back + (front - back) * share;
+          const off = band[1] * (1 + 5 * (1 - share));
+          return [
+            x - dx * (1 - along) - (dy / long) * off,
+            y - dy * (1 - along) + (dx / long) * off,
+          ];
+        };
+        g.strokeStyle = band[0];
+        g.lineWidth = band[2];
+        for (let k = 0; k < parts; k++) {
+          g.globalAlpha = Math.pow((k + 1) / parts, 2) * 0.9;
+          g.beginPath();
+          g.moveTo(...at(k / parts));
+          g.lineTo(...at((k + 1) / parts));
+          g.stroke();
+        }
+      });
+      g.globalAlpha = 1;
+      spark(g, n, x - dx * (1 - front), y - dy * (1 - front), 20);
+    }
+
+    function drawPassing(g, now) {
+      if (pulse) drawPulse(g, now);
+      if (comet) drawComet(g, now);
+    }
+
+    // How much brighter than usual a point is, because it just came to be or
+    // light has just reached it
+    function flash(i, now) {
+      const fading = function (start, ms) {
+        const p = (now - start) / ms;
+        return p >= 0 && p < 1 ? 1 - p : 0;
+      };
+      let more = 0;
+      if (clock < last) more += 0.9 * Math.exp((nodes[i].born - clock) / 3);
+      if (pulse && pulse.hit.has(i)) more += fading(pulse.start + RUN_MS, 700);
+      if (comet && comet.to === i) {
+        more += 1.4 * fading(comet.start + COMET_MS, LANDING_MS);
+      }
+      return more;
+    }
+
     function drawLabels(g, focus) {
+      nameBoxes = [];
       // Room kept for what lies over the canvas
       const taken = covers.slice();
       const place = function (text, x, y, size, color, must, bold) {
@@ -503,6 +692,7 @@
       };
       const label = function (i, must) {
         const n = nodes[i];
+        if (!isBorn(n)) return false;
         const chars = Array.from(n.label);
         const text =
           (must || chars.length <= 18
@@ -530,10 +720,15 @@
       if (!focus && zoom < 3) {
         topics
           .filter(function (topic) {
-            return topic.size >= 3;
+            return (
+              topic.size >= 3 &&
+              nodes.filter(function (n) {
+                return n.topic === topic.id && isBorn(n);
+              }).length >= 3
+            );
           })
           .forEach(function (topic) {
-            place(
+            const placed = place(
               topic.label,
               topic.x * view.k + view.x,
               topic.y * view.k + view.y,
@@ -542,6 +737,7 @@
               false,
               true,
             );
+            if (placed) nameBoxes.push([topic.id, taken[taken.length - 1]]);
           });
       }
       // The nearer, the more names; the ones that matter most come first,
@@ -569,11 +765,21 @@
       byRank.forEach(function (i) {
         if (!focus || focus.has(i)) drawNode(i, false);
       });
+      drawPassing(ctx, now);
       drawLabels(ctx, focus);
     }
 
     function draw(now) {
       frame = 0;
+      if (run) {
+        const p = clamp((now - run.start) / run.ms, 0, 1);
+        clock = run.from + (last - run.from) * p;
+        if (p === 1) run = null;
+        showClock();
+        changed = true;
+      }
+      if (pulse && now - pulse.start > RUN_MS + 700) pulse = null;
+      if (comet && now - comet.start > COMET_MS + LANDING_MS) comet = null;
       if (animation) {
         const p = clamp((now - animation.start) / animation.ms, 0, 1);
         const e = 1 - Math.pow(1 - p, 3);
@@ -591,13 +797,13 @@
       const dirty = changed;
       changed = false;
       let more = false;
-      if (look && !forcedColors.matches) {
+      if (active()) {
         more = look.draw(ctx, focus, now, dirty);
       } else {
         drawPlain(focus, now);
       }
       if (animation) invalidate();
-      else if (more || (state.way && now < flowUntil)) wake();
+      else if (more || isBusy() || (state.way && now < flowUntil)) wake();
     }
 
     // --- Moving the view ----------------------------------------------------
@@ -761,6 +967,92 @@
       invalidate();
     }
 
+    // --- The years ----------------------------------------------------------
+
+    const monthName = new Intl.DateTimeFormat(document.documentElement.lang, {
+      year: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    });
+
+    function showClock() {
+      const at = Math.floor(clock);
+      const date = new Date(0);
+      date.setUTCFullYear(Math.floor(at / 12), at % 12, 1);
+      const text = t("clock", {
+        month: monthName.format(date),
+        count: nodes.filter(function (n) {
+          return n.date && isBorn(n);
+        }).length,
+      });
+      slider.value = String(at);
+      slider.setAttribute("aria-valuetext", text);
+      const share = (clock - first) / Math.max(1, last - first);
+      slider.style.setProperty("--graph-played", share * 100 + "%");
+      clockText.textContent = text;
+      player.setAttribute("aria-label", t(run ? "pause" : "play"));
+      player.dataset.playing = String(Boolean(run));
+    }
+
+    function setClock(month) {
+      run = null;
+      clock = month;
+      showClock();
+      invalidate();
+    }
+
+    // What is selected may not have been there yet
+    function isGone(i) {
+      return !isBorn(nodes[i]);
+    }
+
+    function playYears(from, ms, opening) {
+      run = { from: from, start: performance.now(), ms: ms, opening: opening };
+      clock = from;
+      showClock();
+      invalidate();
+    }
+
+    function bindYears() {
+      // Without dates, or all in one month, there are no years to go through
+      slider.parentElement.hidden = first === last;
+      slider.min = String(first);
+      slider.max = String(last);
+      showClock();
+      on(slider, "input", function () {
+        setClock(Number(slider.value));
+        const steps = state.way || [];
+        if (
+          (state.node >= 0 && isGone(state.node)) ||
+          (wayFrom >= 0 && isGone(wayFrom)) ||
+          steps.some(function (step) {
+            return isGone(step.node);
+          })
+        ) {
+          clear(false);
+        }
+      });
+      on(player, "click", function () {
+        if (run) {
+          setClock(Math.floor(clock));
+          return;
+        }
+        // Not halfway into a selection that is not there in the first years
+        if (!panel.hidden) clear(false);
+        fit(nodes);
+        const from = clock >= last ? first : clock;
+        const share = (last - from) / (last - first);
+        playYears(from, PLAY_MS * share, false);
+      });
+      // A touch of the map ends the opening: the reader has begun
+      on(stage, "pointerdown", function () {
+        if (run && run.opening) setClock(last);
+      });
+      if (first < last && !reducedMotion.matches) {
+        playYears(first, OPENING_MS, true);
+      }
+    }
+
     // --- The panel ----------------------------------------------------------
 
     function kindOf(n) {
@@ -783,19 +1075,30 @@
       );
     }
 
+    function topicButton(topic) {
+      return button(
+        topic.label,
+        function () {
+          selectTopic(topic.id);
+        },
+        { class: "graph-link" },
+      );
+    }
+
     // The heading, what is known of it, what can be done, then the rest
     // (which may be long). Returns the paragraph with the buttons.
     function show(title, about, rest, focus) {
       const heading = el("h2", { tabindex: "-1" }, [title]);
       const close = button(
-        t("clear"),
+        "",
         function () {
           clear(true);
         },
-        { class: "btn btn-action" },
+        { class: "graph-close", "aria-label": t("close") },
       );
-      const actions = el("p", { class: "graph-actions" }, [close]);
+      const actions = el("p", { class: "graph-actions" });
       panel.replaceChildren(
+        close,
         heading,
         ...about.concat(actions, rest).filter(Boolean),
       );
@@ -881,13 +1184,7 @@
           topic &&
             el("p", { class: "graph-in-topic" }, [
               t("topic") + ": ",
-              button(
-                topic.label,
-                function () {
-                  selectTopic(topic.id);
-                },
-                { class: "graph-link" },
-              ),
+              topicButton(topic),
             ]),
         ],
         [el("div", { class: "graph-groups" }, connections(i))],
@@ -920,10 +1217,21 @@
 
     function showPicking() {
       const text = t("path_pick", { name: nodes[wayFrom].label });
-      show(text, [], [], false);
+      show(
+        text,
+        [el("p", {}, [t("path_help")])],
+        [
+          el(
+            "ul",
+            {},
+            topics.map(function (topic) {
+              return el("li", {}, [topicButton(topic)]);
+            }),
+          ),
+        ],
+        true,
+      );
       say(text);
-      field.value = "";
-      field.focus();
     }
 
     function showWay(from, to, focus) {
@@ -969,6 +1277,8 @@
         wayFrom = -1;
         state = { node: -1, topic: -1, way: findWay(from, i) };
         if (!state.way) state.node = i;
+        // All of the way is to be seen
+        setClock(last);
         showWay(from, i, options.focus);
         if (state.way) {
           flowUntil = reducedMotion.matches ? 0 : performance.now() + FLOW_MS;
@@ -982,7 +1292,20 @@
         return;
       }
       wayFrom = -1;
+      hoverTopic = -1;
+      if (run || isGone(i)) setClock(last);
       state = { node: i, topic: -1, way: null };
+      if (!reducedMotion.matches) {
+        pulse = {
+          from: i,
+          start: performance.now() + (options.after || 0),
+          hit: new Set(
+            links[i].filter(shown).map(function (link) {
+              return link.to;
+            }),
+          ),
+        };
+      }
       showNode(i, options.focus);
       say(
         t("selected", {
@@ -1005,11 +1328,14 @@
       const members = byRank.filter(function (i) {
         return nodes[i].topic === id;
       });
-      wayFrom = -1;
+      if (run || members.every(isGone)) setClock(last);
+      // While the reader picks where to go, a topic is a step to a point of it
       state = { node: -1, topic: id, way: null };
       show(
         topic.label,
         [
+          wayFrom >= 0 &&
+            el("p", {}, [t("path_pick", { name: nodes[wayFrom].label })]),
           topic.period && el("p", { class: "graph-meta" }, [topic.period]),
           topic.summary && el("p", {}, [topic.summary]),
         ],
@@ -1017,7 +1343,7 @@
           el(
             "ul",
             { class: "graph-members" },
-            members.slice(0, MAX_RESULTS).map(function (i) {
+            members.map(function (i) {
               return el("li", {}, [nodeButton(i)]);
             }),
           ),
@@ -1039,59 +1365,29 @@
       panel.replaceChildren();
       findCovers();
       say("");
-      if (focus) field.focus();
+      if (focus) surprise.focus();
       invalidate();
     }
 
-    // --- Search -------------------------------------------------------------
-
-    function matches() {
-      const q = fold(field.value);
-      if (!q) return [];
-      return byRank
-        .filter(function (i) {
-          return nodes[i].folded.includes(q);
-        })
-        .sort(function (a, b) {
-          // Names that start with it first; the sort keeps the rank
-          return nodes[b].folded.startsWith(q) - nodes[a].folded.startsWith(q);
-        });
-    }
-
-    function search() {
-      const found = matches();
-      const none = field.value.trim() !== "" && found.length === 0;
-      results.hidden = found.length === 0 && !none;
-      results.replaceChildren(
-        ...found.slice(0, MAX_RESULTS).map(function (i) {
-          return el("li", {}, [
-            button(
-              nodes[i].label,
-              function () {
-                choose(i);
-              },
-              Object.assign(
-                { class: "graph-link", "data-kind": nodes[i].kind },
-                langOf(nodes[i]),
-              ),
-            ),
-          ]);
-        }),
-      );
-      if (none) results.append(el("li", {}, [t("search_none")]));
-      say(
-        none
-          ? t("search_none")
-          : found.length
-            ? t("search_count", { count: found.length })
-            : "",
-      );
-    }
-
-    function choose(i) {
-      field.value = "";
-      results.hidden = true;
-      select(i, { focus: true, center: true });
+    // A post by chance, from any year: also where to go, while the reader
+    // picks that
+    function pickAny() {
+      const posts = byRank.filter(function (i) {
+        return nodes[i].kind !== "entity" && i !== state.node && i !== wayFrom;
+      });
+      if (posts.length === 0) return;
+      const i = posts[Math.floor(Math.random() * posts.length)];
+      setClock(last);
+      const flies = !reducedMotion.matches;
+      select(i, { focus: false, center: true, after: flies ? COMET_MS : 0 });
+      if (flies) {
+        comet = {
+          to: i,
+          start: performance.now(),
+          side: Math.random() < 0.5 ? -1 : 1,
+        };
+      }
+      stage.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
 
     // --- The pointer --------------------------------------------------------
@@ -1100,6 +1396,7 @@
       let best = -1;
       let bestDistance = Infinity;
       nodes.forEach(function (n, i) {
+        if (!isBorn(n)) return;
         const d = Math.hypot(
           n.x * view.k + view.x - x,
           n.y * view.k + view.y - y,
@@ -1110,6 +1407,25 @@
         }
       });
       return best;
+    }
+
+    // The topic whose name is there, or -1
+    function nameAt(p) {
+      const hit = nameBoxes.find(function (name) {
+        const box = name[1];
+        return (
+          p.x > box[0] && p.x < box[2] && p.y > box[1] - 4 && p.y < box[3] + 4
+        );
+      });
+      return hit ? hit[0] : -1;
+    }
+
+    function setHover(node, topic) {
+      if (node === hover && topic === hoverTopic) return;
+      hover = node;
+      hoverTopic = topic;
+      canvas.style.cursor = node >= 0 || topic >= 0 ? "pointer" : "";
+      invalidate();
     }
 
     function bindPointer() {
@@ -1137,10 +1453,7 @@
         if (!last) {
           if (e.pointerType !== "mouse") return;
           const i = nodeAt(p.x, p.y, 8);
-          if (i === hover) return;
-          hover = i;
-          canvas.style.cursor = i >= 0 ? "pointer" : "";
-          invalidate();
+          setHover(i, i >= 0 ? nodes[i].topic : nameAt(p));
           return;
         }
         if (!dragged && Math.hypot(p.x - start.x, p.y - start.y) < 5) return;
@@ -1172,16 +1485,14 @@
         const p = at(e);
         const i = nodeAt(p.x, p.y, e.pointerType === "mouse" ? 8 : 18);
         if (i >= 0) select(i, { focus: false, center: false });
+        else if (nameAt(p) >= 0) selectTopic(nameAt(p));
         else if (wayFrom < 0) clear(false);
       });
       on(canvas, "pointercancel", function (e) {
         pointers.delete(e.pointerId);
       });
       on(canvas, "pointerleave", function () {
-        if (hover < 0) return;
-        hover = -1;
-        canvas.style.cursor = "";
-        invalidate();
+        setHover(-1, -1);
       });
       // A plain scroll stays the page's; a trackpad pinch comes with ctrlKey
       on(
@@ -1203,12 +1514,8 @@
 
     function bind() {
       bindPointer();
-      on(field, "input", search);
-      on(form, "submit", function (e) {
-        e.preventDefault();
-        const found = matches();
-        if (found.length) choose(found[0]);
-      });
+      bindYears();
+      on(surprise, "click", pickAny);
       on(similar, "change", function () {
         // A way may have used those lines
         if (state.way) clear(false);
@@ -1247,12 +1554,7 @@
         if (e.key !== "Escape" || e.isComposing) return;
         const active = document.activeElement;
         if (active !== document.body && !root.contains(active)) return;
-        if (!results.hidden) {
-          field.value = "";
-          search();
-        } else if (!panel.hidden) {
-          clear(root.contains(active));
-        }
+        if (!panel.hidden) clear(root.contains(active));
       });
       // The theme and forced colors change what the tokens mean
       const recolor = function () {
@@ -1288,13 +1590,17 @@
       clamp: clamp,
       on: on,
       wake: wake,
-      shown: shown,
+      isDrawn: isDrawn,
+      isBorn: isBorn,
+      isBusy: isBusy,
       radius: radius,
       isMarked: isMarked,
       strokeEdges: strokeEdges,
       strokeAll: strokeAll,
       strokeFocus: strokeFocus,
       drawFlow: drawFlow,
+      drawPassing: drawPassing,
+      flash: flash,
       drawLabels: drawLabels,
       // These change: they are read when they are needed
       get nodes() {
@@ -1314,6 +1620,9 @@
       },
       get state() {
         return state;
+      },
+      get hoverTopic() {
+        return hoverTopic;
       },
       get view() {
         return view;
@@ -1342,6 +1651,9 @@
         if (look) look.load();
         bind();
         if (look) look.bind();
+        [surprise, slider, player].forEach(function (control) {
+          control.disabled = false;
+        });
         root.dataset.ready = "true";
       })
       .catch(function (err) {
