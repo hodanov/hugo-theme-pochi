@@ -91,3 +91,30 @@ test.describe("F-02 Side navigation", () => {
     await expect(sideNav).toBeHidden();
   });
 });
+
+// Below 960px a menu of six Japanese entries does not fit on one line of the
+// bar, so tablets held upright get the drawer too.
+test.describe("F-02 Side navigation breakpoint", () => {
+  for (const width of [768, 959]) {
+    test(`${width}px shows the menu button and the drawer`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 1024 });
+      await page.goto("/");
+
+      await expect(page.locator("#menu-global-nav")).toBeHidden();
+      await expect(page.locator("#lang-switcher-container")).toBeHidden();
+      await page.locator("#menu-bar-btn").click();
+      await expect(page.locator("#side-nav")).toBeVisible();
+    });
+  }
+
+  test("960px shows the menu in the bar", async ({ page }) => {
+    await page.setViewportSize({ width: 960, height: 1024 });
+    await page.goto("/");
+
+    await expect(page.locator("#menu-global-nav")).toBeVisible();
+    await expect(page.locator("#lang-switcher-container")).toBeVisible();
+    await expect(page.locator("#menu-bar-btn")).toBeHidden();
+  });
+});

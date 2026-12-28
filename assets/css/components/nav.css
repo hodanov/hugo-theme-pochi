@@ -394,7 +394,10 @@ nav.site-nav .dropdown-list {
   line-height: 2.25;
 }
 
-@media (width >= 768px) {
+/* An exception to the 768 / 1200px breakpoints: a menu of six Japanese
+   entries needs about 915px to stay on one line, so the drawer takes over
+   below 960px. */
+@media (width >= 960px) {
   nav.site-nav #menu-bar-btn {
     display: none;
   }
@@ -405,7 +408,7 @@ nav.site-nav .dropdown-list {
   }
 }
 
-@media (width < 768px) {
+@media (width < 960px) {
   nav.site-nav .menu-global-nav-container {
     display: none;
   }
