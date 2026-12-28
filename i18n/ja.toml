@@ -275,10 +275,10 @@ other = "トピックの一覧"
 other = "グラフは準備中です。"
 
 [graph_needs_js]
-other = "地図を使うには JavaScript が必要です。下の一覧に、同じ記事があります。"
+other = "グラフを使うには JavaScript が必要です。下の一覧に、同じ記事があります。"
 
 [graph_failed]
-other = "地図を読み込めませんでした。下の一覧に、同じ記事があります。"
+other = "グラフを読み込めませんでした。下の一覧に、同じ記事があります。"
 
 [graph_search]
 other = "記事や言葉を探す"
@@ -329,7 +329,7 @@ other = "選択を外す"
 other = "トピック"
 
 [graph_topic_show]
-other = "地図で見る"
+other = "グラフで見る"
 
 [graph_bridge]
 other = "トピックをつなぐ記事"
