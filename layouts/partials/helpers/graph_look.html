@@ -1,0 +1,11 @@
+{{/* The look of the graph page's map: "cosmos" (a night sky in dark, gems on a
+  crystal lattice in light; the default) or "cyber" (a HUD in dark, a
+  blueprint in light). Set params.graph.look, or graph.look in the page's
+  front matter.
+*/}}
+{{- $look := .Param "graph.look" | default "cosmos" -}}
+{{- if not (in (slice "cosmos" "cyber") $look) -}}
+  {{- warnf "graph: %q is not a look (params.graph.look); using \"cosmos\"" $look -}}
+  {{- $look = "cosmos" -}}
+{{- end -}}
+{{- return $look -}}

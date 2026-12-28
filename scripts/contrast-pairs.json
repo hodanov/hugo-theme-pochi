@@ -1,5 +1,5 @@
 {
-  "$comment": "Token pairs checked by scripts/check-contrast.mjs. fg/bg name tokens in assets/css/tokens.css; bg may be a list from top to bottom (translucent layers are composited). min: 4.5 for text, 3 for non-text (WCAG 1.4.11). apcaMin: the APCA Lc body text must also reach (Lc 75). Links in running text are underlined, so they need no contrast against the text around them. known: audit ID per theme for a failure already tracked in docs/plan/2026-10-19_design-refinement-roadmap.md; remove it once the pair passes.",
+  "$comment": "Token pairs checked by scripts/check-contrast.mjs. fg/bg name tokens in assets/css/tokens.css; bg may be a list from top to bottom (translucent layers are composited). min: 4.5 for text, 3 for non-text (WCAG 1.4.11). apcaMin: the APCA Lc body text must also reach (Lc 75). Links in running text are underlined, so they need no contrast against the text around them. themes: the only themes the pair is used in (both without it). known: audit ID per theme for a failure already tracked in docs/plan/2026-10-19_design-refinement-roadmap.md; remove it once the pair passes.",
   "pairs": [
     {
       "id": "text-on-bg",
@@ -354,6 +354,235 @@
       "bg": "--pochi-graph-bg",
       "min": 4.5,
       "use": "パネルの点の名前"
+    },
+    {
+      "id": "graph-rim-entity-on-ground",
+      "fg": "--pochi-graph-rim-entity",
+      "bg": "--pochi-graph-ground-deep",
+      "min": 3,
+      "use": "宝石の縁（ライトで石を見分ける線）",
+      "themes": ["light"]
+    },
+    {
+      "id": "graph-rim-1-on-ground",
+      "fg": "--pochi-graph-rim-1",
+      "bg": "--pochi-graph-ground-deep",
+      "min": 3,
+      "use": "宝石の縁（ライトで石を見分ける線）",
+      "themes": ["light"]
+    },
+    {
+      "id": "graph-rim-2-on-ground",
+      "fg": "--pochi-graph-rim-2",
+      "bg": "--pochi-graph-ground-deep",
+      "min": 3,
+      "use": "宝石の縁（ライトで石を見分ける線）",
+      "themes": ["light"]
+    },
+    {
+      "id": "graph-rim-3-on-ground",
+      "fg": "--pochi-graph-rim-3",
+      "bg": "--pochi-graph-ground-deep",
+      "min": 3,
+      "use": "宝石の縁（ライトで石を見分ける線）",
+      "themes": ["light"]
+    },
+    {
+      "id": "graph-rim-4-on-ground",
+      "fg": "--pochi-graph-rim-4",
+      "bg": "--pochi-graph-ground-deep",
+      "min": 3,
+      "use": "宝石の縁（ライトで石を見分ける線）",
+      "themes": ["light"]
+    },
+    {
+      "id": "graph-rim-5-on-ground",
+      "fg": "--pochi-graph-rim-5",
+      "bg": "--pochi-graph-ground-deep",
+      "min": 3,
+      "use": "宝石の縁（ライトで石を見分ける線）",
+      "themes": ["light"]
+    },
+    {
+      "id": "graph-rim-6-on-ground",
+      "fg": "--pochi-graph-rim-6",
+      "bg": "--pochi-graph-ground-deep",
+      "min": 3,
+      "use": "宝石の縁（ライトで石を見分ける線）",
+      "themes": ["light"]
+    },
+    {
+      "id": "graph-rim-clear-on-ground",
+      "fg": "--pochi-graph-rim-clear",
+      "bg": "--pochi-graph-ground-deep",
+      "min": 3,
+      "use": "宝石の縁（ライトで石を見分ける線）",
+      "themes": ["light"]
+    },
+    {
+      "id": "graph-post-1-on-sky",
+      "fg": "--pochi-graph-post-1",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 3,
+      "use": "星空のグラフの星"
+    },
+    {
+      "id": "graph-post-2-on-sky",
+      "fg": "--pochi-graph-post-2",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 3,
+      "use": "星空のグラフの星"
+    },
+    {
+      "id": "graph-post-3-on-sky",
+      "fg": "--pochi-graph-post-3",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 3,
+      "use": "星空のグラフの星"
+    },
+    {
+      "id": "graph-post-4-on-sky",
+      "fg": "--pochi-graph-post-4",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 3,
+      "use": "星空のグラフの星"
+    },
+    {
+      "id": "graph-post-5-on-sky",
+      "fg": "--pochi-graph-post-5",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 3,
+      "use": "星空のグラフの星"
+    },
+    {
+      "id": "graph-post-6-on-sky",
+      "fg": "--pochi-graph-post-6",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 3,
+      "use": "星空のグラフの星"
+    },
+    {
+      "id": "graph-entity-on-sky",
+      "fg": "--pochi-graph-entity",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 3,
+      "use": "星空のグラフの星"
+    },
+    {
+      "id": "graph-old-on-sky",
+      "fg": "--pochi-graph-old-cosmos",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 3,
+      "use": "星空のグラフの星"
+    },
+    {
+      "id": "graph-edge-strong-on-sky",
+      "fg": "--pochi-graph-edge-strong",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 3,
+      "use": "星座の線、選んだ点につながる線"
+    },
+    {
+      "id": "graph-path-on-sky",
+      "fg": "--pochi-graph-path",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 3,
+      "use": "道順の線"
+    },
+    {
+      "id": "graph-label-on-sky",
+      "fg": "--pochi-graph-label",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 4.5,
+      "use": "地図のラベルと HUD"
+    },
+    {
+      "id": "graph-topic-on-sky",
+      "fg": "--pochi-graph-topic-cosmos",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 4.5,
+      "use": "星空と宝石の地図のトピックの名前"
+    },
+    {
+      "id": "text-on-sky",
+      "fg": "--pochi-text",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 4.5,
+      "use": "星空と結晶に重ねた文字"
+    },
+    {
+      "id": "text-muted-on-sky",
+      "fg": "--pochi-text-muted",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 4.5,
+      "use": "星空と結晶に重ねた凡例とパネルの補足"
+    },
+    {
+      "id": "link-on-sky",
+      "fg": "--pochi-link",
+      "bg": [
+        "--pochi-graph-nebula-2",
+        "--pochi-graph-nebula-1",
+        "--pochi-graph-ground-deep"
+      ],
+      "min": 4.5,
+      "use": "星空と結晶に重ねたリンク"
     },
     {
       "id": "ask-ink",

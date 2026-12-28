@@ -250,6 +250,7 @@ try {
   for (const theme of THEMES) {
     const tokens = byTheme[theme];
     for (const pair of pairs) {
+      if (pair.themes && !pair.themes.includes(theme)) continue;
       const bg = backdrop(tokens, pair.bg, theme);
       const fg = over(toColor(tokens, pair.fg, theme), bg);
       const ratio = bg.contrast(fg, "WCAG21");

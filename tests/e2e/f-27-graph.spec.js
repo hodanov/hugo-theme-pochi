@@ -54,6 +54,107 @@ test("F-27: the map is drawn, and is hidden from assistive technology", async ({
   );
 });
 
+// How many frames the page asks for in this long
+const frames = (page, ms = 500) =>
+  page.evaluate(async (wait) => {
+    const ask = window.requestAnimationFrame;
+    let n = 0;
+    window.requestAnimationFrame = (fn) => {
+      n++;
+      return ask.call(window, fn);
+    };
+    await new Promise((done) => setTimeout(done, wait));
+    window.requestAnimationFrame = ask;
+    return n;
+  }, ms);
+
+test("F-27: the site picks the look, and a page has only its own", async ({
+  page,
+}) => {
+  const graph = page.locator("[data-pochi-graph]");
+  const still = page.getByRole("button", { name: "Stop the sparkle" });
+  await open(page);
+  await expect(graph).toHaveAttribute("data-look", "cosmos");
+  await expect(graph).toHaveAttribute("data-cosmos", "gems");
+  await expect(still).toBeVisible();
+  // The theme changes the ground and the points
+  await page.locator("#theme-toggle-switch").click(); // system to light
+  await page.locator("#theme-toggle-switch").click(); // light to dark
+  await expect(graph).toHaveAttribute("data-cosmos", "stars");
+  // From one look to the other without a full load, and back
+  for (const [path, look] of [
+    ["/page/graph-cyber/", "cyber"],
+    [PAGE, "cosmos"],
+  ]) {
+    await page.evaluate((url) => window.__pochiNavigate(url), path);
+    await expect(graph).toHaveAttribute("data-look", look);
+    await ready(page);
+    await expect.poll(() => drawn(page)).toBeGreaterThan(1000);
+    await expect(page.locator(".graph-ground")).toHaveCount(
+      look === "cosmos" ? 1 : 0,
+    );
+    await expect(still).toHaveCount(look === "cosmos" ? 1 : 0);
+  }
+  await page.goto("/page/graph-cyber/");
+  await ready(page);
+  expect(await page.evaluate(() => window.__pochiGraphLooks)).toBe(undefined);
+  await expect.poll(() => frames(page, 200)).toBe(0);
+});
+
+test("F-27: the sparkle can be stopped", async ({ page }) => {
+  await open(page);
+  expect(await frames(page)).toBeGreaterThan(5);
+  const still = page.getByRole("button", { name: "Stop the sparkle" });
+  const size = await still.boundingBox();
+  expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(44);
+  await still.focus();
+  await page.keyboard.press("Enter");
+  await expect(still).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => frames(page, 200)).toBe(0);
+  await page.keyboard.press("Enter");
+  await expect(still).toHaveAttribute("aria-pressed", "false");
+  expect(await frames(page)).toBeGreaterThan(5);
+});
+
+test("F-27: left alone, the sparkle stops until the page is used", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await open(page);
+  // Frames are the clock's: count the drawings instead
+  const counted = () => page.evaluate(() => window.__drawings);
+  await page.evaluate(() => {
+    const own = CanvasRenderingContext2D.prototype.clearRect;
+    window.__drawings = 0;
+    CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+      window.__drawings++;
+      return own.apply(this, args);
+    };
+  });
+  await page.clock.runFor(1000);
+  expect(await counted()).toBeGreaterThan(5);
+  await page.clock.fastForward(30000);
+  await page.clock.runFor(6000); // it dies down
+  const rest = await counted();
+  await page.clock.runFor(1000);
+  expect(await counted()).toBe(rest);
+  await page.keyboard.press("Shift");
+  await page.clock.runFor(1000);
+  expect(await counted()).toBeGreaterThan(rest + 5);
+});
+
+test("F-27: with reduced motion nothing moves by itself", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  await expect(
+    page.getByRole("button", { name: "Stop the sparkle" }),
+  ).toBeHidden();
+  await expect.poll(() => frames(page, 200)).toBe(0);
+  await page.mouse.move(600, 400);
+  await page.mouse.move(700, 450);
+  await expect.poll(() => frames(page, 200)).toBe(0);
+});
+
 test("F-27: the topics list every node, with links to the posts", async ({
   page,
 }) => {

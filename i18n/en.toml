@@ -318,6 +318,9 @@ other = "Zoom out"
 [graph_zoom_fit]
 other = "Show the whole map"
 
+[graph_still]
+other = "Stop the sparkle"
+
 [graph_show_similar]
 other = "Show lines between similar posts"
 

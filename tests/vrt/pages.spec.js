@@ -24,6 +24,13 @@ const PAGES = [
     waitFor: ".graph[data-ready]",
     shots: ["375-light", "1280-light", "375-dark", "1280-dark"],
   },
+  // The same map in its other look
+  {
+    id: "graph-cyber",
+    path: "/page/graph-cyber/",
+    waitFor: ".graph[data-ready]",
+    shots: ["1280-light", "1280-dark"],
+  },
   {
     id: "post-no-toc",
     path: "/posts/p-04-no-toc/",

@@ -1,0 +1,136 @@
+/* The "cosmos" look of the knowledge graph (js/graph-cosmos.js): a night sky
+   in dark, gems on a crystal lattice in light. It comes after graph.css, on
+   the graph page of a site with params.graph.look "cosmos". The script sets
+   data-cosmos on .graph to "stars" or "gems". With forced colors the map is
+   the plain one, so all of this is left out. */
+.graph-ground,
+.graph-still {
+  display: none;
+}
+
+@media (forced-colors: none) {
+  .graph {
+    --pochi-graph-bg: var(--pochi-graph-ground);
+    --pochi-graph-old: var(--pochi-graph-old-cosmos);
+    --pochi-graph-topic: var(--pochi-graph-topic-cosmos);
+  }
+
+  .graph-view {
+    background-image:
+      radial-gradient(
+        120% 90% at 70% 10%,
+        var(--pochi-graph-nebula-1),
+        transparent 60%
+      ),
+      radial-gradient(
+        90% 80% at 15% 90%,
+        var(--pochi-graph-nebula-2),
+        transparent 65%
+      ),
+      linear-gradient(
+        160deg,
+        var(--pochi-graph-ground),
+        var(--pochi-graph-ground-deep)
+      );
+    background-size: auto;
+  }
+
+  /* The far stars, or the lattice: behind the title too */
+  .graph-ground {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  /* The points in the legend are of the map's own shapes */
+  .graph[data-cosmos="stars"] .graph-legend li[data-key="entity"]::before {
+    clip-path: polygon(
+      50% 0,
+      60% 40%,
+      100% 50%,
+      60% 60%,
+      50% 100%,
+      40% 60%,
+      0 50%,
+      40% 40%
+    );
+    transform: scale(1.15);
+  }
+
+  .graph[data-cosmos="gems"]
+    .graph-legend
+    li:is([data-key="post"], [data-key="short"], [data-key="old"])::before {
+    border-radius: 0;
+    clip-path: polygon(
+      30% 0,
+      70% 0,
+      100% 30%,
+      100% 70%,
+      70% 100%,
+      30% 100%,
+      0 70%,
+      0 30%
+    );
+  }
+
+  .graph[data-cosmos="gems"]
+    .graph-legend
+    li:is([data-key="post"], [data-key="entity"], [data-key="old"])::before {
+    --graph-gem: var(--pochi-graph-gem-1);
+
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--graph-gem) 45%, var(--pochi-gray-100)) 45%,
+      var(--graph-gem) 45%
+    );
+  }
+
+  .graph[data-cosmos="gems"] .graph-legend li[data-key="short"]::before {
+    background: var(--pochi-graph-gem-1);
+  }
+
+  .graph[data-cosmos="gems"] .graph-legend li[data-key="entity"]::before {
+    --graph-gem: var(--pochi-graph-gem-entity);
+  }
+
+  .graph[data-cosmos="gems"] .graph-legend li[data-key="old"]::before {
+    --graph-gem: color-mix(
+      in oklab,
+      var(--pochi-graph-gem-1) 45%,
+      var(--pochi-graph-gem-clear)
+    );
+  }
+}
+
+/* What sparkles by itself can be stopped; with reduced motion nothing does.
+   Two bars while it moves, a triangle once stopped. */
+@media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  .graph-still {
+    display: grid;
+    place-items: center;
+  }
+
+  .graph-still::before {
+    inline-size: 0.75rem;
+    block-size: 0.875rem;
+    background: currentcolor;
+    clip-path: polygon(
+      0 0,
+      35% 0,
+      35% 100%,
+      65% 100%,
+      65% 0,
+      100% 0,
+      100% 100%,
+      0 100%
+    );
+    content: "";
+  }
+
+  .graph-still[aria-pressed="true"]::before {
+    clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+  }
+}

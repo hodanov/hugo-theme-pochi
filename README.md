@@ -159,7 +159,22 @@ layout: "graph"
 How the posts connect.
 ```
 
-Without the data the page says that the graph is not available yet (`graph_unavailable`). There is nothing to set in `params`.
+Without the data the page says that the graph is not available yet (`graph_unavailable`).
+
+### The look of the map
+
+```yaml
+# params.yaml
+graph:
+  look: cosmos # or cyber
+```
+
+- `cosmos` (the default): a night sky whose stars twinkle and join into constellations in dark, cut gems on a crystal lattice in light. The pointer or a finger is a light: stars near it brighten, stones catch it and the lattice splits it into colors.
+- `cyber`: a HUD in dark, a blueprint in light. Nothing in it moves by itself.
+
+Only the look changes, not what readers can do. A page may choose its own with `graph.look` in its front matter. An unknown name warns at build time and gives `cosmos`.
+
+In `cosmos` a point sparkles as much as it is recent (`freshness`). The sparkle stops by a button under the zoom buttons, by itself after 30 seconds without any use of the page, while the map is off the screen, and altogether with reduced motion. With forced colors the map is drawn as in `cyber`.
 
 ### Data
 
@@ -218,7 +233,7 @@ Without the data the page says that the graph is not available yet (`graph_unava
 
 - Search for a point, or click one, to see what it connects to in a panel that is there only while something is selected; open the post; look for the shortest way between two points; show one topic. Ctrl (⌘) + scroll or a pinch zooms, and a plain scroll scrolls the page.
 - The canvas is hidden from assistive technology. The search field, the buttons and the panel do all it does, and the list of topics holds every point, also without JavaScript.
-- The script (`js/graph.js`), the styles (`css/components/graph.css`) and the map's data load on this page only. The strings are `graph_*` in `i18n/`, the colors `--pochi-graph-*` in `tokens.css`.
+- The script (`js/graph.js`), the styles (`css/components/graph.css`), those of the look (`graph-cosmos.js` and `graph-cosmos.css`, for `cosmos` only) and the map's data load on this page only. The strings are `graph_*` in `i18n/`, the colors `--pochi-graph-*` in `tokens.css`.
 
 ## Template Contract
 
