@@ -1,37 +1,422 @@
-/* Ask (molecules/ask.html, js/ask.js), below the page's text. Answer first:
-   the question asked and its answer, then the form, then example questions */
-.ask {
-  margin-block-start: 1.5rem;
+/* Ask (molecules/ask.html, js/ask.js). The question is the page: its field
+   is set as the largest text on a deep teal desk that runs from edge to edge
+   and fills the window. Once sent, the desk shrinks around the question,
+   which now heads the answer below it. data-state on .ask says which. */
+.main-content:has(> .ask) {
+  /* No breadcrumbs to make room for: the footer ends the window */
+  min-block-size: calc(
+    100vh - var(--pochi-nav-height) - var(--pochi-footer-min-height)
+  );
+  background-color: var(--pochi-card);
 }
 
-.ask-status:empty {
+.ask-desk {
+  background-color: var(--pochi-ask-ground);
+  color: var(--pochi-ask-ink);
+}
+
+.ask-desk :is(a, button):focus-visible {
+  outline-color: var(--pochi-ask-ink);
+}
+
+.ask-desk-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: clamp(1.25rem, 3vh, 2.25rem);
+  min-block-size: calc(100vh - var(--pochi-nav-height));
+  min-block-size: calc(100svh - var(--pochi-nav-height));
+  padding-block: clamp(2rem, 6vh, 5rem);
+}
+
+.ask-head h1 {
+  margin: 0;
+  font-size: var(--pochi-step-2);
+  font-weight: 600;
+}
+
+.ask-lead,
+.ask-note,
+.ask-count,
+.ask-examples-label {
+  color: var(--pochi-ask-ink-soft);
+}
+
+.ask-lead p {
+  margin-block: 0.25rem 0;
+}
+
+.ask-lead a {
+  color: inherit;
+}
+
+.ask-form {
+  display: grid;
+  gap: 1rem;
+}
+
+/* The field: no box, a thick line under the words */
+.ask-field {
+  padding-block-end: 1rem;
+  border-block-end: 3px solid var(--pochi-ask-line);
+}
+
+.ask-field:focus-within {
+  border-color: var(--pochi-ask-ink);
+  box-shadow: 0 3px 0 var(--pochi-ask-ink);
+}
+
+/* ask.js sets the height where field-sizing is not known */
+.ask-field textarea {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 2lh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  /* .ask-field shows the focus; forced colors draw this outline */
+  outline: 2px solid transparent;
+  overflow: hidden;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--pochi-step-6);
+  font-weight: 700;
+  line-height: var(--pochi-leading-heading);
+  resize: none;
+  field-sizing: content;
+}
+
+.ask-field textarea::placeholder {
+  color: var(--pochi-ask-placeholder);
+  opacity: 1;
+}
+
+.ask-field textarea[data-long] {
+  font-size: var(--pochi-step-2);
+}
+
+.ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.ask-actions p,
+.ask-status,
+.ask-note,
+.ask-examples-label {
   margin: 0;
 }
 
-/* The answer, headed by the question, and set off from the form below */
+.ask-count,
+.ask-note,
+.ask-examples-label {
+  font-size: var(--pochi-step--1);
+}
+
+.ask-count[data-over] {
+  color: var(--pochi-ask-alert);
+  font-weight: 700;
+}
+
+.ask-status {
+  font-weight: 700;
+}
+
+/* Out of the grid, so it leaves no gap, but still there: a live region that
+   is not displayed is not read out */
+.ask-status:empty {
+  position: absolute;
+}
+
+.ask-check:empty {
+  display: none;
+}
+
+.ask-desk button {
+  min-block-size: var(--pochi-target-min);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ask-desk .ask-submit {
+  padding: 0.5rem 1.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--pochi-radius-lg);
+  background-color: var(--pochi-ask-ink);
+  color: var(--pochi-ask-ground);
+  font-weight: 700;
+}
+
+.ask-desk .ask-submit:disabled {
+  background-color: var(--pochi-ask-line);
+  cursor: progress;
+}
+
+.ask-desk .ask-again {
+  padding: 0;
+  font-size: var(--pochi-step--1);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Questions to ask in one click: ruled lines, not a row of buttons that
+   would compete with the submit */
+.ask-examples-list {
+  display: grid;
+  column-gap: 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ask-examples-list button {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  min-block-size: 3.25rem;
+  padding: 0.5rem 0;
+  border-block-end: 1px solid var(--pochi-ask-rule);
+  text-align: start;
+}
+
+.ask-examples-list button::after {
+  content: "→";
+  content: "→" / "";
+  color: var(--pochi-ask-line);
+}
+
+@media (hover: hover) {
+  .ask-desk .ask-submit:hover:not(:disabled) {
+    background-color: var(--pochi-ask-line);
+  }
+
+  .ask-examples-list button:hover {
+    border-color: var(--pochi-ask-line);
+  }
+}
+
+@media (width >= 768px) {
+  .ask-examples-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Sent: the desk is the question and its controls */
+.ask:not([data-state="idle"]) {
+  .ask-desk-inner {
+    gap: 0.75rem;
+    min-block-size: 0;
+    padding-block: clamp(1rem, 4vh, 3rem);
+  }
+
+  .ask-lead,
+  .ask-examples,
+  .ask-note {
+    display: none;
+  }
+
+  .ask-head h1 {
+    color: var(--pochi-ask-ink-soft);
+    font-size: var(--pochi-step--1);
+    font-weight: 400;
+  }
+
+  textarea {
+    min-block-size: 1lh;
+  }
+
+  textarea:not([data-long]) {
+    font-size: var(--pochi-step-5);
+  }
+}
+
+/* The answer, and the posts it rests on beside it where there is room */
 .ask-result {
-  margin-block-end: 2rem;
-  padding-block-end: 1.5rem;
-  border-block-end: 1px solid var(--pochi-border);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+  align-items: start;
+  padding-block: clamp(2rem, 5vh, 4rem);
 }
 
-.ask-result > .ask-asked {
-  margin-block-start: 0;
+.ask-result > * {
+  min-inline-size: 0;
+}
+
+.ask-result h2 {
+  margin: 0;
   overflow-wrap: anywhere;
+  font-size: var(--pochi-step-2);
+  font-weight: 600;
 }
 
-.ask-result > :last-child {
-  margin-block-end: 0;
+.ask-result h3 {
+  margin: 0 0 0.75rem;
+  font-size: var(--pochi-step-0);
+  font-weight: 700;
 }
 
-/* While the answer is written: under the question, what is going on and
-   still lines where the answer will be. ask.js scrolls .ask-output to the
-   top of the screen then; html's scroll-padding keeps it clear of the nav
-   bar. */
+.ask-answer {
+  max-inline-size: 36em;
+  overflow-wrap: anywhere;
+  font-size: var(--pochi-step-1);
+  text-autospace: normal;
+}
+
+.ask-answer:lang(ja) {
+  line-break: strict;
+}
+
+.ask-answer p {
+  margin-block: 0 1.2em;
+  line-height: var(--pochi-leading-body);
+  text-wrap: pretty;
+}
+
+/* An [n] in the answer, kept with the character before it. Inline, so that
+   no line starts with the full stop after it */
+.ask-cite {
+  white-space: nowrap;
+}
+
+.ask-cite a {
+  margin-inline: 0.15em;
+  padding: 0.15em 0.5em;
+  border: 1px solid transparent;
+  border-radius: var(--pochi-radius-lg);
+  background-color: var(--pochi-ask-mark);
+  color: var(--pochi-link);
+  font-size: var(--pochi-step--1);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* In the text but not drawn. Not u-visually-hidden: it would take the
+   bracket out of the line and split the link's box */
+.ask-bracket {
+  font-size: 0;
+}
+
+.ask-caution {
+  max-inline-size: 52em;
+  margin: 0;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--pochi-border);
+  color: var(--pochi-text-muted);
+  font-size: var(--pochi-step--1);
+}
+
+/* No answer: what happened, then the nearest posts */
+.ask-message {
+  margin: 0;
+  font-size: var(--pochi-step-2);
+}
+
+/* The posts: each is one link between rules */
+.ask-posts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ask-posts li {
+  border-block-start: 1px solid var(--pochi-border);
+}
+
+.ask-post {
+  display: flex;
+  gap: 1rem;
+  min-block-size: var(--pochi-target-min);
+  padding: 1rem 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ask-posts li:is([data-active], :focus) {
+  background-color: var(--pochi-ask-mark);
+}
+
+.ask-post-n {
+  min-inline-size: 1.25ch;
+  color: var(--pochi-accent);
+  font-size: var(--pochi-step-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: var(--pochi-leading-tight);
+}
+
+.ask-post-body {
+  min-inline-size: 0;
+}
+
+.ask-post-title {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--pochi-link);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .ask-post:hover .ask-post-title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.ask-post-meta {
+  display: block;
+  margin-block-start: 0.25rem;
+  color: var(--pochi-text-muted);
+  font-size: var(--pochi-step--1);
+}
+
+.ask-posts li:is([data-active], :focus) .ask-post-meta {
+  color: var(--pochi-text);
+}
+
+.ask-related .ask-post {
+  padding-inline: 0;
+}
+
+@media (width >= 768px) {
+  .ask-related .ask-posts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+@media (width >= 1024px) {
+  [data-state="answered"] .ask-result {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+
+  .ask-result h2 {
+    grid-column: 1 / -1;
+  }
+
+  .ask-sources {
+    position: sticky;
+    inset-block-start: var(--pochi-sticky-top);
+  }
+}
+
+/* While the answer is written: what is going on, and still lines where the
+   answer will be */
 .ask-skeleton {
   display: grid;
-  gap: 0.75rem;
-  padding-block: 0.5rem;
+  gap: 1rem;
+  max-inline-size: 40rem;
 }
 
 .ask-pending {
@@ -50,93 +435,13 @@
   inline-size: 60%;
 }
 
-/* The posts an answer rests on (or that may be close), as cards: each is
-   one link, framed, so it is told apart from the text by more than color */
-.ask-posts {
-  display: grid;
-  gap: 0.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-.ask-posts .ask-post {
-  display: flex;
-  gap: 0.75rem;
-  align-items: baseline;
-  min-block-size: var(--pochi-target-min);
-  padding: 0.625rem 1rem;
-  border: 1px solid var(--pochi-border);
-  border-radius: var(--pochi-radius-md);
-  text-decoration: none;
-  transition: var(--pochi-transition-interactive);
-}
-
-@media (hover: hover) {
-  .ask-posts .ask-post:hover {
-    border-color: var(--pochi-accent);
+/* The desk's color and the marks are backgrounds, which forced colors drop */
+@media (forced-colors: active) {
+  .ask-desk {
+    border-block-end: 1px solid CanvasText;
   }
-}
 
-.ask-post-n {
-  min-inline-size: 1.5ch;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-  color: var(--pochi-accent);
-}
-
-.ask-post-body {
-  min-inline-size: 0;
-}
-
-.ask-post-title {
-  display: block;
-  overflow-wrap: anywhere;
-}
-
-.ask-post-meta {
-  display: block;
-  font-size: var(--pochi-step--1);
-  color: var(--pochi-text-muted);
-}
-
-.ask-form label {
-  display: block;
-  margin-block-end: 0.25rem;
-  font-weight: 700;
-}
-
-.ask-check {
-  margin-block-end: 1rem;
-}
-
-/* Questions to ask in one click */
-.ask-examples {
-  margin-block-start: 1.5rem;
-}
-
-.ask-examples-label {
-  margin-block-end: 0.5rem;
-  font-size: var(--pochi-step--1);
-  color: var(--pochi-text-muted);
-}
-
-.ask-examples-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.ask-examples-list .btn-action {
-  padding: 0.5rem 1rem;
-  text-align: start;
-}
-
-.ask-note {
-  margin-block-start: 2rem;
-  font-size: var(--pochi-step--1);
-  color: var(--pochi-text-muted);
+  .ask-posts li:is([data-active], :focus) {
+    outline: 2px solid Highlight;
+  }
 }

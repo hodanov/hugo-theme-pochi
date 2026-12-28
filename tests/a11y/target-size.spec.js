@@ -57,6 +57,11 @@ const CASES = [
     ],
   },
   {
+    path: "/page/ask/",
+    width: 375,
+    selectors: ["#ask-question", ".ask-submit", ".ask-examples-list button"],
+  },
+  {
     path: "/posts/p-15-code-copy/",
     width: 375,
     selectors: ["pre .code-copy-button"],

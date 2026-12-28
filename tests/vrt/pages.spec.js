@@ -13,7 +13,11 @@ const PAGES = [
   },
   { id: "post-toc", path: "/posts/p-03-with-toc/", shots: ALL },
   { id: "about", path: "/page/about/", shots: ALL },
-  { id: "ask", path: "/page/ask/", shots: ["375-light", "1280-light"] },
+  {
+    id: "ask",
+    path: "/page/ask/",
+    shots: ["375-light", "1280-light", "1280-dark"],
+  },
   {
     id: "graph",
     path: "/page/graph/",
@@ -93,9 +97,21 @@ const ASK_ANSWER = {
   ],
 };
 
-for (const shot of ["375-light", "1280-light", "1280-dark"]) {
+// No answer: the nearest posts instead
+const ASK_EMPTY = {
+  status: "not_found",
+  related: ASK_ANSWER.sources,
+};
+
+for (const [id, reply, shot] of [
+  ["ask-answer", ASK_ANSWER, "375-light"],
+  ["ask-answer", ASK_ANSWER, "1280-light"],
+  ["ask-answer", ASK_ANSWER, "1280-dark"],
+  ["ask-empty", ASK_EMPTY, "375-light"],
+  ["ask-empty", ASK_EMPTY, "1280-light"],
+]) {
   const [width, theme] = shot.split("-");
-  test.describe(`ask-answer @${shot}`, () => {
+  test.describe(`${id} @${shot}`, () => {
     test.use({ viewport: VIEWPORTS[width], colorScheme: theme });
 
     test("matches baseline", async ({ page }) => {
@@ -103,15 +119,15 @@ for (const shot of ["375-light", "1280-light", "1280-dark"]) {
         route.fulfill({
           status: 200,
           contentType: "application/json",
-          body: JSON.stringify(ASK_ANSWER),
+          body: JSON.stringify(reply),
         }),
       );
       await page.goto("/page/ask/");
       await page
         .locator("[data-pochi-ask-question]")
         .fill("How is the table of contents made?");
-      await page.locator("[data-pochi-ask-form] button").click();
-      await settle(page, { theme, waitFor: ".ask-answer" });
+      await page.locator("[data-pochi-ask-form] [type=submit]").click();
+      await settle(page, { theme, waitFor: ".ask-posts" });
       // The answer's heading has focus and the pointer is on the button;
       // neither the ring nor the hover is what is compared
       await page.evaluate(() => document.activeElement.blur());
@@ -119,7 +135,7 @@ for (const shot of ["375-light", "1280-light", "1280-dark"]) {
       // Sending scrolls the answer up; back at the top, the fixed nav bar is
       // drawn where it belongs in the full-page shot
       await page.evaluate(() => window.scrollTo(0, 0));
-      await expect(page).toHaveScreenshot(`ask-answer-${shot}.png`, {
+      await expect(page).toHaveScreenshot(`${id}-${shot}.png`, {
         fullPage: true,
       });
     });

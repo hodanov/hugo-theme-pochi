@@ -98,6 +98,21 @@
   --pochi-graph-topic: light-dark(var(--pochi-teal-52), var(--pochi-teal-77));
   --pochi-graph-glow: light-dark(transparent, oklch(77% 0.08 180 / 0.16));
 
+  /* The ask page's desk (components/ask.css): light words on deep teal in
+     both themes. Mark is behind an [n] and the source it points out. */
+  --pochi-ask-ground: light-dark(oklch(36% 0.06 181), oklch(25% 0.035 185));
+  --pochi-ask-ink: oklch(98.5% 0.008 180);
+  --pochi-ask-ink-soft: oklch(86% 0.035 180);
+  --pochi-ask-placeholder: oklch(76% 0.04 180);
+  --pochi-ask-line: var(--pochi-teal-77);
+  --pochi-ask-rule: oklch(77.2% 0.0802 179.3 / 0.35);
+  --pochi-ask-alert: oklch(84% 0.08 10.8);
+  --pochi-ask-mark: color-mix(
+    in srgb,
+    var(--pochi-accent) 8%,
+    var(--pochi-card)
+  );
+
   /* Code colors */
   --pochi-code-bg: var(--pochi-gray-25);
   --pochi-code-fg: var(--pochi-gray-99);
@@ -159,7 +174,7 @@
      1240px, fluid in between. Bounds are in rem so browser zoom and the
      reader's font size setting apply. -2 tags and meta, -1 small UI and
      code, 0 body, 1 h4-h6, 2 h3 and card titles, 3 h2, 4 article h1,
-     5 page h1 and hero. */
+     5 page h1 and hero, 6 the ask page's question. */
   --pochi-step--2: clamp(0.7378rem, 0.8083rem - 0.0909vw, 0.7901rem);
   --pochi-step--1: 0.8875rem;
   --pochi-step-0: clamp(1rem, 0.9783rem + 0.1087vw, 1.0625rem);
@@ -168,6 +183,7 @@
   --pochi-step-3: clamp(1.4238rem, 1.2805rem + 0.7168vw, 1.836rem);
   --pochi-step-4: clamp(1.6018rem, 1.3926rem + 1.0459vw, 2.2032rem);
   --pochi-step-5: clamp(1.802rem, 1.5092rem + 1.464vw, 2.6438rem);
+  --pochi-step-6: clamp(2.0273rem, 1.6289rem + 1.9918vw, 3.1726rem);
 
   /* Line height, unitless so it follows each element's font size. Body
      text at 1.8 (JLREQ: 175-190%). */
@@ -346,6 +362,7 @@
     --pochi-graph-label: var(--pochi-gray-31);
     --pochi-graph-topic: var(--pochi-teal-52);
     --pochi-graph-glow: transparent;
+    --pochi-ask-ground: oklch(36% 0.06 181);
     --pochi-inline-code-bg: var(--pochi-slate-98);
     --pochi-inline-code-border: var(--pochi-gray-74);
     --pochi-inline-code-color: var(--pochi-text);

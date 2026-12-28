@@ -8,6 +8,8 @@
 
   const TURNSTILE_SRC =
     "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  // Characters from which a question is set smaller
+  const LONG = 60;
   let turnstileLoading = null;
 
   function loadTurnstile() {
@@ -56,14 +58,32 @@
     });
   }
 
-  // The answer's paragraphs, with each [n] linked to source n below
+  // The answer's paragraphs, with each [n] linked to source n. It is kept
+  // on one line with the character before it (.ask-cite), so no line starts
+  // with a number.
   function answerParagraphs(text, known) {
     return text.split(/\n{2,}/).map(function (para) {
       const p = el("p");
       para.split(/(\[\d+\])/).forEach(function (part) {
         const m = /^\[(\d+)\]$/.exec(part);
         if (m && known[m[1]]) {
-          p.appendChild(el("a", { href: "#ask-source-" + m[1] }, [part]));
+          let cite = p.lastChild;
+          if (!cite || cite.nodeType !== Node.ELEMENT_NODE) {
+            const before = /\S?\s*$/u.exec(cite ? cite.data : "")[0];
+            if (before) cite.data = cite.data.slice(0, -before.length);
+            cite = p.appendChild(el("span", { class: "ask-cite" }, [before]));
+          }
+          // Read and copied as [n], seen as n
+          const bracket = function (c) {
+            return el("span", { class: "ask-bracket" }, [c]);
+          };
+          cite.appendChild(
+            el("a", { href: "#ask-source-" + m[1], "aria-label": part }, [
+              bracket("["),
+              m[1],
+              bracket("]"),
+            ]),
+          );
         } else if (part) {
           p.appendChild(document.createTextNode(part));
         }
@@ -72,15 +92,17 @@
     });
   }
 
-  // The posts as cards, each one link: its number (for the answer's [n]),
-  // title, and the heading it was found under and its date
-  function postList(items, lang, numbered) {
+  // The posts, each one link: its number (for the answer's [n]), title, and
+  // what it is (a post or a short, when the API says), the heading it was
+  // found under and its date
+  function postList(items, lang, numbered, t) {
     const list = el(numbered ? "ol" : "ul", { class: "ask-posts" });
     items.forEach(function (s) {
       const attrs = numbered
         ? { id: "ask-source-" + s.n, value: String(s.n) }
         : {};
-      const meta = [s.section, formatDate(s.publishDate, lang)]
+      const kind = s.kind === "post" || s.kind === "short" ? t(s.kind) : "";
+      const meta = [kind, s.section, formatDate(s.publishDate, lang)]
         .filter(Boolean)
         .join(" · ");
       list.appendChild(
@@ -118,13 +140,41 @@
     const count = form.querySelector("[data-pochi-ask-count]");
     const check = form.querySelector("[data-pochi-ask-check]");
     const button = form.querySelector("button[type=submit]");
+    const again = form.querySelector("[data-pochi-ask-again]");
     const status = root.querySelector("[data-pochi-ask-status]");
     const output = root.querySelector("[data-pochi-ask-output]");
+    const autosize = !window.CSS?.supports?.("field-sizing", "content");
     const result = root.querySelector("[data-pochi-ask-result]");
     let token = "";
     let widget = null;
     let busy = false; // a question is on its way
     let waiting = false; // sent before the Turnstile token came
+
+    // The field is as tall as the question (field-sizing in ask.css)
+    function fit() {
+      if (!autosize) return;
+      question.style.blockSize = "auto";
+      question.style.blockSize = question.scrollHeight + "px";
+    }
+    if (autosize) window.addEventListener("resize", fit);
+
+    // "idle", "waiting", "answered" or "empty" (molecules/ask.html)
+    function setState(state) {
+      root.dataset.state = state;
+      again.hidden = state !== "answered" && state !== "empty";
+      fit();
+    }
+
+    // The question and what comes below it, into view at once: the page has
+    // just changed its layout, so there is no way to follow. A question that
+    // takes half the screen gives way to its answer.
+    function toTop() {
+      const tall = root.firstElementChild.offsetHeight > innerHeight / 2;
+      const state = root.dataset.state;
+      if (state === "idle" || !tall)
+        window.scrollTo({ top: 0, behavior: "instant" });
+      else output.scrollIntoView({ behavior: "instant", block: "start" });
+    }
 
     function overBy(n) {
       return t("too-long")
@@ -133,7 +183,18 @@
     }
 
     function updateCount() {
-      const left = max - chars(question.value);
+      const length = chars(question.value);
+      const left = max - length;
+      question.toggleAttribute("data-long", length > LONG);
+      // Edited, the field no longer heads the answer below: its own does
+      const asked = result.querySelector(".ask-asked");
+      if (asked) {
+        asked.classList.toggle(
+          "u-visually-hidden",
+          question.value.trim() === asked.textContent,
+        );
+      }
+      fit();
       if (left < 0) {
         count.textContent = overBy(-left);
         count.setAttribute("data-over", "");
@@ -180,17 +241,15 @@
       if (window.turnstile && widget !== null) window.turnstile.reset(widget);
     }
 
-    // While waiting: the question, what is going on and a placeholder where
-    // the answer will be, and that place brought to the top of the screen.
-    // The status (read out) is hidden from the eye meanwhile: its words are
-    // shown under the question instead. The textarea gives up focus, which
-    // closes the keyboard on a phone.
-    function showPending(asked) {
+    // While waiting: what is going on and a placeholder where the answer will
+    // be, below the question. The status (read out) is hidden from the eye
+    // meanwhile: its words are shown in that place instead. The textarea
+    // gives up focus, which closes the keyboard on a phone.
+    function showPending() {
       const lines = [0, 1, 2].map(function () {
         return el("span", { class: "ask-skeleton-line" });
       });
       result.replaceChildren(
-        el("h2", { class: "ask-asked" }, [asked]),
         el(
           "div",
           { class: "ask-skeleton", "aria-hidden": "true" },
@@ -200,24 +259,27 @@
       result.hidden = false;
       status.classList.add("u-visually-hidden");
       question.blur();
-      const reduceMotion = window.matchMedia?.(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      output.scrollIntoView({
-        behavior: reduceMotion ? "auto" : "smooth",
-        block: "start",
-      });
+      setState("waiting");
+      toTop();
     }
 
-    // The result replaces the last one. It is headed by the question asked,
-    // and focus moves there, as a page change moves it to the h1.
-    function show(asked, nodes) {
-      const h = el("h2", { class: "ask-asked", tabindex: "-1" }, [asked]);
+    // The result replaces the last one. The question in the field heads it;
+    // its own heading, the same words, is for screen readers until the field
+    // is edited (updateCount). Focus moves there, as a page change moves it
+    // to the h1.
+    function show(state, asked, nodes) {
+      const h = el(
+        "h2",
+        { class: "ask-asked u-visually-hidden", tabindex: "-1" },
+        [asked],
+      );
       result.replaceChildren.apply(result, [h].concat(nodes));
       result.hidden = false;
       status.textContent = "";
       status.classList.remove("u-visually-hidden");
-      h.focus();
+      setState(state);
+      updateCount();
+      h.focus({ preventScroll: true });
     }
 
     function showResult(asked, body) {
@@ -226,26 +288,75 @@
         body.sources.forEach(function (s) {
           known[String(s.n)] = true;
         });
-        show(asked, [
-          el(
-            "div",
-            { class: "ask-answer" },
-            answerParagraphs(body.answer, known),
-          ),
-          el("h3", {}, [t("sources")]),
-          postList(body.sources, lang, true),
+        show("answered", asked, [
+          el("div", {}, [
+            el(
+              "div",
+              { class: "ask-answer" },
+              answerParagraphs(body.answer, known),
+            ),
+            el("p", { class: "ask-caution" }, [t("caution")]),
+          ]),
+          el("div", { class: "ask-sources" }, [
+            el("h3", {}, [t("sources")]),
+            postList(body.sources, lang, true, t),
+          ]),
         ]);
         return;
       }
       const nodes = [
-        el("p", {}, [t(body.status === "busy" ? "busy" : "not-found")]),
+        el("p", { class: "ask-message" }, [
+          t(body.status === "busy" ? "busy" : "not-found"),
+        ]),
       ];
       if (body.related && body.related.length) {
-        nodes.push(el("h3", {}, [t("related")]));
-        nodes.push(postList(body.related, lang, false));
+        nodes.push(
+          el("div", { class: "ask-related" }, [
+            el("h3", {}, [t("related")]),
+            postList(body.related, lang, false, t),
+          ]),
+        );
       }
-      show(asked, nodes);
+      show("empty", asked, nodes);
     }
+
+    function clearResult() {
+      result.hidden = true;
+      result.replaceChildren();
+      setState("idle");
+      toTop();
+    }
+
+    // The source an [n] stands for is pointed out while the pointer or focus
+    // is on it
+    function pointOut(e) {
+      const a = e.target.closest?.(".ask-cite a");
+      const id = a ? a.getAttribute("href").slice(1) : "";
+      result.querySelectorAll(".ask-posts li").forEach(function (li) {
+        li.toggleAttribute("data-active", !!id && li.id === id);
+      });
+    }
+    result.addEventListener("pointerover", pointOut);
+    result.addEventListener("pointerleave", pointOut);
+    result.addEventListener("focusin", pointOut);
+    result.addEventListener("focusout", pointOut);
+
+    // Followed, it moves focus to the source. One in view already (beside
+    // the answer) needs no scrolling; main.js scrolls to the others.
+    result.addEventListener("click", function (e) {
+      const a = e.target.closest(".ask-cite a");
+      const li = a && document.getElementById(a.getAttribute("href").slice(1));
+      if (!li) return;
+      const box = li.getBoundingClientRect();
+      const top = parseFloat(
+        getComputedStyle(document.documentElement).scrollPaddingTop,
+      );
+      if (box.top < (top || 0) || box.bottom > innerHeight) return;
+      e.preventDefault();
+      e.stopPropagation();
+      li.tabIndex = -1;
+      li.focus({ preventScroll: true });
+    });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -273,7 +384,7 @@
       button.disabled = true;
       root.setAttribute("aria-busy", "true");
       status.textContent = t("loading");
-      showPending(q);
+      showPending();
       fetch(root.dataset.endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -289,8 +400,7 @@
           showResult(q, body);
         })
         .catch(function (err) {
-          result.hidden = true;
-          result.replaceChildren();
+          clearResult();
           status.classList.remove("u-visually-hidden");
           const key = err && err.message;
           status.textContent = t(
@@ -311,6 +421,15 @@
         e.preventDefault();
         form.requestSubmit();
       }
+    });
+
+    // Another question: back to the empty field and the examples
+    again.addEventListener("click", function () {
+      question.value = "";
+      status.textContent = "";
+      clearResult();
+      updateCount();
+      question.focus({ preventScroll: true });
     });
 
     // An example question is asked as it is, and left in the field
