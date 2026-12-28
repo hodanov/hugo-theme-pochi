@@ -15,6 +15,12 @@ const PAGES = [
   { id: "about", path: "/page/about/", shots: ALL },
   { id: "ask", path: "/page/ask/", shots: ["375-light", "1280-light"] },
   {
+    id: "graph",
+    path: "/page/graph/",
+    waitFor: ".graph[data-ready]",
+    shots: ["375-light", "1280-light", "375-dark", "1280-dark"],
+  },
+  {
     id: "post-no-toc",
     path: "/posts/p-04-no-toc/",
     shots: ["375-light", "1280-light", "375-dark", "1280-dark"],
@@ -120,21 +126,53 @@ for (const shot of ["375-light", "1280-light", "1280-dark"]) {
   });
 }
 
+// The graph with a point selected: its connections stand out on the map and
+// are listed in the panel
+for (const shot of ["375-light", "1280-light", "1280-dark"]) {
+  const [width, theme] = shot.split("-");
+  test.describe(`graph-selected @${shot}`, () => {
+    test.use({
+      viewport: VIEWPORTS[width],
+      colorScheme: theme,
+      reducedMotion: "reduce", // the view moves to the point at once
+    });
+
+    test("matches baseline", async ({ page }) => {
+      await page.goto("/page/graph/");
+      await settle(page, { theme, waitFor: ".graph[data-ready]" });
+      await page.locator("#graph-q").fill("With TOC");
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".graph-panel h2")).toBeFocused();
+      await page.evaluate(() => document.activeElement.blur());
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(page).toHaveScreenshot(`graph-selected-${shot}.png`, {
+        fullPage: true,
+      });
+    });
+  });
+}
+
 // Forced colors (Windows high contrast) replace backgrounds and shadows with
 // system colors, so anything drawn only with them must have another cue.
 const FORCED = [
   { id: "post-toc", path: "/posts/p-03-with-toc/", width: "1280" },
   { id: "home", path: "/", width: "375" },
   { id: "shorts", path: "/shorts/", width: "375" },
+  {
+    id: "graph",
+    path: "/page/graph/",
+    width: "1280",
+    waitFor: ".graph[data-ready]",
+  },
 ];
 
-for (const { id, path, width } of FORCED) {
+for (const { id, path, width, waitFor } of FORCED) {
   test.describe(`${id} @${width}-forced`, () => {
     test.use({ viewport: VIEWPORTS[width], forcedColors: "active" });
 
     test("matches baseline", async ({ page }) => {
       await page.goto(path);
-      await settle(page, { theme: "light" });
+      await settle(page, { theme: "light", waitFor });
       // Playwright 1.65 (Chromium 158) drops forced-colors emulation on
       // full-page captures (microsoft/playwright#44041). Grow the viewport to
       // the page height and take a viewport shot instead; go back to

@@ -249,6 +249,83 @@
       "bg": "--pochi-code-bg",
       "min": 3,
       "use": "コピー完了のアイコン（code.css。WCAG 1.4.11）"
+    },
+    {
+      "id": "graph-post-1-on-graph",
+      "fg": "--pochi-graph-post-1",
+      "bg": "--pochi-graph-bg",
+      "min": 3,
+      "use": "グラフの地図の記事の点（トピックごとの色）"
+    },
+    {
+      "id": "graph-post-2-on-graph",
+      "fg": "--pochi-graph-post-2",
+      "bg": "--pochi-graph-bg",
+      "min": 3,
+      "use": "グラフの地図の記事の点（トピックごとの色）"
+    },
+    {
+      "id": "graph-post-3-on-graph",
+      "fg": "--pochi-graph-post-3",
+      "bg": "--pochi-graph-bg",
+      "min": 3,
+      "use": "グラフの地図の記事の点（トピックごとの色）"
+    },
+    {
+      "id": "graph-post-4-on-graph",
+      "fg": "--pochi-graph-post-4",
+      "bg": "--pochi-graph-bg",
+      "min": 3,
+      "use": "グラフの地図の記事の点（トピックごとの色）"
+    },
+    {
+      "id": "graph-post-5-on-graph",
+      "fg": "--pochi-graph-post-5",
+      "bg": "--pochi-graph-bg",
+      "min": 3,
+      "use": "グラフの地図の記事の点（トピックごとの色）"
+    },
+    {
+      "id": "graph-post-6-on-graph",
+      "fg": "--pochi-graph-post-6",
+      "bg": "--pochi-graph-bg",
+      "min": 3,
+      "use": "グラフの地図の記事の点（トピックごとの色）"
+    },
+    {
+      "id": "graph-entity-on-graph",
+      "fg": "--pochi-graph-entity",
+      "bg": "--pochi-graph-bg",
+      "min": 3,
+      "use": "グラフの地図のエンティティの点"
+    },
+    {
+      "id": "graph-edge-strong-on-graph",
+      "fg": "--pochi-graph-edge-strong",
+      "bg": "--pochi-graph-bg",
+      "min": 3,
+      "use": "選んだ点につながる線、選択の輪"
+    },
+    {
+      "id": "graph-path-on-graph",
+      "fg": "--pochi-graph-path",
+      "bg": "--pochi-graph-bg",
+      "min": 3,
+      "use": "道順の線"
+    },
+    {
+      "id": "graph-label-on-graph",
+      "fg": "--pochi-graph-label",
+      "bg": "--pochi-graph-bg",
+      "min": 4.5,
+      "use": "地図のラベルと HUD"
+    },
+    {
+      "id": "graph-topic-on-graph",
+      "fg": "--pochi-graph-topic",
+      "bg": "--pochi-graph-bg",
+      "min": 4.5,
+      "use": "地図のトピックの名前"
     }
   ]
 }

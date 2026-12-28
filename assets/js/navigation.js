@@ -285,6 +285,34 @@
     return mains[0];
   }
 
+  // A page may bring a stylesheet of its own inside .main-content (the
+  // graph's). Load it before the swap, so the page is not seen without it. It
+  // stays in the head for the next visit. A slow or failed one does not hold
+  // the page back.
+  function loadPageStyles(nextDoc) {
+    const main = getNextMain(nextDoc);
+    if (!main) return Promise.resolve();
+    const waits = Array.from(
+      main.querySelectorAll('link[rel="stylesheet"]'),
+      (src) => {
+        const href = src.getAttribute("href");
+        const loaded = Array.from(
+          document.querySelectorAll('link[rel="stylesheet"]'),
+        ).some((l) => l.getAttribute("href") === href);
+        if (loaded) return null;
+        return new Promise((resolve) => {
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.onload = link.onerror = resolve;
+          link.setAttribute("href", href);
+          document.head.appendChild(link);
+          setTimeout(resolve, 2000);
+        });
+      },
+    );
+    return Promise.all(waits);
+  }
+
   function swapContent(nextDoc, options) {
     const nextMain = getNextMain(nextDoc);
     const currentMains = document.querySelectorAll(".main-content");
@@ -347,6 +375,18 @@
         vendorScript.replaceWith(neu);
       })();
     } catch (_) {}
+
+    // Scripts that only one page needs (the graph's) are in its
+    // .main-content, marked data-pochi-page-script. A cloned script does not
+    // run, so put a fresh one in its place.
+    document
+      .querySelectorAll(".main-content script[data-pochi-page-script]")
+      .forEach((old) => {
+        const neu = document.createElement("script");
+        neu.src = old.src;
+        neu.setAttribute("data-pochi-page-script", "");
+        old.replaceWith(neu);
+      });
 
     // Re-initialize Google AdSense after PJAX swap
     // - Inline <script>(adsbygoogle...).push({})</script> inside content will not execute
@@ -479,6 +519,7 @@
       // stays open over the new page
       const sideNav = document.getElementById("side-nav");
       if (sideNav && sideNav.open) sideNav.close();
+      await loadPageStyles(doc);
       const ok = await swapContent(doc, opts);
       if (!ok) throw new Error("Swap failed");
       // Update title

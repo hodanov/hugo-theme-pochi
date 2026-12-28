@@ -1,0 +1,462 @@
+/* The knowledge graph (molecules/graph.html, js/graph.js): a map seen through
+   a HUD in dark, a blueprint in light. Its colors are --pochi-graph-* in
+   tokens.css; graph.js reads them for the canvas. */
+.graph {
+  margin-block-start: 1.5rem;
+}
+
+.graph-search {
+  position: relative;
+  max-inline-size: 30rem;
+  margin-block-end: 1rem;
+}
+
+.graph-search label {
+  display: block;
+  margin-block-end: 0.25rem;
+  font-weight: 700;
+}
+
+.graph-search-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.graph-search-row .btn-action {
+  flex: none;
+}
+
+.graph-search .form-control {
+  min-block-size: var(--pochi-target-min);
+  margin: 0;
+}
+
+/* Matches drop over the map, so it does not move while typing */
+.graph-results {
+  position: absolute;
+  z-index: var(--pochi-z-tooltip);
+  inset-inline: 0;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--pochi-border-control);
+  border-radius: var(--pochi-radius-md);
+  background: var(--pochi-card);
+  box-shadow: var(--pochi-shadow-dropdown);
+  list-style: none;
+}
+
+/* The map keeps its height from the start, so nothing jumps when it loads.
+   On a phone it leaves room beside it for a finger to scroll the page. */
+.graph-stage {
+  position: relative;
+  block-size: clamp(20rem, 62svh, 40rem);
+  overflow: hidden;
+  border: 1px solid var(--pochi-border);
+  border-radius: var(--pochi-radius-md);
+  background-color: var(--pochi-graph-bg);
+  background-image:
+    linear-gradient(var(--pochi-graph-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pochi-graph-grid) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+  font-family: var(--pochi-font-mono);
+}
+
+.graph-stage canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.graph-stage canvas:active {
+  cursor: grabbing;
+}
+
+.graph-hud {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  margin: 0;
+  padding: 0.125rem 0.5rem;
+  background: var(--pochi-graph-bg);
+  border-inline-start: 2px solid var(--pochi-graph-edge-strong);
+  color: var(--pochi-graph-label);
+  font-size: var(--pochi-step--2);
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}
+
+.graph-zoom {
+  position: absolute;
+  inset-block-end: 0.75rem;
+  inset-inline-end: 0.75rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.graph-zoom button {
+  inline-size: var(--pochi-target-min);
+  block-size: var(--pochi-target-min);
+  padding: 0;
+  border: 1px solid var(--pochi-graph-edge-strong);
+  border-radius: var(--pochi-radius-md);
+  background: var(--pochi-graph-bg);
+  color: var(--pochi-graph-label);
+  font: inherit;
+  font-size: var(--pochi-step-1);
+  line-height: var(--pochi-leading-tight);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .graph-zoom button:hover {
+    background: var(--pochi-accent);
+    color: var(--pochi-on-accent);
+  }
+}
+
+.graph-under {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: 0.5rem 1.5rem;
+  font-size: var(--pochi-step--1);
+}
+
+.graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  color: var(--pochi-text-muted);
+  list-style: none;
+}
+
+.graph-legend li {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+}
+
+.graph-legend li::before {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  background: var(--pochi-graph-post-1);
+  border-radius: var(--pochi-radius-full);
+  content: "";
+  forced-color-adjust: none;
+}
+
+.graph-legend li[data-key="short"]::before {
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+}
+
+.graph-legend li[data-key="entity"]::before {
+  background: var(--pochi-graph-entity);
+  border-radius: 0;
+  transform: scale(0.8) rotate(45deg);
+}
+
+.graph-legend li[data-key="line"]::before,
+.graph-legend li[data-key="similar"]::before {
+  inline-size: 1.5rem;
+  block-size: 0;
+  border-block-start: 2px solid var(--pochi-graph-edge-strong);
+  border-radius: 0;
+  background: none;
+}
+
+.graph-legend li[data-key="similar"]::before {
+  border-block-start-style: dotted;
+}
+
+.graph-toggle {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-block-size: var(--pochi-target-min);
+  cursor: pointer;
+}
+
+.graph-toggle input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  accent-color: var(--pochi-accent);
+}
+
+/* What is selected. It keeps a height of its own, so choosing a point does
+   not move the list below by much. */
+.graph-panel {
+  min-block-size: 12rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--pochi-border);
+  border-inline-start: 3px solid var(--pochi-accent);
+  border-radius: var(--pochi-radius-md);
+}
+
+.graph-panel > :first-child {
+  margin-block-start: 0;
+}
+
+/* On a wide screen the panel sits beside the map, as tall as it, and scrolls
+   inside: what is selected and what it connects to are seen together */
+@media (width >= 1200px) {
+  .graph-app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    grid-template-areas:
+      "search search"
+      "stage panel"
+      "under under";
+    column-gap: 1rem;
+  }
+
+  .graph-search {
+    grid-area: search;
+    inline-size: 100%;
+  }
+
+  .graph-stage {
+    grid-area: stage;
+  }
+
+  .graph-under {
+    grid-area: under;
+  }
+
+  .graph-panel {
+    grid-area: panel;
+    block-size: 0;
+    min-block-size: 100%;
+    overflow-y: auto;
+  }
+}
+
+/* Not a section of the text: without the article headings' lines */
+.graph-panel h2,
+.graph-panel h3,
+.graph-topic h3,
+.graph-topic h4 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.graph-panel h2 {
+  font-size: var(--pochi-step-2);
+  overflow-wrap: anywhere;
+}
+
+.graph-panel h3,
+.graph-topic h4 {
+  margin-block-start: 1rem;
+  color: var(--pochi-text-muted);
+  font-size: var(--pochi-step--1);
+}
+
+.graph-panel ul,
+.graph-subjects,
+.graph-posts {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.graph-panel ul {
+  margin: 0;
+}
+
+.graph-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-block: 0.25rem 0;
+  color: var(--pochi-text-muted);
+  font-family: var(--pochi-font-mono);
+  font-size: var(--pochi-step--1);
+}
+
+.graph-bridge {
+  color: var(--pochi-accent);
+}
+
+.graph-in-topic {
+  margin-block: 0.25rem 0;
+}
+
+.graph-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  column-gap: 2rem;
+}
+
+.graph-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1rem 0;
+}
+
+.graph-actions a {
+  text-decoration: none;
+}
+
+/* A point, as a button that goes to it */
+.graph-link {
+  padding: 0.375rem 0;
+  border: 0;
+  background: none;
+  color: var(--pochi-link);
+  font: inherit;
+  line-height: var(--pochi-leading-heading);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .graph-link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+.graph-link[data-kind="entity"]::before {
+  content: "◆ ";
+  content: "◆ " / "";
+  color: var(--pochi-graph-entity);
+}
+
+/* Numbered by hand: the list's own number would sit at the last line of a
+   name that wraps, as a button's baseline does */
+.graph-path {
+  margin: 1rem 0 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.graph-path li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: first baseline;
+  justify-items: start;
+  counter-increment: step;
+}
+
+.graph-path li::before {
+  content: counter(step);
+  color: var(--pochi-text-muted);
+  font-family: var(--pochi-font-mono);
+}
+
+.graph-step {
+  grid-column: 2;
+  color: var(--pochi-text-muted);
+  font-size: var(--pochi-step--1);
+}
+
+.graph-step::before {
+  content: "↓ ";
+  content: "↓ " / "";
+}
+
+/* The topics as text */
+.graph-topic {
+  border-block-end: 1px solid var(--pochi-border);
+}
+
+.graph-topic summary {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-block-size: var(--pochi-target-min);
+  cursor: pointer;
+}
+
+.graph-topic summary::before {
+  color: var(--pochi-accent);
+  content: "+";
+  content: "+" / "";
+  font-family: var(--pochi-font-mono);
+}
+
+.graph-topic[open] summary::before {
+  content: "−";
+  content: "−" / "";
+}
+
+.graph-topic summary::-webkit-details-marker {
+  display: none;
+}
+
+.graph-topic h3 {
+  font-size: var(--pochi-step-0);
+}
+
+.graph-count {
+  margin-inline-start: auto;
+  color: var(--pochi-text-muted);
+  font-family: var(--pochi-font-mono);
+  font-size: var(--pochi-step--1);
+}
+
+.graph-topic[open] {
+  padding-block-end: 1.5rem;
+}
+
+.graph-subjects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.25rem 0 0;
+}
+
+.graph-posts {
+  margin: 0.25rem 0 0;
+}
+
+.graph-posts li {
+  padding-block: 0.25rem;
+}
+
+.graph-posts time {
+  margin-inline-start: 0.5rem;
+  color: var(--pochi-text-muted);
+  font-size: var(--pochi-step--1);
+  white-space: nowrap;
+}
+
+/* Nothing here works without the script; the list below does */
+@media (scripting: none) {
+  .graph-app {
+    display: none;
+  }
+}
+
+/* Forced colors: system colors for the canvas too, and no glow or grid */
+@media (forced-colors: active) {
+  .graph {
+    --pochi-graph-bg: Canvas;
+    --pochi-graph-post-1: CanvasText;
+    --pochi-graph-post-2: CanvasText;
+    --pochi-graph-post-3: CanvasText;
+    --pochi-graph-post-4: CanvasText;
+    --pochi-graph-post-5: CanvasText;
+    --pochi-graph-post-6: CanvasText;
+    --pochi-graph-entity: LinkText;
+    --pochi-graph-edge: GrayText;
+    --pochi-graph-edge-strong: Highlight;
+    --pochi-graph-path: Highlight;
+    --pochi-graph-label: CanvasText;
+    --pochi-graph-topic: CanvasText;
+    --pochi-graph-glow: transparent;
+    --pochi-graph-grid: transparent;
+  }
+}

@@ -24,6 +24,14 @@ module.exports = [
   { id: "post-no-toc", path: "/posts/p-04-no-toc/" },
   { id: "about", path: "/page/about/" },
   { id: "ask", path: "/page/ask/" },
+  { id: "graph", path: "/page/graph/", waitFor: "[data-ready]" },
+  {
+    id: "graph-topic-open@375",
+    path: "/page/graph/",
+    viewport: 375,
+    click: ".graph-topic:first-of-type summary",
+    waitFor: ".graph-topic[open] .graph-topic-show",
+  },
   {
     id: "search",
     path: "/search/?q=TOC",

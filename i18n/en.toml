@@ -267,3 +267,167 @@ other = "Asking is not available yet."
 
 [ask_needs_js]
 other = "Asking needs JavaScript."
+
+# The knowledge graph (layouts/partials/molecules/graph.html, js/graph.js).
+# {name}, {count}, {from} and {to} are filled in by the script.
+[graph_map]
+other = "Map"
+
+[graph_topics]
+other = "Topics"
+
+[graph_unavailable]
+other = "The graph is not available yet."
+
+[graph_needs_js]
+other = "The map needs JavaScript. The list below has the same posts."
+
+[graph_failed]
+other = "The map could not be loaded. The list below has the same posts."
+
+[graph_search]
+other = "Find a post or a subject"
+
+[graph_search_submit]
+other = "Show"
+
+[graph_search_results]
+other = "Matches"
+
+[graph_search_none]
+other = "Nothing found"
+
+[graph_search_count]
+other = "{count} found"
+
+[graph_zoom_in]
+other = "Zoom in"
+
+[graph_zoom_out]
+other = "Zoom out"
+
+[graph_zoom_fit]
+other = "Show the whole map"
+
+[graph_show_similar]
+other = "Show lines between similar posts"
+
+[graph_help]
+other = "Select a point on the map, or find one above, to see what it connects to. Drag to move; pinch, or scroll with Ctrl or ⌘ held, to zoom. Esc clears the selection."
+
+[graph_details]
+other = "Selected"
+
+[graph_selected]
+other = "{name} selected, {count} connections"
+
+[graph_open]
+other = "Read it"
+
+[graph_clear]
+other = "Clear"
+
+[graph_topic]
+other = "Topic"
+
+[graph_topic_show]
+other = "Show on the map"
+
+[graph_bridge]
+other = "Bridge between topics"
+
+[graph_path_from]
+other = "Find a way from here"
+
+[graph_path_pick]
+other = "From {name}: now select where to go."
+
+[graph_path_title]
+other = "From {from} to {to}"
+
+[graph_path_none]
+other = "No way was found between them."
+
+[graph_path_found]
+other = "{count} steps"
+
+[graph_kind_post]
+other = "Post"
+
+[graph_kind_short]
+other = "Short"
+
+[graph_kind_entity]
+other = "Subject"
+
+[graph_type_tech]
+other = "Technology"
+
+[graph_type_concept]
+other = "Concept"
+
+[graph_type_project]
+other = "Project"
+
+[graph_type_place]
+other = "Place"
+
+[graph_type_thing]
+other = "Thing"
+
+[graph_out_about]
+other = "Mainly about"
+
+[graph_in_about]
+other = "Posts mainly about it"
+
+[graph_out_mentions]
+other = "Mentions"
+
+[graph_in_mentions]
+other = "Posts that mention it"
+
+[graph_out_continues]
+other = "Continues"
+
+[graph_in_continues]
+other = "Continued by"
+
+[graph_out_revisits]
+other = "Revisits"
+
+[graph_in_revisits]
+other = "Revisited by"
+
+[graph_out_links]
+other = "Links to"
+
+[graph_in_links]
+other = "Linked from"
+
+[graph_out_broader]
+other = "Part of"
+
+[graph_in_broader]
+other = "Includes"
+
+[graph_out_similar]
+other = "Similar"
+
+[graph_in_similar]
+other = "Similar"
+
+[graph_out_other]
+other = "Connected"
+
+[graph_in_other]
+other = "Connected"
+
+[graph_legend]
+other = "Key"
+
+[graph_legend_line]
+other = "Connection"
+
+[graph_legend_similar]
+other = "Similar posts"

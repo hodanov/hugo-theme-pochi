@@ -68,6 +68,35 @@
   /* Line behind the section headings, fading out at both ends */
   --pochi-separator: light-dark(rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.75));
 
+  /* The knowledge graph's map (components/graph.css, js/graph.js): ink on a
+     blueprint in light, a star map on near black in dark. Posts are teal
+     turned a little per topic, at about one lightness, so no topic stands
+     out; names say which is which, never the color alone. */
+  --pochi-graph-bg: light-dark(oklch(98.5% 0.008 200), oklch(15% 0.014 195));
+  --pochi-graph-grid: light-dark(
+    oklch(52% 0.085 181 / 0.12),
+    oklch(77% 0.08 180 / 0.07)
+  );
+  --pochi-graph-post-1: light-dark(oklch(50% 0.09 181), oklch(80% 0.1 180));
+  --pochi-graph-post-2: light-dark(oklch(50% 0.1 235), oklch(80% 0.1 230));
+  --pochi-graph-post-3: light-dark(oklch(50% 0.11 150), oklch(82% 0.13 150));
+  --pochi-graph-post-4: light-dark(oklch(48% 0.12 265), oklch(76% 0.11 265));
+  --pochi-graph-post-5: light-dark(oklch(52% 0.09 205), oklch(84% 0.1 205));
+  --pochi-graph-post-6: light-dark(oklch(52% 0.11 125), oklch(85% 0.13 125));
+  --pochi-graph-entity: light-dark(var(--pochi-pink-54), var(--pochi-pink-76));
+  --pochi-graph-edge: light-dark(
+    oklch(52% 0.085 181 / 0.22),
+    oklch(77% 0.08 180 / 0.2)
+  );
+  --pochi-graph-edge-strong: light-dark(
+    var(--pochi-teal-52),
+    var(--pochi-teal-77)
+  );
+  --pochi-graph-path: light-dark(var(--pochi-pink-54), var(--pochi-pink-76));
+  --pochi-graph-label: light-dark(var(--pochi-gray-31), var(--pochi-slate-88));
+  --pochi-graph-topic: light-dark(var(--pochi-teal-52), var(--pochi-teal-77));
+  --pochi-graph-glow: light-dark(transparent, oklch(77% 0.08 180 / 0.16));
+
   /* Code colors */
   --pochi-code-bg: var(--pochi-gray-25);
   --pochi-code-fg: var(--pochi-gray-99);
@@ -300,6 +329,21 @@
     --pochi-required: var(--pochi-pink-54);
     --pochi-hover: rgba(0, 0, 0, 0.04);
     --pochi-separator: rgba(0, 0, 0, 0.5);
+    --pochi-graph-bg: oklch(98.5% 0.008 200);
+    --pochi-graph-grid: oklch(52% 0.085 181 / 0.12);
+    --pochi-graph-post-1: oklch(50% 0.09 181);
+    --pochi-graph-post-2: oklch(50% 0.1 235);
+    --pochi-graph-post-3: oklch(50% 0.11 150);
+    --pochi-graph-post-4: oklch(48% 0.12 265);
+    --pochi-graph-post-5: oklch(52% 0.09 205);
+    --pochi-graph-post-6: oklch(52% 0.11 125);
+    --pochi-graph-entity: var(--pochi-pink-54);
+    --pochi-graph-edge: oklch(52% 0.085 181 / 0.22);
+    --pochi-graph-edge-strong: var(--pochi-teal-52);
+    --pochi-graph-path: var(--pochi-pink-54);
+    --pochi-graph-label: var(--pochi-gray-31);
+    --pochi-graph-topic: var(--pochi-teal-52);
+    --pochi-graph-glow: transparent;
     --pochi-inline-code-bg: var(--pochi-slate-98);
     --pochi-inline-code-border: var(--pochi-gray-74);
     --pochi-inline-code-color: var(--pochi-text);
