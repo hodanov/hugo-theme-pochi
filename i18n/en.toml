@@ -324,6 +324,9 @@ other = "{name} selected, {count} connections"
 [graph_open]
 other = "Read it"
 
+[graph_open_in]
+other = "Read it ({language})"
+
 [graph_clear]
 other = "Clear"
 

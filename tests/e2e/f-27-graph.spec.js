@@ -327,6 +327,41 @@ test("F-27: the Japanese page uses the Japanese labels", async ({ page }) => {
   await expect(topic.locator(".graph-subjects")).toContainText("目次");
 });
 
+// The data's posts are in the default language (English here)
+test("F-27: another language's page uses the translations there are", async ({
+  page,
+}) => {
+  await open(page, "/ja/page/graph/");
+  const p = panel(page);
+  const pickJa = async (text) => {
+    await page.getByRole("searchbox").fill(text);
+    await page.keyboard.press("Enter");
+    await expect(p.getByRole("heading", { level: 2 })).toBeFocused();
+  };
+
+  const translated = page.locator('a[href="/ja/posts/p-01-sample-1/"]');
+  await expect(translated).toHaveCount(1);
+  const title = (await translated.textContent()).trim();
+  await expect(translated).not.toHaveAttribute("lang");
+  await pickJa(title);
+  await expect(
+    p.getByRole("link", { name: "読む", exact: true }),
+  ).toHaveAttribute("href", "/ja/posts/p-01-sample-1/");
+
+  // One that is not translated keeps its title and link, and says so
+  const own = page.locator('.graph-posts a[href="/posts/p-03-with-toc/"]');
+  await expect(own).toHaveAttribute("lang", "en");
+  await expect(own).toHaveAttribute("hreflang", "en");
+  await pickJa("With TOC");
+  await expect(p.getByText("Post With TOC", { exact: true })).toHaveAttribute(
+    "lang",
+    "en",
+  );
+  const link = p.getByRole("link", { name: "読む（English）" });
+  await expect(link).toHaveAttribute("href", "/posts/p-03-with-toc/");
+  await expect(link).toHaveAttribute("hreflang", "en");
+});
+
 test.describe("when the data cannot be loaded", () => {
   test.use({ allowedConsoleErrors: [/Failed to load resource/] });
 

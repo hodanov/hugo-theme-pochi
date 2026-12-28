@@ -19,9 +19,10 @@
 {{ else }}
   {{ $data := $graph | jsonify | resources.FromString (printf "graph/map.%s.json" site.Language.Lang) | fingerprint }}
   {{ $strings := dict }}
-  {{ range slice "failed" "search_none" "search_count" "selected" "open" "clear" "topic" "bridge" "path_from" "path_pick" "path_title" "path_none" "path_found" "kind_post" "kind_short" "kind_entity" "type_tech" "type_concept" "type_project" "type_place" "type_thing" "period" "years" }}
+  {{ range slice "failed" "search_none" "search_count" "selected" "open" "open_in" "clear" "topic" "bridge" "path_from" "path_pick" "path_title" "path_none" "path_found" "kind_post" "kind_short" "kind_entity" "type_tech" "type_concept" "type_project" "type_place" "type_thing" "period" "years" }}
     {{ $strings = merge $strings (dict . (T (printf "graph_%s" .))) }}
   {{ end }}
+  {{ $strings = merge $strings (dict "open_in" (replace $strings.open_in "{language}" $graph.langName)) }}
   {{ range $type := slice "about" "mentions" "continues" "revisits" "links" "broader" "similar" "other" }}
     {{ range slice "out" "in" }}
       {{ $key := printf "%s_%s" . $type }}
@@ -164,7 +165,11 @@
               <ul class="graph-posts">
                 {{ range . }}
                   <li>
-                    <a href="{{ .url }}">{{ .label }}</a>
+                    <a
+                      href="{{ .url }}"
+                      {{ with .lang }}lang="{{ . }}" hreflang="{{ . }}"{{ end }}
+                      >{{ .label }}</a
+                    >
                     <time datetime="{{ .date }}">{{ .date }}</time>
                   </li>
                 {{ end }}

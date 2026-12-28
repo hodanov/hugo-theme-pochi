@@ -207,6 +207,7 @@ Without the data the page says that the graph is not available yet (`graph_unava
 ```
 
 - `kind` is `post`, `short` or `entity` (what posts are about); an entity's `type` is `tech`, `concept`, `project`, `place` or `thing`. `en` and `summaryEn` are optional: English pages use them where they are given.
+- The posts are the default language's. On another language's page (a translation of the page, `index.<lang>.md`) a post that is translated has its translation's title and link; one that is not keeps its own, marked with its language (`lang`, and "Read it (日本語)" on the link).
 - `x` and `y` are the places on the map, in any unit; `rank` (about 1 on average) sets a point's size and which names show first. The 8 posts with the highest `betweenness` are marked as bridges between topics. Communities under 3 points get no name on the map.
 - `freshness` is optional and says how recent things are, apart from how big they are. A node's is from 1 (current) to 0 (long ago): its color fades toward `--pochi-graph-old`. A community's is any number: the list shows the highest first (without it, the order given). How to count it is the site's choice. The years beside a topic and a subject come from the posts' `date`.
 - An edge's `type` is `about`, `mentions`, `continues`, `revisits`, `links`, `broader` or `similar`; another one is shown as "Connected". It points from the newer post to the older one, from a post to an entity, and from an entity to a broader one. `similar` is drawn dotted and can be turned off.
