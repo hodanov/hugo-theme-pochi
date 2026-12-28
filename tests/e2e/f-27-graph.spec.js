@@ -25,6 +25,12 @@ async function pick(page, text) {
   await expect(panel(page).getByRole("heading", { level: 2 })).toBeFocused();
 }
 
+// A topic of the list by its name: the order is by freshness
+const topicNamed = (page, name) =>
+  page.locator(".graph-topic").filter({
+    has: page.getByRole("heading", { level: 3, name, exact: true }),
+  });
+
 // What is drawn: how many pixels are not transparent
 const drawn = (page) =>
   page.locator(".graph-stage canvas").evaluate((c) => {
@@ -57,10 +63,32 @@ test("F-27: the topics list every node, with links to the posts", async ({
   await expect(page.locator(".graph-posts a, .graph-subjects li")).toHaveCount(
     22,
   );
-  await topics.first().locator("summary").click();
+  const topic = topicNamed(page, "Headings and contents");
+  await topic.locator("summary").click();
   await expect(
-    topics.first().getByRole("link", { name: "Post With TOC" }),
+    topic.getByRole("link", { name: "Post With TOC" }),
   ).toHaveAttribute("href", "/posts/p-03-with-toc/");
+});
+
+test("F-27: topics come with the ones written about lately first, dated", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(page.locator(".graph-topic h3")).toHaveText([
+    "Paging",
+    "Headings and contents",
+    "Parts of a post",
+    "Shorts",
+  ]);
+  await expect(
+    topicNamed(page, "Headings and contents").locator(".graph-period"),
+  ).toHaveText("Posts: 5 · 2023–2024");
+  await expect(topicNamed(page, "Shorts").locator(".graph-period")).toHaveText(
+    "Posts: 2 · 2026",
+  );
+  // A subject says it too, in the panel
+  await pick(page, "hugo");
+  await expect(panel(page).locator(".graph-meta")).toContainText(/Posts: \d/);
 });
 
 test("F-27: finding a point shows what it connects to, by kind", async ({
@@ -102,7 +130,7 @@ test("F-27: the keyboard moves along the connections, and Esc clears", async ({
   await expect(heading).toHaveText("Table of contents");
   await expect(heading).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(p.locator(".graph-help")).toBeVisible();
+  await expect(p).toBeHidden();
   await expect(page.getByRole("searchbox")).toBeFocused();
 });
 
@@ -116,7 +144,7 @@ test("F-27: a search with no match says so", async ({ page }) => {
     "Nothing found",
   );
   await page.keyboard.press("Enter");
-  await expect(panel(page).locator(".graph-help")).toBeVisible();
+  await expect(panel(page)).toBeHidden();
 });
 
 test("F-27: the way between two points is listed step by step", async ({
@@ -158,20 +186,82 @@ test("F-27: without the similar lines, they are not connections", async ({
   await expect(similar).toHaveCount(0);
 });
 
+// The middle of what the head, the panel and the legend leave of the map at
+// 1280px: where a point that was found is brought to
+async function middle(page) {
+  const box = (selector) => page.locator(selector).boundingBox();
+  const [stage, head, side, under] = await Promise.all(
+    [".graph-stage", ".graph-head", ".graph-panel", ".graph-under"].map(box),
+  );
+  // No room for a map beside the head: the point goes under it
+  const beside = side.x - head.x - head.width >= 480;
+  const left = beside ? head.x + head.width : stage.x;
+  const top = beside ? stage.y : head.y + head.height;
+  return [(left + side.x) / 2, (top + under.y) / 2];
+}
+
+test("F-27: the map fills the window, with the rest over it", async ({
+  page,
+}) => {
+  await open(page);
+  const size = page.viewportSize();
+  const stage = await page.locator(".graph-stage").boundingBox();
+  expect(stage.x).toBe(0);
+  expect(stage.width).toBe(size.width);
+  expect(Math.round(stage.y + stage.height)).toBe(size.height);
+  // Nothing is selected: no panel over the map
+  await expect(panel(page)).toBeHidden();
+});
+
+test("F-27: a point under the panel that opens for it moves out", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  await pick(page, "Lightbox");
+  const box = async (selector) => page.locator(selector).boundingBox();
+  // Found: in the middle of the map above the panel, and on the screen
+  let stage = await box(".graph-stage");
+  let side = await box(".graph-panel");
+  expect(side.height).toBeLessThan(stage.height * 0.6);
+  expect(side.y + side.height).toBeLessThanOrEqual(stage.y + stage.height);
+  const x = stage.width / 2;
+  let y = (stage.y + side.y) / 2;
+  await page.keyboard.press("Escape");
+  // Drag it down to where the panel will be, and select it there
+  await page.locator(".graph-stage").evaluate((s) => {
+    s.scrollIntoView({ block: "end", behavior: "instant" });
+  });
+  const moved = await box(".graph-stage");
+  y += moved.y - stage.y;
+  const down = moved.y + moved.height - 60;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, down, { steps: 4 });
+  await page.mouse.up();
+  await page.mouse.click(x, down);
+  const heading = panel(page).getByRole("heading", { level: 2 });
+  await expect(heading).toHaveText("Lightbox Test");
+  // A click where it is now, above the panel, keeps it; the map is not
+  // selected through the panel
+  stage = await box(".graph-stage");
+  side = await box(".graph-panel");
+  await page.keyboard.press("Escape");
+  await expect(heading).toHaveCount(0);
+  await page.mouse.click(x, (stage.y + side.y) / 2);
+  await expect(heading).toHaveText("Lightbox Test");
+});
+
 test("F-27: a click on a point selects it, a drag moves the map", async ({
   page,
 }) => {
   // Without the animation the view is in place at once
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
-  await page.locator(".graph-stage").scrollIntoViewIfNeeded();
   await pick(page, "Lightbox");
-  // The point found is brought to the middle of the stage. Esc moves focus,
-  // and with it the page: measure after that.
+  const at = await middle(page);
   await page.keyboard.press("Escape");
-  await page.locator(".graph-stage").scrollIntoViewIfNeeded();
-  const box = await page.locator(".graph-stage canvas").boundingBox();
-  const at = [box.x + box.width / 2, box.y + box.height / 2];
   await page.mouse.click(...at);
   const heading = panel(page).getByRole("heading", { level: 2 });
   await expect(heading).toHaveText("Lightbox Test");
@@ -190,7 +280,7 @@ test("F-27: a click on a point selects it, a drag moves the map", async ({
 
 test("F-27: a topic is shown on the map from the list", async ({ page }) => {
   await open(page);
-  const topic = page.locator(".graph-topic").nth(1);
+  const topic = topicNamed(page, "Paging");
   await topic.locator("summary").click();
   await topic.getByRole("button", { name: "Show on the map: Paging" }).click();
   const heading = panel(page).getByRole("heading", { level: 2 });
@@ -231,10 +321,10 @@ test("F-27: its script and styles are loaded on this page only", async ({
 
 test("F-27: the Japanese page uses the Japanese labels", async ({ page }) => {
   await open(page, "/ja/page/graph/");
-  await expect(page.locator(".graph-topic h3").first()).toHaveText(
-    "目次と見出し",
-  );
-  await expect(page.locator(".graph-subjects").first()).toContainText("目次");
+  const topic = page.locator(".graph-topic").nth(1);
+  await expect(topic.locator("h3")).toHaveText("目次と見出し");
+  await expect(topic.locator(".graph-period")).toHaveText("5本・2023〜2024年");
+  await expect(topic.locator(".graph-subjects")).toContainText("目次");
 });
 
 test.describe("when the data cannot be loaded", () => {
@@ -255,7 +345,8 @@ test.describe("without JavaScript", () => {
 
   test("F-27: the map is not shown, the list is", async ({ page }) => {
     await page.goto(PAGE);
-    await expect(page.locator(".graph-app")).toBeHidden();
+    await expect(page.locator(".graph-stage")).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator(".graph noscript p")).toBeVisible();
     await expect(page.locator(".graph-topic").first()).toBeVisible();
   });

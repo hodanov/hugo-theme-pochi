@@ -1,7 +1,7 @@
 // The knowledge graph's map (molecules/graph.html), loaded on that page only.
 // The points come with their places (the site computes them), so nothing is
 // simulated here: this draws them on a canvas, moves the view, and shows what
-// a point connects to in the panel below. The canvas is only for the eyes;
+// a point connects to in the panel over it. The canvas is only for the eyes;
 // everything it does can be done with the search field, the buttons and the
 // panel, and the text of the graph is in the page's list.
 (function () {
@@ -17,6 +17,8 @@
   const MAX_RESULTS = 8;
   const MAX_ZOOM = 6; // screen pixels per unit of the map
   const BRIDGES = 8; // how many posts are marked as bridges
+  const SHADES = 4; // steps of color from a topic left alone to a current one
+  const MIN_ROOM = 480; // the least width for the map beside the head
   const FLOW_MS = 3000; // the way's moving dashes stop by themselves
 
   // What a step along a line costs when looking for a way: the surer the
@@ -88,12 +90,13 @@
     const canvas = stage.querySelector("canvas");
     const ctx = canvas.getContext("2d");
     const panel = find("panel");
+    const head = find("head");
+    const under = find("under");
     const status = find("status");
     const form = find("search");
     const field = form.querySelector("input");
     const results = find("results");
     const similar = find("similar");
-    const help = panel.firstElementChild;
 
     let nodes = [];
     let edges = [];
@@ -150,6 +153,8 @@
               ? 2.4
               : 2.4 + 1.6 * Math.sqrt(n.rank);
         n.links = links[i].length;
+        // Without freshness in the data everything is drawn as current
+        n.shade = Math.round(("fresh" in n ? n.fresh : 1) * SHADES);
       });
       byRank = nodes
         .map(function (_, i) {
@@ -243,9 +248,25 @@
         probe.style.color = "var(--pochi-graph-" + name + ")";
         return getComputedStyle(probe).color;
       };
+      // A point's color, from what is not written about lately to what is.
+      // Forced colors have no shades.
+      const shades = function (name) {
+        const all = [];
+        for (let i = 0; i <= SHADES; i++) {
+          const own = forcedColors.matches ? 100 : (i / SHADES) * 100;
+          probe.style.color =
+            "color-mix(in oklab, var(--pochi-graph-" +
+            name +
+            ") " +
+            own +
+            "%, var(--pochi-graph-old))";
+          all.push(getComputedStyle(probe).color);
+        }
+        return all;
+      };
       colors = {
         bg: read("bg"),
-        entity: read("entity"),
+        entity: shades("entity"),
         edge: read("edge"),
         strong: read("edge-strong"),
         way: read("path"),
@@ -256,7 +277,7 @@
         posts: [],
       };
       for (let i = 1; i <= POST_COLORS; i++) {
-        colors.posts.push(read("post-" + i));
+        colors.posts.push(shades("post-" + i));
       }
       probe.remove();
     }
@@ -385,18 +406,19 @@
       const y = n.y * view.k + view.y;
       const r = radius(n);
       if (x < -40 || y < -40 || x > width + 40 || y > height + 40) return;
-      const color =
+      const own =
         n.kind === "entity"
           ? colors.entity
           : colors.posts[Math.abs(n.topic) % POST_COLORS];
       ctx.globalAlpha = faded ? 0.18 : 1;
-      if (!faded && n.rank > 1) {
+      // What is big and current glows
+      if (!faded && n.rank > 1 && n.shade > SHADES / 2) {
         shape(n, x, y, r * 2.1);
         ctx.fillStyle = colors.glow;
         ctx.fill();
       }
       shape(n, x, y, r);
-      ctx.fillStyle = color;
+      ctx.fillStyle = own[n.shade];
       ctx.fill();
       // A rim of the background keeps touching points apart
       ctx.strokeStyle = colors.bg;
@@ -412,7 +434,7 @@
     }
 
     function drawLabels(focus) {
-      // Room kept for the HUD and the zoom buttons over the canvas
+      // Room kept for what lies over the canvas
       const taken = covers.slice();
       const place = function (text, x, y, size, color, must, bold) {
         ctx.font = (bold ? "700 " : "") + size + "px " + colors.font;
@@ -541,8 +563,50 @@
       invalidate();
     }
 
-    // The view that shows all of these points
-    function viewOf(list) {
+    // Where a child of .graph-view lies on the canvas
+    function boxOf(cover) {
+      const base = stage.getBoundingClientRect();
+      const box = cover.getBoundingClientRect();
+      return [
+        box.left - base.left,
+        box.top - base.top,
+        box.right - base.left,
+        box.bottom - base.top,
+      ];
+    }
+
+    function findCovers() {
+      covers = Array.from(root.querySelectorAll("[data-pochi-graph-cover]"))
+        .concat(panel.hidden ? [] : panel)
+        .map(boxOf);
+    }
+
+    // The part of the canvas that what lies over it leaves free, as [left,
+    // top, right, bottom]. On a narrow screen the head and the legend are
+    // not over it, and the panel is at its bottom.
+    function room() {
+      const free = [0, 0, width, height];
+      const above = boxOf(head);
+      const below = boxOf(under);
+      if (!panel.hidden) {
+        const box = boxOf(panel);
+        if (box[0] > width / 3) free[2] = box[0];
+        else free[3] = Math.max(80, box[1]);
+      }
+      if (above[3] > 0) {
+        // Beside the head when there is room for a map, else under it
+        if (free[2] - above[2] >= MIN_ROOM) free[0] = above[2];
+        else free[1] = above[3];
+      }
+      free[3] = Math.min(free[3], below[1]);
+      return free;
+    }
+
+    // The view that shows all of these points in this much room
+    function viewOf(list, space) {
+      const [left, top, right, bottom] = space;
+      const wide = right - left;
+      const high = bottom - top;
       const xs = list.map(function (n) {
         return n.x;
       });
@@ -560,16 +624,16 @@
       };
       const [x0, x1] = span(xs);
       const [y0, y1] = span(ys);
-      const pad = Math.min(48, width / 8);
+      const pad = Math.min(48, wide / 8, high / 8);
       const k = Math.min(
-        (width - pad * 2) / Math.max(1, x1 - x0),
-        (height - pad * 2) / Math.max(1, y1 - y0),
+        (wide - pad * 2) / Math.max(1, x1 - x0),
+        (high - pad * 2) / Math.max(1, y1 - y0),
         MAX_ZOOM / 2,
       );
       return {
         k: k,
-        x: width / 2 - ((x0 + x1) / 2) * k,
-        y: height / 2 - ((y0 + y1) / 2) * k,
+        x: (left + right) / 2 - ((x0 + x1) / 2) * k,
+        y: (top + bottom) / 2 - ((y0 + y1) / 2) * k,
       };
     }
 
@@ -582,16 +646,44 @@
       };
     }
 
-    function centerOn(i) {
+    function centerOn(i, k) {
       const n = nodes[i];
-      const k = Math.max(view.k, Math.min(fitScale * 3, MAX_ZOOM));
+      const space = room();
       moved = true;
-      moveTo({ k: k, x: width / 2 - n.x * k, y: height / 2 - n.y * k });
+      moveTo({
+        k: k,
+        x: (space[0] + space[2]) / 2 - n.x * k,
+        y: (space[1] + space[3]) / 2 - n.y * k,
+      });
+    }
+
+    // A point picked on the map stays where it is, unless the panel that
+    // opened for it covers it
+    function uncover(i) {
+      const n = nodes[i];
+      const x = n.x * view.k + view.x;
+      const y = n.y * view.k + view.y;
+      const box = boxOf(panel);
+      if (
+        x > box[0] - 16 &&
+        x < box[2] + 16 &&
+        y > box[1] - 16 &&
+        y < box[3] + 16
+      ) {
+        centerOn(i, view.k);
+      }
     }
 
     function fit(list) {
       moved = list !== nodes;
-      moveTo(viewOf(list));
+      // The whole map may run under the head and the legend: it is mostly in
+      // the middle, and is biggest so
+      moveTo(
+        viewOf(
+          list,
+          list === nodes && panel.hidden ? [0, 0, width, height] : room(),
+        ),
+      );
     }
 
     function resize() {
@@ -600,21 +692,10 @@
       height = stage.clientHeight;
       if (!width || !height) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
-      covers = Array.from(stage.children)
-        .filter(function (child) {
-          return child !== canvas;
-        })
-        .map(function (child) {
-          return [
-            child.offsetLeft,
-            child.offsetTop,
-            child.offsetLeft + child.offsetWidth,
-            child.offsetTop + child.offsetHeight,
-          ];
-        });
+      findCovers();
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      const whole = viewOf(nodes);
+      const whole = viewOf(nodes, [0, 0, width, height]);
       fitScale = whole.k;
       if (moved) {
         view.x += (width - before.width) / 2;
@@ -661,7 +742,9 @@
         heading,
         ...about.concat(actions, rest).filter(Boolean),
       );
+      panel.hidden = false;
       panel.scrollTop = 0;
+      findCovers();
       if (focus) heading.focus();
       return actions;
     }
@@ -685,8 +768,12 @@
         })
         .map(function (key) {
           const id = "graph-group-" + key;
+          // The newest post first; what has no date by how much it matters
           const members = Array.from(groups.get(key)).sort(function (a, b) {
-            return nodes[b].rank - nodes[a].rank;
+            const dates = [nodes[b].date || "", nodes[a].date || ""];
+            return (
+              dates[0].localeCompare(dates[1]) || nodes[b].rank - nodes[a].rank
+            );
           });
           return el("div", { class: "graph-group" }, [
             el("h3", { id: id }, [t(key)]),
@@ -701,12 +788,30 @@
         });
     }
 
+    // How many posts name a subject, and from when to when
+    function periodOf(i) {
+      const years = new Map();
+      links[i].forEach(function (link) {
+        const date = nodes[link.to].date;
+        if (date && link.dir === "in") years.set(link.to, date.slice(0, 4));
+      });
+      const all = Array.from(years.values()).sort();
+      if (all.length === 0) return "";
+      const from = all[0];
+      const to = all[all.length - 1];
+      return t("period", {
+        count: all.length,
+        years: from === to ? from : t("years", { from: from, to: to }),
+      });
+    }
+
     function showNode(i, focus) {
       const n = nodes[i];
       const topic = topicOf(n);
       const meta = el("p", { class: "graph-meta" }, [
         el("span", {}, [kindOf(n)]),
         n.date && el("time", { datetime: n.date }, [n.date]),
+        n.kind === "entity" && el("span", {}, [periodOf(i)]),
         el("span", { "aria-hidden": "true" }, [
           "X " + Math.round(n.x) + " / Y " + Math.round(n.y),
         ]),
@@ -821,7 +926,11 @@
           count: links[i].filter(shown).length,
         }),
       );
-      if (options.center) centerOn(i);
+      if (options.center) {
+        centerOn(i, Math.max(view.k, Math.min(fitScale * 3, MAX_ZOOM)));
+      } else {
+        uncover(i);
+      }
       invalidate();
     }
 
@@ -836,7 +945,10 @@
       state = { node: -1, topic: id, way: null };
       show(
         topic.label,
-        [topic.summary && el("p", {}, [topic.summary])],
+        [
+          topic.period && el("p", { class: "graph-meta" }, [topic.period]),
+          topic.summary && el("p", {}, [topic.summary]),
+        ],
         [
           el(
             "ul",
@@ -853,13 +965,15 @@
           return nodes[i];
         }),
       );
-      stage.scrollIntoView({ block: "center" });
+      stage.scrollIntoView({ block: "nearest" });
     }
 
     function clear(focus) {
       wayFrom = -1;
       state = { node: -1, topic: -1, way: null };
-      panel.replaceChildren(help);
+      panel.hidden = true;
+      panel.replaceChildren();
+      findCovers();
       say("");
       if (focus) field.focus();
       invalidate();
@@ -1069,7 +1183,7 @@
         if (!results.hidden) {
           field.value = "";
           search();
-        } else if (panel.firstElementChild !== help) {
+        } else if (!panel.hidden) {
           clear(root.contains(active));
         }
       });
@@ -1109,7 +1223,8 @@
       .catch(function (err) {
         if (abort.signal.aborted) return;
         console.warn("graph:", err);
-        help.textContent = t("failed");
+        panel.replaceChildren(el("p", {}, [t("failed")]));
+        panel.hidden = false;
       });
 
     return {

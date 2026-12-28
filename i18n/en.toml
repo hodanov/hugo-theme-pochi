@@ -270,9 +270,6 @@ other = "Asking needs JavaScript."
 
 # The knowledge graph (layouts/partials/molecules/graph.html, js/graph.js).
 # {name}, {count}, {from} and {to} are filled in by the script.
-[graph_map]
-other = "Map"
-
 [graph_topics]
 other = "Topics"
 
@@ -311,6 +308,9 @@ other = "Show the whole map"
 
 [graph_show_similar]
 other = "Show lines between similar posts"
+
+[graph_help_title]
+other = "How to use the map"
 
 [graph_help]
 other = "Select a point on the map, or find one above, to see what it connects to. Drag to move; pinch, or scroll with Ctrl or ⌘ held, to zoom. Esc clears the selection."
@@ -431,3 +431,13 @@ other = "Connection"
 
 [graph_legend_similar]
 other = "Similar posts"
+
+[graph_legend_old]
+other = "Not written about lately"
+
+# A topic's or a subject's posts, and from when to when
+[graph_period]
+other = "Posts: {count} · {years}"
+
+[graph_years]
+other = "{from}–{to}"

@@ -268,9 +268,6 @@ other = "この機能を使うには JavaScript が必要です。"
 
 # 知識グラフ（layouts/partials/molecules/graph.html、js/graph.js）。
 # {name}・{count}・{from}・{to} はスクリプトが埋める。
-[graph_map]
-other = "地図"
-
 [graph_topics]
 other = "トピックの一覧"
 
@@ -309,6 +306,9 @@ other = "全体を表示"
 
 [graph_show_similar]
 other = "内容が近い記事の線も表示"
+
+[graph_help_title]
+other = "地図の使い方"
 
 [graph_help]
 other = "地図の点を選ぶか、上の欄で探すと、つながりを表示します。ドラッグで移動、ピンチか、Ctrl（⌘）を押しながらのスクロールで拡大と縮小。Esc で選択を外します。"
@@ -429,3 +429,13 @@ other = "つながり"
 
 [graph_legend_similar]
 other = "内容が近い記事"
+
+[graph_legend_old]
+other = "最近書いていない話題"
+
+# A topic's or a subject's posts, and from when to when
+[graph_period]
+other = "{count}本・{years}年"
+
+[graph_years]
+other = "{from}〜{to}"

@@ -83,6 +83,7 @@
   --pochi-graph-post-4: light-dark(oklch(48% 0.12 265), oklch(76% 0.11 265));
   --pochi-graph-post-5: light-dark(oklch(52% 0.09 205), oklch(84% 0.1 205));
   --pochi-graph-post-6: light-dark(oklch(52% 0.11 125), oklch(85% 0.13 125));
+  --pochi-graph-old: light-dark(oklch(64% 0.02 200), oklch(48% 0.025 195));
   --pochi-graph-entity: light-dark(var(--pochi-pink-54), var(--pochi-pink-76));
   --pochi-graph-edge: light-dark(
     oklch(52% 0.085 181 / 0.22),
@@ -337,6 +338,7 @@
     --pochi-graph-post-4: oklch(48% 0.12 265);
     --pochi-graph-post-5: oklch(52% 0.09 205);
     --pochi-graph-post-6: oklch(52% 0.11 125);
+    --pochi-graph-old: oklch(64% 0.02 200);
     --pochi-graph-entity: var(--pochi-pink-54);
     --pochi-graph-edge: oklch(52% 0.085 181 / 0.22);
     --pochi-graph-edge-strong: var(--pochi-teal-52);

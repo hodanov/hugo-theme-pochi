@@ -1,20 +1,62 @@
 /* The knowledge graph (molecules/graph.html, js/graph.js): a map seen through
    a HUD in dark, a blueprint in light. Its colors are --pochi-graph-* in
-   tokens.css; graph.js reads them for the canvas. */
-.graph {
-  margin-block-start: 1.5rem;
+   tokens.css; graph.js reads them for the canvas.
+
+   The map is the page. From 1024px it fills the window under the nav bar and
+   everything else lies over it; a narrower screen has the title and the
+   search field above it, where a finger can scroll the page, and the panel
+   comes up from the bottom of the map. */
+.graph-view {
+  --graph-inset: 1rem;
+
+  position: relative;
+  display: grid;
+  background-color: var(--pochi-graph-bg);
+  background-image:
+    linear-gradient(var(--pochi-graph-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pochi-graph-grid) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+}
+
+.graph-head {
+  z-index: var(--pochi-z-content);
+  padding: 1rem var(--graph-inset);
+}
+
+/* The title is a caption of the map, not the heading of an article */
+.graph-lead h1 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--pochi-step-2);
+}
+
+.graph-lead p {
+  margin-block: 0.25rem 0;
+  font-size: var(--pochi-step--1);
+}
+
+/* What lies over the map: its background, nearly opaque so that the text on
+   it reads whatever is under it */
+.graph-search .form-control,
+.graph-search .btn-action,
+.graph-results,
+.graph-panel {
+  border: 1px solid var(--pochi-graph-edge-strong);
+  border-radius: var(--pochi-radius-lg);
+  background: color-mix(in srgb, var(--pochi-graph-bg) 90%, transparent);
+  backdrop-filter: blur(8px);
 }
 
 .graph-search {
   position: relative;
-  max-inline-size: 30rem;
-  margin-block-end: 1rem;
+  margin-block-start: 0.75rem;
 }
 
 .graph-search label {
   display: block;
   margin-block-end: 0.25rem;
-  font-weight: 700;
+  font-size: var(--pochi-step--1);
 }
 
 .graph-search-row {
@@ -38,26 +80,36 @@
   inset-inline: 0;
   margin: 0.25rem 0 0;
   padding: 0.25rem 0.75rem;
-  border: 1px solid var(--pochi-border-control);
-  border-radius: var(--pochi-radius-md);
-  background: var(--pochi-card);
   box-shadow: var(--pochi-shadow-dropdown);
   list-style: none;
 }
 
-/* The map keeps its height from the start, so nothing jumps when it loads.
-   On a phone it leaves room beside it for a finger to scroll the page. */
+.graph-help {
+  margin-block-start: 0.25rem;
+  font-size: var(--pochi-step--1);
+}
+
+.graph-help summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--pochi-target-min);
+  color: var(--pochi-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.graph-help p {
+  margin: 0;
+}
+
+/* The map keeps its height from the start, so nothing jumps when it loads */
 .graph-stage {
   position: relative;
-  block-size: clamp(20rem, 62svh, 40rem);
+  grid-area: 2 / 1;
+  min-inline-size: 0;
+  block-size: max(20rem, 64svh);
   overflow: hidden;
-  border: 1px solid var(--pochi-border);
-  border-radius: var(--pochi-radius-md);
-  background-color: var(--pochi-graph-bg);
-  background-image:
-    linear-gradient(var(--pochi-graph-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--pochi-graph-grid) 1px, transparent 1px);
-  background-size: 2rem 2rem;
   font-family: var(--pochi-font-mono);
 }
 
@@ -74,24 +126,10 @@
   cursor: grabbing;
 }
 
-.graph-hud {
-  position: absolute;
-  inset-block-start: 0.75rem;
-  inset-inline-start: 0.75rem;
-  margin: 0;
-  padding: 0.125rem 0.5rem;
-  background: var(--pochi-graph-bg);
-  border-inline-start: 2px solid var(--pochi-graph-edge-strong);
-  color: var(--pochi-graph-label);
-  font-size: var(--pochi-step--2);
-  letter-spacing: 0.05em;
-  pointer-events: none;
-}
-
 .graph-zoom {
   position: absolute;
   inset-block-end: 0.75rem;
-  inset-inline-end: 0.75rem;
+  inset-inline-end: var(--graph-inset);
   display: grid;
   gap: 0.25rem;
 }
@@ -118,13 +156,24 @@
 }
 
 .graph-under {
+  z-index: var(--pochi-z-content);
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
   align-items: center;
-  justify-content: space-between;
-  margin-block: 0.5rem 1.5rem;
+  padding: 0.5rem var(--graph-inset);
   font-size: var(--pochi-step--1);
+}
+
+.graph-hud {
+  flex-basis: 100%;
+  margin: 0;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 2px solid var(--pochi-graph-edge-strong);
+  color: var(--pochi-graph-label);
+  font-family: var(--pochi-font-mono);
+  font-size: var(--pochi-step--2);
+  letter-spacing: 0.05em;
 }
 
 .graph-legend {
@@ -163,6 +212,10 @@
   transform: scale(0.8) rotate(45deg);
 }
 
+.graph-legend li[data-key="old"]::before {
+  background: var(--pochi-graph-old);
+}
+
 .graph-legend li[data-key="line"]::before,
 .graph-legend li[data-key="similar"]::before {
   inline-size: 1.5rem;
@@ -190,51 +243,104 @@
   accent-color: var(--pochi-accent);
 }
 
-/* What is selected. It keeps a height of its own, so choosing a point does
-   not move the list below by much. */
+.graph-down {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--pochi-target-min);
+}
+
+/* What is selected: there only while something is. Over the bottom of the
+   map, whose point the script moves out from under it. */
 .graph-panel {
-  min-block-size: 12rem;
+  z-index: var(--pochi-z-content);
+  grid-area: 2 / 1;
+  align-self: end;
+  max-block-size: max(10rem, 34svh); /* not a share of the row: it would grow */
+  margin: 0.5rem;
   padding: 1rem 1.25rem;
-  border: 1px solid var(--pochi-border);
-  border-inline-start: 3px solid var(--pochi-accent);
-  border-radius: var(--pochi-radius-md);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.graph-panel[hidden] {
+  display: none;
 }
 
 .graph-panel > :first-child {
   margin-block-start: 0;
 }
 
-/* On a wide screen the panel sits beside the map, as tall as it, and scrolls
-   inside: what is selected and what it connects to are seen together */
-@media (width >= 1200px) {
-  .graph-app {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 22rem;
-    grid-template-areas:
-      "search search"
-      "stage panel"
-      "under under";
-    column-gap: 1rem;
+.graph-below {
+  padding-block: 1.5rem 3rem;
+}
+
+@media (width >= 1024px) {
+  .graph-view {
+    --graph-inset: 1.5rem;
+
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    block-size: max(32rem, calc(100svh - var(--pochi-nav-height)));
   }
 
-  .graph-search {
-    grid-area: search;
-    inline-size: 100%;
+  .graph-view > * {
+    grid-area: 1 / 1;
   }
 
   .graph-stage {
-    grid-area: stage;
+    block-size: 100%;
+  }
+
+  /* The map can be dragged between and beside what lies over it */
+  .graph-head,
+  .graph-under {
+    pointer-events: none;
+  }
+
+  .graph-head :is(a, form, details),
+  .graph-under :is(a, label) {
+    pointer-events: auto;
+  }
+
+  .graph-head {
+    align-self: start;
+    inline-size: 24rem;
+    padding-block-start: 1.25rem;
+  }
+
+  .graph-lead,
+  .graph-help[open] {
+    border-radius: var(--pochi-radius-lg);
+    background: color-mix(in srgb, var(--pochi-graph-bg) 80%, transparent);
   }
 
   .graph-under {
-    grid-area: under;
+    align-self: end;
+    margin-inline-end: calc(var(--pochi-target-min) + var(--graph-inset));
   }
 
   .graph-panel {
-    grid-area: panel;
-    block-size: 0;
-    min-block-size: 100%;
-    overflow-y: auto;
+    align-self: start;
+    justify-self: end;
+    inline-size: 22rem;
+    max-block-size: calc(100% - 2.5rem);
+    margin: 1.25rem var(--graph-inset);
+  }
+
+  /* The buttons and the legend step aside while the panel is there */
+  .graph-view:has(.graph-panel:not([hidden])) .graph-zoom {
+    inset-inline-end: calc(22rem + var(--graph-inset) * 2);
+  }
+
+  .graph-view:has(.graph-panel:not([hidden])) .graph-under {
+    margin-inline-end: calc(
+      22rem + var(--pochi-target-min) + var(--graph-inset) * 2
+    );
+  }
+}
+
+@media (width < 1024px) {
+  .graph-view:has(.graph-panel:not([hidden])) .graph-zoom {
+    inset-block: 0.5rem auto;
   }
 }
 
@@ -400,7 +506,8 @@
   font-size: var(--pochi-step-0);
 }
 
-.graph-count {
+.graph-period {
+  flex: none;
   margin-inline-start: auto;
   color: var(--pochi-text-muted);
   font-family: var(--pochi-font-mono);
@@ -433,15 +540,27 @@
   white-space: nowrap;
 }
 
-/* Nothing here works without the script; the list below does */
+/* Without the script only the title and the list below are of use */
 @media (scripting: none) {
-  .graph-app {
+  .graph-stage,
+  .graph-search,
+  .graph-help,
+  .graph-under {
     display: none;
+  }
+
+  .graph-view {
+    block-size: auto;
   }
 }
 
 /* Forced colors: system colors for the canvas too, and no glow or grid */
 @media (forced-colors: active) {
+  /* No shades: the years in the list and the panel say it */
+  .graph-legend li[data-key="old"] {
+    display: none;
+  }
+
   .graph {
     --pochi-graph-bg: Canvas;
     --pochi-graph-post-1: CanvasText;
@@ -450,6 +569,7 @@
     --pochi-graph-post-4: CanvasText;
     --pochi-graph-post-5: CanvasText;
     --pochi-graph-post-6: CanvasText;
+    --pochi-graph-old: CanvasText;
     --pochi-graph-entity: LinkText;
     --pochi-graph-edge: GrayText;
     --pochi-graph-edge-strong: Highlight;

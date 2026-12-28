@@ -293,6 +293,13 @@
       "use": "グラフの地図の記事の点（トピックごとの色）"
     },
     {
+      "id": "graph-old-on-graph",
+      "fg": "--pochi-graph-old",
+      "bg": "--pochi-graph-bg",
+      "min": 3,
+      "use": "最近書いていない話題の点が近づく色"
+    },
+    {
       "id": "graph-entity-on-graph",
       "fg": "--pochi-graph-entity",
       "bg": "--pochi-graph-bg",
@@ -326,6 +333,27 @@
       "bg": "--pochi-graph-bg",
       "min": 4.5,
       "use": "地図のトピックの名前"
+    },
+    {
+      "id": "text-on-graph",
+      "fg": "--pochi-text",
+      "bg": "--pochi-graph-bg",
+      "min": 4.5,
+      "use": "地図に重ねた見出し、説明、パネルの文字"
+    },
+    {
+      "id": "text-muted-on-graph",
+      "fg": "--pochi-text-muted",
+      "bg": "--pochi-graph-bg",
+      "min": 4.5,
+      "use": "地図に重ねた凡例とパネルの補足"
+    },
+    {
+      "id": "link-on-graph",
+      "fg": "--pochi-link",
+      "bg": "--pochi-graph-bg",
+      "min": 4.5,
+      "use": "パネルの点の名前"
     }
   ]
 }

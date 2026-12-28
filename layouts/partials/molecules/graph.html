@@ -10,11 +10,16 @@
 */}}
 {{ $graph := partial "helpers/graph_data.html" . }}
 {{ if not $graph.nodes }}
-  <p>{{ T "graph_unavailable" }}</p>
+  {{ partial "molecules/breadcrumbs.html" . }}
+  <div class="l-container graph-below">
+    <h1>{{ .Title }}</h1>
+    {{ partial "atoms/content.html" . }}
+    <p>{{ T "graph_unavailable" }}</p>
+  </div>
 {{ else }}
   {{ $data := $graph | jsonify | resources.FromString (printf "graph/map.%s.json" site.Language.Lang) | fingerprint }}
   {{ $strings := dict }}
-  {{ range slice "failed" "search_none" "search_count" "help" "selected" "open" "clear" "topic" "bridge" "path_from" "path_pick" "path_title" "path_none" "path_found" "kind_post" "kind_short" "kind_entity" "type_tech" "type_concept" "type_project" "type_place" "type_thing" }}
+  {{ range slice "failed" "search_none" "search_count" "selected" "open" "clear" "topic" "bridge" "path_from" "path_pick" "path_title" "path_none" "path_found" "kind_post" "kind_short" "kind_entity" "type_tech" "type_concept" "type_project" "type_place" "type_thing" "period" "years" }}
     {{ $strings = merge $strings (dict . (T (printf "graph_%s" .))) }}
   {{ end }}
   {{ range $type := slice "about" "mentions" "continues" "revisits" "links" "broader" "similar" "other" }}
@@ -28,39 +33,41 @@
     <script type="application/json" data-pochi-graph-config>
       {{ $config | jsonify | safeJS }}
     </script>
-    <section class="graph-app" aria-label="{{ T "graph_map" }}">
-      <form class="graph-search" data-pochi-graph-search>
-        <label for="graph-q">{{ T "graph_search" }}</label>
-        <div class="graph-search-row">
-          <input
-            type="search"
-            id="graph-q"
-            class="form-control"
-            autocomplete="off"
-            enterkeyhint="search"
-          />
-          <button type="submit" class="btn btn-action">
-            {{ T "graph_search_submit" }}
-          </button>
+    <section class="graph-view" aria-labelledby="graph-title">
+      <div class="graph-head" data-pochi-graph-head>
+        <div class="graph-lead" data-pochi-graph-cover>
+          <h1 id="graph-title">{{ .Title }}</h1>
+          {{ partial "atoms/content.html" . }}
         </div>
-        <ul
-          class="graph-results"
-          aria-label="{{ T "graph_search_results" }}"
-          data-pochi-graph-results
-          hidden
-        ></ul>
-      </form>
+        <form class="graph-search" data-pochi-graph-search>
+          <label for="graph-q">{{ T "graph_search" }}</label>
+          <div class="graph-search-row" data-pochi-graph-cover>
+            <input
+              type="search"
+              id="graph-q"
+              class="form-control"
+              autocomplete="off"
+              enterkeyhint="search"
+            />
+            <button type="submit" class="btn btn-action">
+              {{ T "graph_search_submit" }}
+            </button>
+          </div>
+          <ul
+            class="graph-results"
+            aria-label="{{ T "graph_search_results" }}"
+            data-pochi-graph-results
+            hidden
+          ></ul>
+        </form>
+        <details class="graph-help">
+          <summary>{{ T "graph_help_title" }}</summary>
+          <p>{{ T "graph_help" }}</p>
+        </details>
+      </div>
       <div class="graph-stage" data-pochi-graph-stage>
         <canvas aria-hidden="true"></canvas>
-        <p class="graph-hud">
-          NODE
-          {{ len $graph.nodes | lang.FormatNumber 0 }}
-          · EDGE
-          {{ len $graph.edges | lang.FormatNumber 0 }}
-          · TOPIC
-          {{ len $graph.topics | lang.FormatNumber 0 }}
-        </p>
-        <div class="graph-zoom">
+        <div class="graph-zoom" data-pochi-graph-cover>
           <button
             type="button"
             aria-label="{{ T "graph_zoom_in" }}"
@@ -84,11 +91,22 @@
           </button>
         </div>
       </div>
-      <div class="graph-under">
+      <div class="graph-under" data-pochi-graph-under data-pochi-graph-cover>
+        <p class="graph-hud">
+          NODE
+          {{ len $graph.nodes | lang.FormatNumber 0 }}
+          · EDGE
+          {{ len $graph.edges | lang.FormatNumber 0 }}
+          · TOPIC
+          {{ len $graph.topics | lang.FormatNumber 0 }}
+        </p>
         <ul class="graph-legend" aria-label="{{ T "graph_legend" }}">
           <li data-key="post">{{ T "graph_kind_post" }}</li>
           <li data-key="short">{{ T "graph_kind_short" }}</li>
           <li data-key="entity">{{ T "graph_kind_entity" }}</li>
+          {{ if $graph.fresh }}
+            <li data-key="old">{{ T "graph_legend_old" }}</li>
+          {{ end }}
           <li data-key="line">{{ T "graph_legend_line" }}</li>
           <li data-key="similar">{{ T "graph_legend_similar" }}</li>
         </ul>
@@ -96,58 +114,65 @@
           <input type="checkbox" checked data-pochi-graph-similar />
           {{ T "graph_show_similar" }}
         </label>
+        <a class="graph-down" href="#graph-topics-title"
+          >{{ T "graph_topics" }}<span aria-hidden="true">&nbsp;↓</span></a
+        >
       </div>
       <div
         class="graph-panel"
         role="group"
         aria-label="{{ T "graph_details" }}"
         data-pochi-graph-panel
-      >
-        <p class="graph-help">{{ T "graph_help" }}</p>
-      </div>
+        hidden
+      ></div>
       <p class="u-visually-hidden" role="status" data-pochi-graph-status></p>
     </section>
-    <noscript><p>{{ T "graph_needs_js" }}</p></noscript>
-    <section class="graph-topics" aria-labelledby="graph-topics-title">
-      <h2 id="graph-topics-title">{{ T "graph_topics" }}</h2>
-      {{ range $graph.topics }}
-        {{ $members := where $graph.nodes "topic" .id }}
-        {{ $subjects := sort (where $members "kind" "entity") "rank" "desc" }}
-        {{ $posts := sort (where $members "kind" "ne" "entity") "date" "desc" }}
-        <details class="graph-topic">
-          <summary>
-            <h3>{{ .label }}</h3>
-            <span class="graph-count">{{ .size }}</span>
-          </summary>
-          {{ with .summary }}<p>{{ . }}</p>{{ end }}
-          <button
-            type="button"
-            class="btn btn-action graph-topic-show"
-            data-pochi-graph-topic="{{ .id }}"
-            aria-label="{{ T "graph_topic_show" }}: {{ .label }}"
-            hidden
-          >
-            {{ T "graph_topic_show" }}
-          </button>
-          {{ with $subjects }}
-            <h4>{{ T "graph_kind_entity" }}</h4>
-            <ul class="graph-subjects">
-              {{ range . }}<li>{{ .label }}</li>{{ end }}
-            </ul>
-          {{ end }}
-          {{ with $posts }}
-            <h4>{{ T "graph_kind_post" }}</h4>
-            <ul class="graph-posts">
-              {{ range . }}
-                <li>
-                  <a href="{{ .url }}">{{ .label }}</a>
-                  <time datetime="{{ .date }}">{{ .date }}</time>
-                </li>
+    {{ partial "molecules/breadcrumbs.html" . }}
+    <div class="l-container graph-below">
+      <noscript><p>{{ T "graph_needs_js" }}</p></noscript>
+      <section class="graph-topics" aria-labelledby="graph-topics-title">
+        <h2 id="graph-topics-title">{{ T "graph_topics" }}</h2>
+        {{ range $graph.topics }}
+          {{ $members := where $graph.nodes "topic" .id }}
+          {{ $subjects := sort (where $members "kind" "entity") "rank" "desc" }}
+          {{ $posts := sort (where $members "kind" "ne" "entity") "date" "desc" }}
+          <details class="graph-topic">
+            <summary>
+              <h3>{{ .label }}</h3>
+              {{ with .period }}
+                <span class="graph-period">{{ . }}</span>
               {{ end }}
-            </ul>
-          {{ end }}
-        </details>
-      {{ end }}
-    </section>
+            </summary>
+            {{ with .summary }}<p>{{ . }}</p>{{ end }}
+            <button
+              type="button"
+              class="btn btn-action graph-topic-show"
+              data-pochi-graph-topic="{{ .id }}"
+              aria-label="{{ T "graph_topic_show" }}: {{ .label }}"
+              hidden
+            >
+              {{ T "graph_topic_show" }}
+            </button>
+            {{ with $subjects }}
+              <h4>{{ T "graph_kind_entity" }}</h4>
+              <ul class="graph-subjects">
+                {{ range . }}<li>{{ .label }}</li>{{ end }}
+              </ul>
+            {{ end }}
+            {{ with $posts }}
+              <h4>{{ T "graph_kind_post" }}</h4>
+              <ul class="graph-posts">
+                {{ range . }}
+                  <li>
+                    <a href="{{ .url }}">{{ .label }}</a>
+                    <time datetime="{{ .date }}">{{ .date }}</time>
+                  </li>
+                {{ end }}
+              </ul>
+            {{ end }}
+          </details>
+        {{ end }}
+      </section>
+    </div>
   </div>
 {{ end }}

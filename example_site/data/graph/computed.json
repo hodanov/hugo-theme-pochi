@@ -13,7 +13,8 @@
       "summary": "見出しから目次を作る記事のまとまり。",
       "summaryEn": "Posts on headings and the table of contents made from them.",
       "size": 7,
-      "top": ["e:hugo", "e:toc"]
+      "top": ["e:hugo", "e:toc"],
+      "freshness": 2.58
     },
     {
       "id": 1,
@@ -22,7 +23,8 @@
       "summary": "一覧をページに分ける記事のまとまり。",
       "summaryEn": "Posts that fill the paged lists.",
       "size": 6,
-      "top": ["e:pagination"]
+      "top": ["e:pagination"],
+      "freshness": 2.89
     },
     {
       "id": 2,
@@ -31,14 +33,16 @@
       "summary": "画像、コード、脚注など、本文の部品の記事。",
       "summaryEn": "Posts on images, code blocks and footnotes.",
       "size": 7,
-      "top": ["e:markdown", "e:pochi", "e:images"]
+      "top": ["e:markdown", "e:pochi", "e:images"],
+      "freshness": 2.21
     },
     {
       "id": 3,
       "label": "ショート",
       "en": "Shorts",
       "size": 2,
-      "top": []
+      "top": [],
+      "freshness": 2.0
     }
   ],
   "nodes": [
@@ -52,7 +56,8 @@
       "y": -60,
       "rank": 0.6,
       "community": 0,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.477
     },
     {
       "id": "d:p-01-sample-1",
@@ -64,7 +69,8 @@
       "y": 90,
       "rank": 0.8,
       "community": 0,
-      "betweenness": 0.05
+      "betweenness": 0.05,
+      "freshness": 0.503
     },
     {
       "id": "d:p-01-sample-2",
@@ -76,7 +82,8 @@
       "y": -130,
       "rank": 0.7,
       "community": 0,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.521
     },
     {
       "id": "d:p-03-with-toc",
@@ -88,7 +95,8 @@
       "y": 20,
       "rank": 1.4,
       "community": 0,
-      "betweenness": 0.42
+      "betweenness": 0.42,
+      "freshness": 0.533
     },
     {
       "id": "d:p-04-no-toc",
@@ -100,7 +108,8 @@
       "y": 190,
       "rank": 0.9,
       "community": 0,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.55
     },
     {
       "id": "d:p-06-pagination-1",
@@ -112,7 +121,8 @@
       "y": -200,
       "rank": 0.8,
       "community": 1,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.576
     },
     {
       "id": "d:p-06-pagination-2",
@@ -124,7 +134,8 @@
       "y": -120,
       "rank": 0.8,
       "community": 1,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.577
     },
     {
       "id": "d:p-06-pagination-3",
@@ -136,7 +147,8 @@
       "y": -210,
       "rank": 0.7,
       "community": 1,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.577
     },
     {
       "id": "d:p-06-pagination-4",
@@ -148,7 +160,8 @@
       "y": -310,
       "rank": 0.7,
       "community": 1,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.578
     },
     {
       "id": "d:p-06-pagination-5",
@@ -160,7 +173,8 @@
       "y": -90,
       "rank": 1.1,
       "community": 1,
-      "betweenness": 0.3
+      "betweenness": 0.3,
+      "freshness": 0.578
     },
     {
       "id": "d:p-14-lightbox",
@@ -172,7 +186,8 @@
       "y": 210,
       "rank": 0.8,
       "community": 2,
-      "betweenness": 0.1
+      "betweenness": 0.1,
+      "freshness": 0.57
     },
     {
       "id": "d:p-15-code-copy",
@@ -184,7 +199,8 @@
       "y": 310,
       "rank": 0.8,
       "community": 2,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.535
     },
     {
       "id": "d:p-16-footnotes",
@@ -196,7 +212,8 @@
       "y": 230,
       "rank": 0.7,
       "community": 2,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.536
     },
     {
       "id": "d:p-19-image-size",
@@ -208,7 +225,8 @@
       "y": 300,
       "rank": 0.7,
       "community": 2,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.569
     },
     {
       "id": "d:shorts/2026-01-01-0900",
@@ -220,7 +238,8 @@
       "y": 60,
       "rank": 0.4,
       "community": 3,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.998
     },
     {
       "id": "d:shorts/2026-01-03-1200",
@@ -232,7 +251,8 @@
       "y": 150,
       "rank": 0.4,
       "community": 3,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 1.0
     },
     {
       "id": "e:hugo",
@@ -244,7 +264,8 @@
       "y": -60,
       "rank": 3.4,
       "community": 0,
-      "betweenness": 0.3
+      "betweenness": 0.3,
+      "freshness": 0.578
     },
     {
       "id": "e:toc",
@@ -256,7 +277,8 @@
       "y": 40,
       "rank": 1.6,
       "community": 0,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.55
     },
     {
       "id": "e:pagination",
@@ -268,7 +290,8 @@
       "y": -215,
       "rank": 2.6,
       "community": 1,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.578
     },
     {
       "id": "e:images",
@@ -280,7 +303,8 @@
       "y": 320,
       "rank": 1.8,
       "community": 2,
-      "betweenness": 0
+      "betweenness": 0,
+      "freshness": 0.57
     },
     {
       "id": "e:markdown",
@@ -292,7 +316,8 @@
       "y": 190,
       "rank": 2.2,
       "community": 2,
-      "betweenness": 0.2
+      "betweenness": 0.2,
+      "freshness": 0.55
     },
     {
       "id": "e:pochi",
@@ -304,7 +329,8 @@
       "y": 40,
       "rank": 2,
       "community": 2,
-      "betweenness": 0.1
+      "betweenness": 0.1,
+      "freshness": 0.57
     }
   ],
   "edges": [
