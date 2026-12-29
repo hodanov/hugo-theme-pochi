@@ -73,6 +73,9 @@ other = "Breadcrumb"
 [main_navigation]
 other = "Main navigation"
 
+[footer_navigation]
+other = "Footer navigation"
+
 [like]
 other = "Like"
 

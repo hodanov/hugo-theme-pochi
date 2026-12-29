@@ -15,3 +15,4 @@
     - heading "Table of Contents" [level=2]
     - navigation "Table of Contents"
 - contentinfo
+  - navigation "Footer navigation"

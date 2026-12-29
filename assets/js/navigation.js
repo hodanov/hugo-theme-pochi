@@ -144,7 +144,7 @@
 
   // Replace header elements that depend on the current page/language
   // without re-mounting the entire header (keeps global listeners intact).
-  function syncHeaderUI(nextDoc) {
+  function syncHeaderAndFooterUI(nextDoc) {
     if (!nextDoc) return;
     try {
       // Update brand logo (href and text depend on the current language/site)
@@ -183,14 +183,23 @@
         curSideMenu.innerHTML = nextSideMenu.innerHTML;
       }
 
-      // Update side nav options area (contains language switcher)
+      // Update side nav options area (footer menu and language switcher)
       const nextSideOption = nextDoc.getElementById("side-nav-option");
       const curSideOption = document.getElementById("side-nav-option");
       if (nextSideOption && curSideOption) {
         curSideOption.innerHTML = nextSideOption.innerHTML;
       }
+
+      // Update the footer (menu and credits). The whole content, since a
+      // language may have no footer menu; the scroll-to-top button is
+      // outside it and keeps its listeners.
+      const nextFooter = nextDoc.querySelector("[data-pochi-footer]");
+      const curFooter = document.querySelector("[data-pochi-footer]");
+      if (nextFooter && curFooter) {
+        curFooter.innerHTML = nextFooter.innerHTML;
+      }
     } catch (_) {
-      // Non-fatal; fall back to existing header UI.
+      // Non-fatal; fall back to existing header and footer UI.
     }
   }
 
@@ -513,8 +522,8 @@
       syncHead(doc);
       // Sync language-dependent body data attributes (i18n labels)
       syncBodyI18n(doc);
-      // Sync header UI elements (language switcher, menus) that are language/page dependent
-      syncHeaderUI(doc);
+      // Sync header and footer UI elements (language switcher, menus) that are language/page dependent
+      syncHeaderAndFooterUI(doc);
       // A link in the side nav closes it; also close it here so nothing
       // stays open over the new page
       const sideNav = document.getElementById("side-nav");

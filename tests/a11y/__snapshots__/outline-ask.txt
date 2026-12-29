@@ -3,3 +3,4 @@
 - main
   - heading "Ask" [level=1]
 - contentinfo
+  - navigation "Footer navigation"

@@ -7,3 +7,4 @@
   - heading "Handy one-liner for listing the largest …" [level=2]
   - navigation "Pagination"
 - contentinfo
+  - navigation "Footer navigation"

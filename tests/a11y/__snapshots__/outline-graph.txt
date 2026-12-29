@@ -10,3 +10,4 @@
     - heading "Parts of a post" [level=3]
     - heading "Shorts" [level=3]
 - contentinfo
+  - navigation "Footer navigation"

@@ -170,8 +170,23 @@ nav.site-nav ul:where(:not(.lang-switcher)) li a:where([aria-current]) {
   }
 }
 
-#side-nav-option {
+#side-nav-option .lang-switcher {
   margin: 0.5rem 2rem;
+}
+
+/* The footer menu, below the main one: set apart and quieter */
+#side-nav .side-nav-footer-menu {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px solid var(--pochi-border);
+}
+
+#side-nav .side-nav-footer-menu a {
+  color: var(--pochi-text-muted);
+}
+
+#side-nav .side-nav-footer-menu a:where([aria-current]) {
+  color: var(--pochi-link);
 }
 
 nav.site-nav .dropdown {
