@@ -332,7 +332,7 @@ other = "内容が近い記事の線も表示"
 other = "使い方"
 
 [graph_help]
-other = "点を選ぶと、つながる記事と言葉を表示します。「おまかせ」は、記事を 1 本選びます。スライダーは、その年月までに書いた記事だけを表示します。ドラッグで移動、ピンチか、Ctrl（⌘）を押しながらのスクロールで拡大と縮小。Esc で選択を外します。"
+other = "点を選ぶと、つながる記事とキーワードを表示します。「おまかせ」は、記事を 1 本選びます。スライダーは、その年月までに書いた記事だけを表示します。ドラッグで移動、ピンチか、Ctrl（⌘）を押しながらのスクロールで拡大と縮小。Esc で選択を外します。"
 
 [graph_details]
 other = "選んだ点"
@@ -386,7 +386,7 @@ other = "記事"
 other = "ショート"
 
 [graph_kind_entity]
-other = "言葉"
+other = "キーワード"
 
 [graph_type_tech]
 other = "技術"
@@ -434,10 +434,10 @@ other = "リンク先"
 other = "リンク元"
 
 [graph_out_broader]
-other = "上位の言葉"
+other = "上位のキーワード"
 
 [graph_in_broader]
-other = "下位の言葉"
+other = "下位のキーワード"
 
 [graph_out_similar]
 other = "内容が近い記事"
@@ -461,7 +461,7 @@ other = "つながり"
 other = "内容が近い記事"
 
 [graph_legend_old]
-other = "最近書いていない話題"
+other = "昔の話題"
 
 # A topic's or a subject's posts, and from when to when
 [graph_period]
