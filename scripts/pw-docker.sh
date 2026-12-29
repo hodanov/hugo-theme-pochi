@@ -38,10 +38,18 @@ common=(
 	-v pochi-pw-node-modules:/work/node_modules
 )
 
+install=(
+	-v pochi-pw-pnpm-store:/pnpm-store -v pochi-pw-pnpm:/pnpm
+	-e PNPM_VERSION="$pnpm_version"
+)
+# Behind a proxy with its own CA (Claude Code on the web), the host names that
+# CA in NODE_EXTRA_CA_CERTS: the install in the container has to trust it too.
+if [ -f "${NODE_EXTRA_CA_CERTS:-}" ]; then
+	install+=(-v "$NODE_EXTRA_CA_CERTS":/extra-ca.crt:ro -e NODE_EXTRA_CA_CERTS=/extra-ca.crt)
+fi
+
 # Install (or refresh) container dependencies only when the lockfile changes.
-docker run "${common[@]}" \
-	-v pochi-pw-pnpm-store:/pnpm-store -v pochi-pw-pnpm:/pnpm \
-	-e PNPM_VERSION="$pnpm_version" "$image" bash -c '
+docker run "${common[@]}" "${install[@]}" "$image" bash -c '
 	set -eu
 	pnpm="/pnpm/$PNPM_VERSION/node_modules/.bin/pnpm"
 	if [ ! -x "$pnpm" ]; then
