@@ -30,7 +30,7 @@ test.describe("F-28 Footer menu", () => {
     await page.waitForURL("**/page/about/");
     await expect(about).toHaveAttribute("aria-current", "page");
     // Not by color alone
-    await expect(about).toHaveCSS("text-decoration-line", "underline");
+    await expect(about).toHaveCSS("font-weight", "600");
     await expect(archives).not.toHaveAttribute("aria-current");
     expect(await page.evaluate(() => window.__sameDocument)).toBe(true);
   });

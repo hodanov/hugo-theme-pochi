@@ -71,11 +71,11 @@ footer .l-container:has(> .footer-nav) {
   color: var(--pochi-text);
 }
 
-/* The page being read: underlined, not told by color alone */
+/* The page being read: bolder, not told by color alone (an underline
+   would read as "a link" next to the credits' links) */
 .footer-nav-link[aria-current] {
   color: var(--pochi-link);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  font-weight: 600;
 }
 
 @media (hover: hover) {
