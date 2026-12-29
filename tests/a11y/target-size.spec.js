@@ -71,8 +71,8 @@ const CASES = [
     width: 1280,
     selectors: ["pre .code-copy-button"],
   },
-  { path: "/", width: 375, selectors: ["#searchsubmit"] },
-  { path: "/", width: 1280, selectors: ["#searchsubmit"] },
+  { path: "/", width: 375, selectors: ["#searchsubmit", ".footer-nav a"] },
+  { path: "/", width: 1280, selectors: ["#searchsubmit", ".footer-nav a"] },
 ];
 
 for (const { path, width, openDrawer, selectors } of CASES) {

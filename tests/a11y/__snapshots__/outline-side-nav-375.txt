@@ -20,3 +20,4 @@
     - heading "Find posts" [level=2]
     - search
 - contentinfo
+  - navigation "Footer navigation"

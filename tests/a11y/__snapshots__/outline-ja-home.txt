@@ -16,3 +16,4 @@
     - heading "プロフィール" [level=2]
     - heading "Pochi" [level=3]
 - contentinfo
+  - navigation "フッターナビゲーション"

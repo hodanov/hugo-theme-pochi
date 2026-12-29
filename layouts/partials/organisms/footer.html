@@ -1,30 +1,55 @@
 {{ define "footer" }}
   <footer class="footer-section valign-wrapper">
-    <div class="l-container">
-      {{- if .Site.Params.Copyright }}
+    {{/* navigation.js replaces what is in here after a PJAX swap: the menu
+      and its aria-current depend on the page and its language
+    */}}
+    <div class="l-container" data-pochi-footer>
+      {{/* The "footer" menu; a site without one gets no empty nav */}}
+      {{ with .Site.Menus.footer }}
+        <nav class="footer-nav" aria-label="{{ T "footer_navigation" }}">
+          <ul class="footer-nav-list">
+            {{ range . }}
+              <li>
+                {{ $current := partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
+                <a
+                  class="footer-nav-link"
+                  href="{{ .URL | relLangURL }}"
+                  {{ with $current }}
+                    aria-current="{{ . }}"
+                  {{ end }}
+                  >{{ .Name }}</a
+                >
+              </li>
+            {{ end }}
+          </ul>
+        </nav>
+      {{ end }}
+      <div class="footer-credits">
+        {{- if .Site.Params.Copyright }}
+          <p class="copyright">
+            {{ replace .Site.Params.Copyright "{lastChangedYear}" now.Year }}
+          </p>
+        {{- else }}
+          <p class="copyright">
+            &copy;
+            {{ now.Year }}
+            {{ block "title" . }}{{ .Site.Title }}{{ end }}.
+          </p>
+        {{- end }}
         <p class="copyright">
-          {{ replace .Site.Params.Copyright "{lastChangedYear}" now.Year }}
+          {{ T "powered_by" }}
+          <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank"
+            >Hugo</a
+          >
+          &amp;
+          <a
+            href="https://github.com/hodanov/simple-and-clean-blog"
+            rel="noopener"
+            target="_blank"
+            >hodanov</a
+          >.
         </p>
-      {{- else }}
-        <p class="copyright">
-          &copy;
-          {{ now.Year }}
-          {{ block "title" . }}{{ .Site.Title }}{{ end }}.
-        </p>
-      {{- end }}
-      <p class="copyright">
-        {{ T "powered_by" }}
-        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank"
-          >Hugo</a
-        >
-        &amp;
-        <a
-          href="https://github.com/hodanov/simple-and-clean-blog"
-          rel="noopener"
-          target="_blank"
-          >hodanov</a
-        >.
-      </p>
+      </div>
     </div>
     {{/* Fixed to the viewport; inside the footer so it belongs to a
       landmark

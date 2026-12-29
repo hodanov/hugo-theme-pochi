@@ -73,6 +73,9 @@ other = "パンくずリスト"
 [main_navigation]
 other = "メインナビゲーション"
 
+[footer_navigation]
+other = "フッターナビゲーション"
+
 [like]
 other = "いいね"
 

@@ -19,3 +19,4 @@
     - heading "目次" [level=2]
     - navigation "目次"
 - contentinfo
+  - navigation "フッターナビゲーション"

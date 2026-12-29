@@ -9,3 +9,4 @@
   - heading "The last word in the thread." [level=3]
   - navigation "Pagination"
 - contentinfo
+  - navigation "Footer navigation"

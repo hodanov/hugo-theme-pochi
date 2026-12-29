@@ -274,6 +274,23 @@ params:
 
 Menus set under a language replace the site's menus for that language, `main` included, so a language with menus of its own lists `home` there too. Give the posts section a `content/posts/_index.md` with a `title`, as the list's heading. The categories are named by their title too (`content/categories/<name>/_index.md`).
 
+### Footer menu
+
+The `footer` menu puts links in the footer, for the pages that need not take up room in the nav bar:
+
+```yaml
+menus:
+  footer:
+    - name: About this website
+      url: /about-this-website/
+      weight: 1
+    - name: Contact
+      url: /contact/
+      weight: 2
+```
+
+The links come before the copyright: on the same line where both fit, above it on a phone. The menu that opens from the side below 960px lists them too, under the `main` menu. Entries are one level deep. As with `home`, a language with menus of its own lists `footer` there too. Without the menu, the footer is the copyright line alone.
+
 ### Shorts
 
 Notes too small for a post go in `content/shorts/`, one bundle each, named by the time they were written. Only `publishDate` is needed; a title is optional. They get a list at `/shorts/` with each short in full, a page each, and a feed of their own (`/shorts/index.xml`), and stay out of the post lists, archives, related posts and the home feed. The home page shows the latest few in a section of their own.

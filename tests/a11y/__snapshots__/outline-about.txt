@@ -3,3 +3,4 @@
 - main
   - heading "About" [level=1]
 - contentinfo
+  - navigation "Footer navigation"

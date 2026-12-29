@@ -7,3 +7,4 @@
   - complementary "Search"
     - search
 - contentinfo
+  - navigation "Footer navigation"

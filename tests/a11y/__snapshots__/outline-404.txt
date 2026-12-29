@@ -5,3 +5,4 @@
   - search
   - heading "Latest posts" [level=2]
 - contentinfo
+  - navigation "Footer navigation"

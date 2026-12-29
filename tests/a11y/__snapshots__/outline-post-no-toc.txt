@@ -7,3 +7,4 @@
   - heading "Leave a comment" [level=2]
   - heading "Related posts" [level=2]
 - contentinfo
+  - navigation "Footer navigation"

@@ -5,3 +5,4 @@
   - heading "サンプル記事1" [level=1]
   - heading "コメントを残す" [level=2]
 - contentinfo
+  - navigation "フッターナビゲーション"
