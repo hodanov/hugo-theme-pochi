@@ -297,7 +297,7 @@
       "fg": "--pochi-graph-old",
       "bg": "--pochi-graph-bg",
       "min": 3,
-      "use": "最近書いていない話題の点が近づく色"
+      "use": "昔の話題の点が近づく色"
     },
     {
       "id": "graph-entity-on-graph",
