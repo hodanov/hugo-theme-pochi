@@ -54,7 +54,7 @@ footer .l-container:has(> .footer-nav) {
   margin-inline-end: auto;
 }
 
-.footer-nav ul {
+.footer-nav-list {
   display: flex;
   flex-wrap: wrap;
   column-gap: 1.5rem;
@@ -63,7 +63,7 @@ footer .l-container:has(> .footer-nav) {
   list-style: none;
 }
 
-.footer-nav a {
+.footer-nav-link {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--pochi-target-min);
@@ -72,14 +72,14 @@ footer .l-container:has(> .footer-nav) {
 }
 
 /* The page being read: underlined, not told by color alone */
-.footer-nav a[aria-current] {
+.footer-nav-link[aria-current] {
   color: var(--pochi-link);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
 @media (hover: hover) {
-  .footer-nav a:hover {
+  .footer-nav-link:hover {
     color: var(--pochi-link);
   }
 }

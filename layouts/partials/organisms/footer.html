@@ -7,11 +7,12 @@
       {{/* The "footer" menu; a site without one gets no empty nav */}}
       {{ with .Site.Menus.footer }}
         <nav class="footer-nav" aria-label="{{ T "footer_navigation" }}">
-          <ul>
+          <ul class="footer-nav-list">
             {{ range . }}
               <li>
                 {{ $current := partial "helpers/menu_current.html" (dict "entry" . "page" $) }}
                 <a
+                  class="footer-nav-link"
                   href="{{ .URL | relLangURL }}"
                   {{ with $current }}
                     aria-current="{{ . }}"
