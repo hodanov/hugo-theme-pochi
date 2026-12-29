@@ -4,7 +4,7 @@
 
    The map is the page. From 1024px it fills the window under the nav bar and
    everything else lies over it; a narrower screen has the title and the
-   search field above it, where a finger can scroll the page, and the panel
+   help above it, where a finger can scroll the page, and the panel
    comes up from the bottom of the map. */
 .graph-view {
   --graph-inset: 1rem;
@@ -38,50 +38,13 @@
 
 /* What lies over the map: its background, nearly opaque so that the text on
    it reads whatever is under it */
-.graph-search .form-control,
-.graph-search .btn-action,
-.graph-results,
+.graph-play .btn-action,
+.graph-years button,
 .graph-panel {
   border: 1px solid var(--pochi-graph-edge-strong);
   border-radius: var(--pochi-radius-lg);
   background: color-mix(in srgb, var(--pochi-graph-bg) 90%, transparent);
   backdrop-filter: blur(8px);
-}
-
-.graph-search {
-  position: relative;
-  margin-block-start: 0.75rem;
-}
-
-.graph-search label {
-  display: block;
-  margin-block-end: 0.25rem;
-  font-size: var(--pochi-step--1);
-}
-
-.graph-search-row {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.graph-search-row .btn-action {
-  flex: none;
-}
-
-.graph-search .form-control {
-  min-block-size: var(--pochi-target-min);
-  margin: 0;
-}
-
-/* Matches drop over the map, so it does not move while typing */
-.graph-results {
-  position: absolute;
-  z-index: var(--pochi-z-tooltip);
-  inset-inline: 0;
-  margin: 0.25rem 0 0;
-  padding: 0.25rem 0.75rem;
-  box-shadow: var(--pochi-shadow-dropdown);
-  list-style: none;
 }
 
 .graph-help {
@@ -103,12 +66,13 @@
   margin: 0;
 }
 
-/* The map keeps its height from the start, so nothing jumps when it loads */
+/* The map keeps its height from the start, so nothing jumps when it loads.
+   On a narrow screen it leaves room for the first controls under it. */
 .graph-stage {
   position: relative;
   grid-area: 2 / 1;
   min-inline-size: 0;
-  block-size: max(20rem, 64svh);
+  block-size: max(20rem, calc(100svh - 19rem));
   overflow: hidden;
   font-family: var(--pochi-font-mono);
 }
@@ -149,7 +113,9 @@
 }
 
 @media (hover: hover) {
-  .graph-zoom button:hover {
+  .graph-zoom button:hover,
+  .graph-years button:hover,
+  .graph-close:hover {
     background: var(--pochi-accent);
     color: var(--pochi-on-accent);
   }
@@ -163,6 +129,142 @@
   align-items: center;
   padding: 0.5rem var(--graph-inset);
   font-size: var(--pochi-step--1);
+}
+
+/* The first things to try: a post by chance, and the years */
+.graph-play {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+
+.graph-play .btn-action {
+  flex: none;
+  margin: 0;
+}
+
+.graph-play .btn-action span {
+  margin-inline-end: 0.25em;
+}
+
+.graph-years {
+  display: flex;
+  flex: 1 1 18rem;
+  gap: 0.5rem;
+  align-items: center;
+  max-inline-size: 32rem;
+}
+
+.graph-years[hidden] {
+  display: none;
+}
+
+.graph-years button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--pochi-target-min);
+  block-size: var(--pochi-target-min);
+  padding: 0;
+  border-radius: var(--pochi-radius-full);
+  color: var(--pochi-graph-label);
+  cursor: pointer;
+}
+
+.graph-years button::before {
+  inline-size: 0.75rem;
+  block-size: 0.875rem;
+  background: currentcolor;
+  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+  content: "";
+  forced-color-adjust: none;
+}
+
+/* Two bars */
+.graph-years button[data-playing="true"]::before {
+  clip-path: polygon(
+    0 0,
+    35% 0,
+    35% 100%,
+    65% 100%,
+    65% 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+
+.graph-years input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: var(--pochi-target-min);
+  margin: 0;
+  accent-color: var(--pochi-accent);
+  cursor: pointer;
+}
+
+.graph-clock {
+  flex: none;
+  min-inline-size: 10.5em;
+  color: var(--pochi-graph-label);
+  font-family: var(--pochi-font-mono);
+  font-size: var(--pochi-step--1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The thumb is a subject's lozenge. Forced colors keep the browser's own. */
+@media (forced-colors: none) {
+  .graph-years input {
+    appearance: none;
+    background: none;
+  }
+
+  .graph-years input::-webkit-slider-runnable-track {
+    block-size: 3px;
+    background: linear-gradient(
+      90deg,
+      var(--pochi-graph-edge-strong) var(--graph-played, 100%),
+      var(--pochi-graph-edge) var(--graph-played, 100%)
+    );
+  }
+
+  .graph-years input::-moz-range-track {
+    block-size: 3px;
+    background: var(--pochi-graph-edge);
+  }
+
+  .graph-years input::-moz-range-progress {
+    block-size: 3px;
+    background: var(--pochi-graph-edge-strong);
+  }
+
+  .graph-years input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-block-start: calc((3px - 1rem) / 2);
+    border-radius: 0;
+    background: var(--pochi-graph-entity);
+    rotate: 45deg;
+  }
+
+  .graph-years input::-moz-range-thumb {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--pochi-graph-entity);
+    rotate: 45deg;
+  }
+}
+
+/* The slider goes through the years without any motion */
+@media (prefers-reduced-motion: reduce) {
+  .graph-years button {
+    display: none;
+  }
 }
 
 .graph-hud {
@@ -266,8 +368,37 @@
   display: none;
 }
 
-.graph-panel > :first-child {
-  margin-block-start: 0;
+/* In the corner, also when the panel is scrolled */
+.graph-close {
+  position: sticky;
+  z-index: var(--pochi-z-content);
+  inset-block-start: 0;
+  float: inline-end;
+  inline-size: var(--pochi-target-min);
+  block-size: var(--pochi-target-min);
+  margin: -0.5rem -0.75rem 0.25rem 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pochi-radius-full);
+  background: color-mix(in srgb, var(--pochi-graph-bg) 85%, transparent);
+  color: var(--pochi-graph-label);
+  cursor: pointer;
+}
+
+.graph-close::before,
+.graph-close::after {
+  position: absolute;
+  inset: calc(50% - 1px) auto auto calc(50% - 0.5625rem);
+  inline-size: 1.125rem;
+  block-size: 2px;
+  background: currentcolor;
+  content: "";
+  forced-color-adjust: none;
+  rotate: 45deg;
+}
+
+.graph-close::after {
+  rotate: -45deg;
 }
 
 .graph-below {
@@ -296,8 +427,8 @@
     pointer-events: none;
   }
 
-  .graph-head :is(a, form, details),
-  .graph-under :is(a, label) {
+  .graph-head :is(a, details),
+  .graph-under :is(a, label, button, input) {
     pointer-events: auto;
   }
 
@@ -341,6 +472,7 @@
 @media (width < 1024px) {
   .graph-view:has(.graph-panel:not([hidden])) .graph-zoom {
     inset-block: 0.5rem auto;
+    grid-auto-flow: column;
   }
 }
 
@@ -406,6 +538,10 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-block: 1rem 0;
+}
+
+.graph-actions:empty {
+  display: none;
 }
 
 .graph-actions a {
@@ -543,7 +679,6 @@
 /* Without the script only the title and the list below are of use */
 @media (scripting: none) {
   .graph-stage,
-  .graph-search,
   .graph-help,
   .graph-under {
     display: none;

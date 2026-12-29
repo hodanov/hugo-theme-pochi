@@ -1,8 +1,8 @@
 {{/* The knowledge graph (layout: graph): a map on a canvas (js/graph.js)
   and, from the same data, a list of its topics with their subjects and
   posts. The canvas is hidden from assistive technology: what it shows is in
-  the list, and what can be done with it is done by the search field, the
-  buttons and the panel, which are plain HTML.
+  the list, and what can be done with it is done by the buttons, the
+  slider and the panel, which are plain HTML.
 
   The map's data goes into a fingerprinted file of its own, so the page
   stays small. Without JavaScript the map is not shown (graph.css) and the
@@ -20,7 +20,7 @@
 {{ else }}
   {{ $data := $graph | jsonify | resources.FromString (printf "graph/map.%s.json" site.Language.Lang) | fingerprint }}
   {{ $strings := dict }}
-  {{ range slice "failed" "search_none" "search_count" "selected" "open" "open_in" "clear" "topic" "bridge" "path_from" "path_pick" "path_title" "path_none" "path_found" "kind_post" "kind_short" "kind_entity" "type_tech" "type_concept" "type_project" "type_place" "type_thing" "period" "years" }}
+  {{ range slice "failed" "selected" "open" "open_in" "close" "topic" "play" "pause" "clock" "path_help" "bridge" "path_from" "path_pick" "path_start" "path_title" "path_none" "path_found" "kind_post" "kind_short" "kind_entity" "type_tech" "type_concept" "type_project" "type_place" "type_thing" "period" "years" }}
     {{ $strings = merge $strings (dict . (T (printf "graph_%s" .))) }}
   {{ end }}
   {{ $strings = merge $strings (dict "open_in" (replace $strings.open_in "{language}" $graph.langName)) }}
@@ -41,27 +41,6 @@
           <h1 id="graph-title">{{ .Title }}</h1>
           {{ partial "atoms/content.html" . }}
         </div>
-        <form class="graph-search" data-pochi-graph-search>
-          <label for="graph-q">{{ T "graph_search" }}</label>
-          <div class="graph-search-row" data-pochi-graph-cover>
-            <input
-              type="search"
-              id="graph-q"
-              class="form-control"
-              autocomplete="off"
-              enterkeyhint="search"
-            />
-            <button type="submit" class="btn btn-action">
-              {{ T "graph_search_submit" }}
-            </button>
-          </div>
-          <ul
-            class="graph-results"
-            aria-label="{{ T "graph_search_results" }}"
-            data-pochi-graph-results
-            hidden
-          ></ul>
-        </form>
         <details class="graph-help">
           <summary>{{ T "graph_help_title" }}</summary>
           <p>{{ T "graph_help" }}</p>
@@ -103,6 +82,36 @@
         </div>
       </div>
       <div class="graph-under" data-pochi-graph-under data-pochi-graph-cover>
+        <div class="graph-play">
+          <button
+            type="button"
+            class="btn btn-action"
+            data-pochi-graph-surprise
+            disabled
+          >
+            <span aria-hidden="true">✦</span>
+            {{ T "graph_surprise" }}
+          </button>
+          <div class="graph-years">
+            <button
+              type="button"
+              aria-label="{{ T "graph_play" }}"
+              data-pochi-graph-play
+              disabled
+            ></button>
+            <input
+              type="range"
+              aria-label="{{ T "graph_years_label" }}"
+              data-pochi-graph-years
+              disabled
+            />
+            <span
+              class="graph-clock"
+              aria-hidden="true"
+              data-pochi-graph-clock
+            ></span>
+          </div>
+        </div>
         <p class="graph-hud">
           NODE
           {{ len $graph.nodes | lang.FormatNumber 0 }}

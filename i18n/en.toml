@@ -294,20 +294,20 @@ other = "The map needs JavaScript. The list below has the same posts."
 [graph_failed]
 other = "The map could not be loaded. The list below has the same posts."
 
-[graph_search]
-other = "Find a post or a subject"
+[graph_surprise]
+other = "Surprise me"
 
-[graph_search_submit]
-other = "Show"
+[graph_play]
+other = "Play the years"
 
-[graph_search_results]
-other = "Matches"
+[graph_pause]
+other = "Pause"
 
-[graph_search_none]
-other = "Nothing found"
+[graph_years_label]
+other = "Month to show"
 
-[graph_search_count]
-other = "{count} found"
+[graph_clock]
+other = "{month} · Posts: {count}"
 
 [graph_zoom_in]
 other = "Zoom in"
@@ -328,13 +328,13 @@ other = "Show lines between similar posts"
 other = "How to use the map"
 
 [graph_help]
-other = "Select a point on the map, or find one above, to see what it connects to. Drag to move; pinch, or scroll with Ctrl or ⌘ held, to zoom. Esc clears the selection."
+other = "Select a point to see what it connects to. “Surprise me” picks a post for you. The slider shows only what had been written by that month. Drag to move; pinch, or scroll with Ctrl or ⌘ held, to zoom. Esc clears the selection."
 
 [graph_details]
 other = "Selected"
 
 [graph_selected]
-other = "{name} selected, {count} connections"
+other = "“{name}” selected, {count} connections"
 
 [graph_open]
 other = "Read it"
@@ -342,8 +342,8 @@ other = "Read it"
 [graph_open_in]
 other = "Read it ({language})"
 
-[graph_clear]
-other = "Clear"
+[graph_close]
+other = "Close"
 
 [graph_topic]
 other = "Topic"
@@ -358,10 +358,16 @@ other = "Bridge between topics"
 other = "Find a way from here"
 
 [graph_path_pick]
-other = "From {name}: now select where to go."
+other = "Select where to go"
+
+[graph_path_start]
+other = "Starting from “{name}”."
+
+[graph_path_help]
+other = "Select a point on the map, or find one in the topics below."
 
 [graph_path_title]
-other = "From {from} to {to}"
+other = "From “{from}” to “{to}”"
 
 [graph_path_none]
 other = "No way was found between them."

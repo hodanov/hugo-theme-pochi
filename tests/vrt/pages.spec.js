@@ -163,14 +163,34 @@ for (const shot of ["375-light", "1280-light", "1280-dark"]) {
     test("matches baseline", async ({ page }) => {
       await page.goto("/page/graph/");
       await settle(page, { theme, waitFor: ".graph[data-ready]" });
-      await page.locator("#graph-q").fill("With TOC");
-      await page.keyboard.press("Enter");
-      await expect(page.locator(".graph-panel h2")).toBeFocused();
+      const topic = page.locator(".graph-topic").nth(1);
+      await topic.locator("summary").click();
+      await topic.locator(".graph-topic-show").click();
+      await page
+        .locator(".graph-members button", { hasText: "Post With TOC" })
+        .click();
+      await topic.locator("summary").click();
+      await expect(page.locator(".graph-panel h2")).toHaveText("Post With TOC");
       await page.evaluate(() => document.activeElement.blur());
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(page).toHaveScreenshot(`graph-selected-${shot}.png`, {
         fullPage: true,
       });
+    });
+  });
+}
+
+// The map as it was before the last posts
+for (const theme of ["light", "dark"]) {
+  test.describe(`graph-years @1280-${theme}`, () => {
+    test.use({ viewport: VIEWPORTS[1280], colorScheme: theme });
+
+    test("matches baseline", async ({ page }) => {
+      await page.goto("/page/graph/");
+      await settle(page, { theme, waitFor: ".graph[data-ready]" });
+      await page.locator("[data-pochi-graph-years]").fill(String(2024 * 12));
+      await page.evaluate(() => document.activeElement.blur());
+      await expect(page).toHaveScreenshot(`graph-years-1280-${theme}.png`);
     });
   });
 }
