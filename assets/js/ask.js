@@ -93,15 +93,15 @@
   }
 
   // The posts, each one link: its number (for the answer's [n]), title, and
-  // what it is (a post or a short, when the API says), the heading it was
-  // found under and its date
+  // what it is (a post, a short or a page, when the API says), the heading
+  // it was found under and its date
   function postList(items, lang, numbered, t) {
     const list = el(numbered ? "ol" : "ul", { class: "ask-posts" });
     items.forEach(function (s) {
       const attrs = numbered
         ? { id: "ask-source-" + s.n, value: String(s.n) }
         : {};
-      const kind = s.kind === "post" || s.kind === "short" ? t(s.kind) : "";
+      const kind = ["post", "short", "page"].includes(s.kind) ? t(s.kind) : "";
       const meta = [kind, s.section, formatDate(s.publishDate, lang)]
         .filter(Boolean)
         .join(" · ");
@@ -146,7 +146,8 @@
     const autosize = !window.CSS?.supports?.("field-sizing", "content");
     const result = root.querySelector("[data-pochi-ask-result]");
     let token = "";
-    let widget = null;
+    let widget = null; // the Turnstile check for the next question
+    let starting = false; // its script is loading
     let busy = false; // a question is on its way
     let waiting = false; // sent before the Turnstile token came
 
@@ -206,13 +207,19 @@
     question.addEventListener("input", updateCount);
     updateCount();
 
-    if (siteKey && check) {
+    // A check is good for one question. The first is made with the page, a
+    // later one when the reader turns to the question again: made right after
+    // an answer, its box could show over what is being read.
+    function startCheck() {
+      if (!siteKey || !check || starting || widget !== null) return;
+      starting = true;
       loadTurnstile()
         .then(function (ts) {
+          starting = false;
           if (!check.isConnected) return; // left the page meanwhile
           widget = ts.render(check, {
             sitekey: siteKey,
-            size: "flexible",
+            theme: "dark", // as the desk, in light mode too
             // The box shows only when the reader must be asked something
             appearance: "interaction-only",
             language: lang,
@@ -232,13 +239,19 @@
           });
         })
         .catch(function () {
+          starting = false;
           status.textContent = t("error");
         });
     }
+    startCheck();
+    question.addEventListener("focus", startCheck);
 
-    function resetCheck() {
+    // The token is sent: the box goes, and what it said with it
+    function endCheck() {
       token = "";
-      if (window.turnstile && widget !== null) window.turnstile.reset(widget);
+      if (widget === null) return;
+      window.turnstile.remove(widget);
+      widget = null;
     }
 
     // While waiting: what is going on and a placeholder where the answer will
@@ -376,10 +389,12 @@
         // Sent as soon as the token comes (the callback above)
         waiting = true;
         status.textContent = t("wait-check");
+        startCheck();
         return;
       }
       const payload = { question: q, lang: lang };
       if (siteKey) payload.token = token;
+      endCheck();
       busy = true;
       button.disabled = true;
       root.setAttribute("aria-busy", "true");
@@ -401,6 +416,7 @@
         })
         .catch(function (err) {
           clearResult();
+          startCheck(); // the question is likely to be sent again
           status.classList.remove("u-visually-hidden");
           const key = err && err.message;
           status.textContent = t(
@@ -411,7 +427,6 @@
           busy = false;
           button.disabled = false;
           root.removeAttribute("aria-busy");
-          if (siteKey) resetCheck(); // a token is good for one request
         });
     });
 

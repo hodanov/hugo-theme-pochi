@@ -65,8 +65,8 @@ async function withTurnstile(page, { late = false } = {}) {
       .replace(/<script src="\/livereload\.js[^>]*><\/script>/, "")
       .replace('data-sitekey=""', 'data-sitekey="test-site-key"')
       .replace(
-        '<button type="submit"',
-        '<div class="ask-check" data-pochi-ask-check></div><button type="submit"',
+        '<p id="ask-count"',
+        '<div class="ask-check" data-pochi-ask-check></div><p id="ask-count"',
       );
     await route.fulfill({ response: res, body: html });
   });
@@ -76,11 +76,15 @@ async function withTurnstile(page, { late = false } = {}) {
       body: `window.turnstile = {
         render(el, opts) {
           window.__turnstile = opts;
+          window.__checks = (window.__checks ?? 0) + 1;
+          el.append(Object.assign(document.createElement("div"), { id: "ts" }));
           if (${late}) window.__issue = opts.callback;
-          else opts.callback("tok");
+          else setTimeout(() => opts.callback("tok"));
           return 1;
         },
-        reset() {},
+        remove() {
+          document.getElementById("ts").remove();
+        },
       };`,
     }),
   );
@@ -263,6 +267,31 @@ test.describe("F-25 Ask", () => {
     ]);
   });
 
+  // The next check may show its box: not over the answer being read, but when
+  // the reader turns to the question again.
+  test("the next check waits until the reader asks again", async ({ page }) => {
+    await withTurnstile(page);
+    const sent = await mockAsk(page, { body: ANSWERED });
+    await page.goto("/page/ask/");
+    const checks = () => page.evaluate(() => window.__checks);
+    await expect.poll(checks).toBe(1);
+    await ask(page, "How is the site built?");
+    await expect(page.locator(".ask-answer")).toBeVisible();
+    await expect(page.locator("[data-pochi-ask-check]")).toBeEmpty();
+    expect(await checks()).toBe(1);
+
+    await page.getByRole("textbox", { name: /Question/ }).focus();
+    await expect.poll(checks).toBe(2);
+    await ask(page, "How is it deployed?");
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent[1].token).toBe("tok");
+    // Sent without touching the field: the check is made, then it goes
+    await expect(page.locator(".ask-answer")).toBeVisible();
+    await page.getByRole("button", { name: "Ask", exact: true }).click();
+    await expect.poll(() => sent.length).toBe(3);
+    expect(await checks()).toBe(3);
+  });
+
   // The question is typed at the size of a heading and becomes the heading of
   // its answer: it stays in the field, above the answer, and is not shown
   // twice. The h2 with the same words is for screen readers.
@@ -297,6 +326,25 @@ test.describe("F-25 Ask", () => {
     await expect(link(1)).toContainText("P-03 With TOC");
     await expect(link(1)).toContainText("Post · Setup · May 3, 2024");
     await expect(link(2)).toContainText("Short · May 4, 2024");
+  });
+
+  test("a source that is a page says so, with no date", async ({ page }) => {
+    const about = {
+      n: 1,
+      title: "About",
+      url: "/page/about/",
+      section: "",
+      publishDate: "",
+      kind: "page",
+    };
+    await mockAsk(page, {
+      body: { status: "answered", answer: "A blog [1].", sources: [about] },
+    });
+    await page.goto("/page/ask/");
+    await ask(page, "What is this blog about?");
+    await expect(page.locator("#ask-source-1 .ask-post-meta")).toHaveText(
+      "Page",
+    );
   });
 
   test("an answer always says that it can be wrong", async ({ page }) => {

@@ -31,6 +31,7 @@
   data-i18n-sources="{{ T "ask_sources" }}"
   data-i18n-post="{{ T "ask_post" }}"
   data-i18n-short="{{ T "ask_short" }}"
+  data-i18n-page="{{ T "ask_page" }}"
   data-i18n-not-found="{{ T "ask_not_found" }}"
   data-i18n-related="{{ T "ask_related" }}"
   data-i18n-busy="{{ T "ask_busy" }}"
@@ -62,10 +63,10 @@
             ></textarea>
           </div>
           <p class="ask-status" role="status" data-pochi-ask-status></p>
-          {{ with $siteKey }}
-            <div class="ask-check" data-pochi-ask-check></div>
-          {{ end }}
           <div class="ask-actions">
+            {{ with $siteKey }}
+              <div class="ask-check" data-pochi-ask-check></div>
+            {{ end }}
             {{/* Filled in by ask.js; read out as the field's description */}}
             <p id="ask-count" class="ask-count" data-pochi-ask-count></p>
             <button type="button" class="ask-again" data-pochi-ask-again hidden>
