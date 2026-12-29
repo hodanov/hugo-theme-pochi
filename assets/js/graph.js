@@ -4,6 +4,11 @@
 // a point connects to in the panel over it. The canvas is only for the eyes;
 // everything it does can be done with the search field, the buttons and the
 // panel, and the text of the graph is in the page's list.
+//
+// How the map is drawn is up to the site (params.graph.look). This file has
+// the plain look, "cyber"; another one is a file of its own, put before this
+// one (graph-cosmos.js), that fills window.__pochiGraphLooks. With forced
+// colors the plain one is used.
 (function () {
   "use strict";
 
@@ -80,7 +85,7 @@
     return s.normalize("NFKC").toLowerCase().trim();
   }
 
-  function create(root, config) {
+  function create(root, config, other) {
     const abort = new AbortController();
     const on = function (target, type, fn, options) {
       target.addEventListener(
@@ -116,6 +121,7 @@
     let moved = false; // the reader moved the view: resizing keeps it
     let view = { k: 1, x: 0, y: 0 }; // screen = map * k + (x, y)
     let frame = 0;
+    let changed = true; // since the last frame, other than by time passing
     let animation = null;
     let flowUntil = 0;
     let hover = -1;
@@ -123,6 +129,7 @@
     // One of: nothing, a node, a topic, or a way between two nodes
     let state = { node: -1, topic: -1, way: null };
     let wayFrom = -1; // set while the reader picks where to go
+    let look = null; // what draws the map, if not the plain look
 
     function t(key, values) {
       return (config.strings[key] || "").replace(
@@ -285,11 +292,24 @@
       for (let i = 1; i <= POST_COLORS; i++) {
         colors.posts.push(shades("post-" + i));
       }
+      if (look && forcedColors.matches) look.hide();
+      else if (look) {
+        look.recolor(function (color) {
+          probe.style.color = color;
+          return getComputedStyle(probe).color;
+        });
+      }
       probe.remove();
     }
 
-    function invalidate() {
+    // The next frame, with nothing changed but the time
+    function wake() {
       if (!frame) frame = requestAnimationFrame(draw);
+    }
+
+    function invalidate() {
+      changed = true;
+      wake();
     }
 
     // Points grow with the zoom, but slower than the map
@@ -324,72 +344,88 @@
       return null;
     }
 
-    function strokeEdges(list, color, line, dash) {
+    function strokeEdges(g, list, color, line, dash) {
       if (list.length === 0) return;
-      ctx.beginPath();
+      g.beginPath();
       list.forEach(function (e) {
         const a = nodes[e.from];
         const b = nodes[e.to];
-        ctx.moveTo(a.x * view.k + view.x, a.y * view.k + view.y);
-        ctx.lineTo(b.x * view.k + view.x, b.y * view.k + view.y);
+        g.moveTo(a.x * view.k + view.x, a.y * view.k + view.y);
+        g.lineTo(b.x * view.k + view.x, b.y * view.k + view.y);
       });
-      ctx.strokeStyle = color;
-      ctx.lineWidth = line;
-      ctx.setLineDash(dash || []);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      g.strokeStyle = color;
+      g.lineWidth = line;
+      g.setLineDash(dash || []);
+      g.stroke();
+      g.setLineDash([]);
     }
 
-    function drawEdges(focus, now) {
+    function isSimilar(e) {
+      return e.type === "similar";
+    }
+
+    function isSure(e) {
+      return e.type !== "similar";
+    }
+
+    function strokeAll(g) {
       const visible = edges.filter(shown);
-      const isSimilar = function (e) {
-        return e.type === "similar";
-      };
-      const isSure = function (e) {
-        return e.type !== "similar";
-      };
-      ctx.globalAlpha = focus ? 0.35 : 1;
-      strokeEdges(visible.filter(isSimilar), colors.edge, 1, [1, 4]);
-      strokeEdges(visible.filter(isSure), colors.edge, 1);
-      ctx.globalAlpha = 1;
+      strokeEdges(g, visible.filter(isSimilar), colors.edge, 1, [1, 4]);
+      strokeEdges(g, visible.filter(isSure), colors.edge, 1);
+    }
+
+    // The lines of what is selected
+    function strokeFocus(g, focus) {
       if (state.way) {
         const way = state.way.slice(0, -1).map(function (step) {
           return edges[step.link.edge];
         });
-        strokeEdges(way, colors.way, 2.5);
-        if (now < flowUntil) {
-          // Drawn from start to end, so the dashes run the reader's way
-          ctx.beginPath();
-          state.way.forEach(function (step, i) {
-            const n = nodes[step.node];
-            ctx[i ? "lineTo" : "moveTo"](
-              n.x * view.k + view.x,
-              n.y * view.k + view.y,
-            );
-          });
-          ctx.strokeStyle = colors.bg;
-          ctx.lineWidth = 1.5;
-          ctx.setLineDash([4, 12]);
-          ctx.lineDashOffset = -now / 25;
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.lineDashOffset = 0;
-        }
+        strokeEdges(g, way, colors.way, 2.5);
       } else if (state.node >= 0) {
         const mine = links[state.node].filter(shown).map(function (link) {
           return edges[link.edge];
         });
-        strokeEdges(mine.filter(isSimilar), colors.strong, 1.25, [2, 4]);
-        strokeEdges(mine.filter(isSure), colors.strong, 1.5);
+        strokeEdges(g, mine.filter(isSimilar), colors.strong, 1.25, [2, 4]);
+        strokeEdges(g, mine.filter(isSure), colors.strong, 1.5);
       } else if (state.topic >= 0) {
         strokeEdges(
-          visible.filter(function (e) {
+          g,
+          edges.filter(function (e) {
             return focus.has(e.from) && focus.has(e.to) && isSure(e);
           }),
           colors.strong,
           1,
         );
       }
+    }
+
+    // Dashes that run along the way for a while, from start to end
+    function drawFlow(g, now) {
+      if (!state.way || now >= flowUntil) return;
+      g.beginPath();
+      state.way.forEach(function (step) {
+        const n = nodes[step.node];
+        g.lineTo(n.x * view.k + view.x, n.y * view.k + view.y);
+      });
+      g.strokeStyle = colors.bg;
+      g.lineWidth = 1.5;
+      g.setLineDash([4, 12]);
+      g.lineDashOffset = -now / 25;
+      g.stroke();
+      g.setLineDash([]);
+      g.lineDashOffset = 0;
+    }
+
+    function drawEdges(focus, now) {
+      ctx.globalAlpha = focus ? 0.35 : 1;
+      strokeAll(ctx);
+      ctx.globalAlpha = 1;
+      strokeFocus(ctx, focus);
+      drawFlow(ctx, now);
+    }
+
+    function isMarked(i) {
+      return i === state.node || i === hover || i === wayFrom;
     }
 
     function shape(n, x, y, r) {
@@ -430,7 +466,7 @@
       ctx.strokeStyle = colors.bg;
       ctx.lineWidth = 1;
       ctx.stroke();
-      if (i === state.node || i === hover || i === wayFrom) {
+      if (isMarked(i)) {
         shape(n, x, y, r + 4);
         ctx.strokeStyle = colors.strong;
         ctx.lineWidth = 2;
@@ -439,12 +475,12 @@
       ctx.globalAlpha = 1;
     }
 
-    function drawLabels(focus) {
+    function drawLabels(g, focus) {
       // Room kept for what lies over the canvas
       const taken = covers.slice();
       const place = function (text, x, y, size, color, must, bold) {
-        ctx.font = (bold ? "700 " : "") + size + "px " + colors.font;
-        const w = ctx.measureText(text).width;
+        g.font = (bold ? "700 " : "") + size + "px " + colors.font;
+        const w = g.measureText(text).width;
         const left = clamp(x - w / 2, 4, Math.max(4, width - w - 4));
         const box = [left - 4, y - size, left + w + 4, y + size * 0.4];
         if (!must) {
@@ -457,12 +493,12 @@
           if (hit) return false;
         }
         taken.push(box);
-        ctx.lineJoin = "round";
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = colors.bg;
-        ctx.strokeText(text, left, y);
-        ctx.fillStyle = color;
-        ctx.fillText(text, left, y);
+        g.lineJoin = "round";
+        g.lineWidth = 4;
+        g.strokeStyle = colors.bg;
+        g.strokeText(text, left, y);
+        g.fillStyle = color;
+        g.fillText(text, left, y);
         return true;
       };
       const label = function (i, must) {
@@ -520,6 +556,22 @@
       });
     }
 
+    function drawPlain(focus, now) {
+      ctx.clearRect(0, 0, width, height);
+      drawEdges(focus, now);
+      // The ones that stand out go on top of the faded ones, and the
+      // bigger under the smaller
+      if (focus) {
+        byRank.forEach(function (i) {
+          if (!focus.has(i)) drawNode(i, true);
+        });
+      }
+      byRank.forEach(function (i) {
+        if (!focus || focus.has(i)) drawNode(i, false);
+      });
+      drawLabels(ctx, focus);
+    }
+
     function draw(now) {
       frame = 0;
       if (animation) {
@@ -535,21 +587,17 @@
       }
       const dpr = canvas.width / Math.max(1, width);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
       const focus = focused();
-      drawEdges(focus, now);
-      // The ones that stand out go on top of the faded ones, and the
-      // bigger under the smaller
-      if (focus) {
-        byRank.forEach(function (i) {
-          if (!focus.has(i)) drawNode(i, true);
-        });
+      const dirty = changed;
+      changed = false;
+      let more = false;
+      if (look && !forcedColors.matches) {
+        more = look.draw(ctx, focus, now, dirty);
+      } else {
+        drawPlain(focus, now);
       }
-      byRank.forEach(function (i) {
-        if (!focus || focus.has(i)) drawNode(i, false);
-      });
-      drawLabels(focus);
-      if (animation || (state.way && now < flowUntil)) invalidate();
+      if (animation) invalidate();
+      else if (more || (state.way && now < flowUntil)) wake();
     }
 
     // --- Moving the view ----------------------------------------------------
@@ -1227,6 +1275,60 @@
       });
     }
 
+    // What another look has to draw with
+    const map = {
+      root: root,
+      stage: stage,
+      canvas: canvas,
+      signal: abort.signal,
+      reducedMotion: reducedMotion,
+      SHADES: SHADES,
+      POST_COLORS: POST_COLORS,
+      el: el,
+      clamp: clamp,
+      on: on,
+      wake: wake,
+      shown: shown,
+      radius: radius,
+      isMarked: isMarked,
+      strokeEdges: strokeEdges,
+      strokeAll: strokeAll,
+      strokeFocus: strokeFocus,
+      drawFlow: drawFlow,
+      drawLabels: drawLabels,
+      // These change: they are read when they are needed
+      get nodes() {
+        return nodes;
+      },
+      get edges() {
+        return edges;
+      },
+      get topics() {
+        return topics;
+      },
+      get byRank() {
+        return byRank;
+      },
+      get colors() {
+        return colors;
+      },
+      get state() {
+        return state;
+      },
+      get view() {
+        return view;
+      },
+      get fitScale() {
+        return fitScale;
+      },
+      get width() {
+        return width;
+      },
+      get height() {
+        return height;
+      },
+    };
+
     fetch(config.url, { signal: abort.signal })
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1234,9 +1336,12 @@
       })
       .then(function (data) {
         load(data);
+        look = other && other(map);
         readColors();
         resize();
+        if (look) look.load();
         bind();
+        if (look) look.bind();
         root.dataset.ready = "true";
       })
       .catch(function (err) {
@@ -1261,8 +1366,13 @@
       current = null;
     }
     if (!root || current) return;
+    const name = root.dataset.look;
+    const other = (window.__pochiGraphLooks || {})[name];
+    // After a swap this can come before the page's own script, which has its
+    // look and calls it again
+    if (name !== "cyber" && !other) return;
     const config = root.querySelector("[data-pochi-graph-config]");
-    current = create(root, JSON.parse(config.textContent));
+    current = create(root, JSON.parse(config.textContent), other);
   }
 
   window.__pochiGraph = init;

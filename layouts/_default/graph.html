@@ -5,6 +5,10 @@
   title, the page's text (the lead) and the controls lie over it. The list
   follows in the usual container.
 
+  How the map looks is params.graph.look, or the same in the front matter
+  (helpers/graph_look.html). A look other than the plain one adds a style
+  sheet and a script of its own, so a page has only what it uses.
+
   css/components/graph.css and js/graph.js are loaded here only, so other
   pages do not carry them. The styles go into the bundle's components layer
   (core/resources_css.html). On a PJAX visit, navigation.js waits for a
@@ -15,10 +19,17 @@
   <main id="main-content" class="main-content">
     {{ $open := resources.FromString "css/layers/graph-open.css" "@layer components {\n" }}
     {{ $close := resources.FromString "css/layers/graph-close.css" "}\n" }}
-    {{ $css := slice $open (resources.Get "css/components/graph.css") $close | resources.Concat "css/graph.css" | resources.Minify | fingerprint }}
+    {{ $look := partial "helpers/graph_look.html" . }}
+    {{ $styles := slice (resources.Get "css/components/graph.css") }}
+    {{ $scripts := slice (resources.Get "js/graph.js") }}
+    {{ if eq $look "cosmos" }}
+      {{ $styles = $styles | append (resources.Get "css/components/graph-cosmos.css") }}
+      {{ $scripts = slice (resources.Get "js/graph-cosmos.js") | append $scripts }}
+    {{ end }}
+    {{ $css := slice $open | append $styles | append $close | resources.Concat (printf "css/graph-page-%s.css" $look) | resources.Minify | fingerprint }}
     <link rel="stylesheet" href="{{ $css.RelPermalink }}" />
     {{ partial "molecules/graph.html" . }}
-    {{ $graph := resources.Get "js/graph.js" | resources.Minify | fingerprint }}
+    {{ $graph := $scripts | resources.Concat (printf "js/graph-page-%s.js" $look) | resources.Minify | fingerprint }}
     <script
       defer
       src="{{ $graph.RelPermalink }}"

@@ -9,6 +9,7 @@
   list is all there.
 */}}
 {{ $graph := partial "helpers/graph_data.html" . }}
+{{ $look := partial "helpers/graph_look.html" . }}
 {{ if not $graph.nodes }}
   {{ partial "molecules/breadcrumbs.html" . }}
   <div class="l-container graph-below">
@@ -30,7 +31,7 @@
     {{ end }}
   {{ end }}
   {{ $config := dict "url" $data.RelPermalink "strings" $strings }}
-  <div class="graph" data-pochi-graph>
+  <div class="graph" data-look="{{ $look }}" data-pochi-graph>
     <script type="application/json" data-pochi-graph-config>
       {{ $config | jsonify | safeJS }}
     </script>
@@ -90,6 +91,15 @@
           >
             <span aria-hidden="true">⤢</span>
           </button>
+          {{ if eq $look "cosmos" }}
+            <button
+              type="button"
+              class="graph-still"
+              aria-label="{{ T "graph_still" }}"
+              aria-pressed="false"
+              data-pochi-graph-still
+            ></button>
+          {{ end }}
         </div>
       </div>
       <div class="graph-under" data-pochi-graph-under data-pochi-graph-cover>

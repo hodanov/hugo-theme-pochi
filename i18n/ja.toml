@@ -316,6 +316,9 @@ other = "縮小"
 [graph_zoom_fit]
 other = "全体を表示"
 
+[graph_still]
+other = "動きを止める"
+
 [graph_show_similar]
 other = "内容が近い記事の線も表示"
 

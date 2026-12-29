@@ -98,6 +98,49 @@
   --pochi-graph-topic: light-dark(var(--pochi-teal-52), var(--pochi-teal-77));
   --pochi-graph-glow: light-dark(transparent, oklch(77% 0.08 180 / 0.16));
 
+  /* The map's "cosmos" look (components/graph-cosmos.css, js/graph-cosmos.js):
+     a night sky in dark, where the points keep the colors above, and gems in
+     light. The rims tell the stones from the ground, so they are what has
+     the contrast: a stone's planes run up to white. */
+  --pochi-graph-ground: light-dark(
+    oklch(98.5% 0.008 210),
+    oklch(12% 0.018 230)
+  );
+  --pochi-graph-ground-deep: light-dark(
+    oklch(96% 0.014 235),
+    oklch(12% 0.018 230)
+  );
+  --pochi-graph-nebula-1: light-dark(transparent, oklch(24% 0.05 265 / 0.55));
+  --pochi-graph-nebula-2: light-dark(transparent, oklch(26% 0.05 185 / 0.5));
+  --pochi-graph-old-cosmos: light-dark(
+    oklch(60% 0.03 215),
+    oklch(55% 0.03 210)
+  );
+  --pochi-graph-topic-cosmos: light-dark(
+    oklch(45% 0.085 181),
+    var(--pochi-teal-77)
+  );
+  --pochi-graph-gem-entity: oklch(58% 0.22 8);
+  --pochi-graph-gem-1: oklch(62% 0.125 178);
+  --pochi-graph-gem-2: oklch(55% 0.17 252);
+  --pochi-graph-gem-3: oklch(60% 0.16 152);
+  --pochi-graph-gem-4: oklch(54% 0.2 288);
+  --pochi-graph-gem-5: oklch(68% 0.125 212);
+  --pochi-graph-gem-6: oklch(70% 0.17 125);
+  --pochi-graph-gem-clear: oklch(93% 0.018 215);
+  --pochi-graph-rim-entity: color-mix(
+    in oklab,
+    var(--pochi-graph-gem-entity) 70%,
+    black
+  );
+  --pochi-graph-rim-1: color-mix(in oklab, var(--pochi-graph-gem-1) 70%, black);
+  --pochi-graph-rim-2: color-mix(in oklab, var(--pochi-graph-gem-2) 70%, black);
+  --pochi-graph-rim-3: color-mix(in oklab, var(--pochi-graph-gem-3) 70%, black);
+  --pochi-graph-rim-4: color-mix(in oklab, var(--pochi-graph-gem-4) 70%, black);
+  --pochi-graph-rim-5: color-mix(in oklab, var(--pochi-graph-gem-5) 70%, black);
+  --pochi-graph-rim-6: color-mix(in oklab, var(--pochi-graph-gem-6) 70%, black);
+  --pochi-graph-rim-clear: oklch(60% 0.04 215);
+
   /* The ask page's desk (components/ask.css): light words on deep teal in
      both themes. Mark is behind an [n] and the source it points out. */
   --pochi-ask-ground: light-dark(oklch(36% 0.06 181), oklch(25% 0.035 185));
@@ -362,6 +405,12 @@
     --pochi-graph-label: var(--pochi-gray-31);
     --pochi-graph-topic: var(--pochi-teal-52);
     --pochi-graph-glow: transparent;
+    --pochi-graph-ground: oklch(98.5% 0.008 210);
+    --pochi-graph-ground-deep: oklch(96% 0.014 235);
+    --pochi-graph-nebula-1: transparent;
+    --pochi-graph-nebula-2: transparent;
+    --pochi-graph-old-cosmos: oklch(60% 0.03 215);
+    --pochi-graph-topic-cosmos: oklch(45% 0.085 181);
     --pochi-ask-ground: oklch(36% 0.06 181);
     --pochi-inline-code-bg: var(--pochi-slate-98);
     --pochi-inline-code-border: var(--pochi-gray-74);
