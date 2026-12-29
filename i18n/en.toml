@@ -334,7 +334,7 @@ other = "Select a point to see what it connects to. “Surprise me” picks a po
 other = "Selected"
 
 [graph_selected]
-other = "{name} selected, {count} connections"
+other = "“{name}” selected, {count} connections"
 
 [graph_open]
 other = "Read it"
@@ -358,13 +358,16 @@ other = "Bridge between topics"
 other = "Find a way from here"
 
 [graph_path_pick]
-other = "From {name}: now select where to go."
+other = "Select where to go"
+
+[graph_path_start]
+other = "Starting from “{name}”."
 
 [graph_path_help]
-other = "Select a point on the map, go through a topic, or let “Surprise me” decide."
+other = "Select a point on the map, or find one in the topics below."
 
 [graph_path_title]
-other = "From {from} to {to}"
+other = "From “{from}” to “{to}”"
 
 [graph_path_none]
 other = "No way was found between them."

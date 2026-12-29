@@ -332,7 +332,7 @@ other = "点を選ぶと、つながる記事と言葉を表示します。「�
 other = "選んだ点"
 
 [graph_selected]
-other = "{name}を選びました。つながりは {count} 件です。"
+other = "『{name}』を選びました。つながりは {count} 件です。"
 
 [graph_open]
 other = "読む"
@@ -356,13 +356,16 @@ other = "トピックをつなぐ記事"
 other = "ここからの道順を調べる"
 
 [graph_path_pick]
-other = "{name}から出発します。行き先を選んでください。"
+other = "行き先を選んでください"
+
+[graph_path_start]
+other = "『{name}』から出発します。"
 
 [graph_path_help]
-other = "グラフの点を選ぶか、話題から探すか、「おまかせ」で決められます。"
+other = "グラフの点を選ぶか、以下の話題の中から探せます。"
 
 [graph_path_title]
-other = "{from}から{to}まで"
+other = "『{from}』から『{to}』まで"
 
 [graph_path_none]
 other = "この 2 つをつなぐ道はありません。"

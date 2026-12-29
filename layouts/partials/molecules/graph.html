@@ -20,7 +20,7 @@
 {{ else }}
   {{ $data := $graph | jsonify | resources.FromString (printf "graph/map.%s.json" site.Language.Lang) | fingerprint }}
   {{ $strings := dict }}
-  {{ range slice "failed" "selected" "open" "open_in" "close" "topic" "play" "pause" "clock" "path_help" "bridge" "path_from" "path_pick" "path_title" "path_none" "path_found" "kind_post" "kind_short" "kind_entity" "type_tech" "type_concept" "type_project" "type_place" "type_thing" "period" "years" }}
+  {{ range slice "failed" "selected" "open" "open_in" "close" "topic" "play" "pause" "clock" "path_help" "bridge" "path_from" "path_pick" "path_start" "path_title" "path_none" "path_found" "kind_post" "kind_short" "kind_entity" "type_tech" "type_concept" "type_project" "type_place" "type_thing" "period" "years" }}
     {{ $strings = merge $strings (dict . (T (printf "graph_%s" .))) }}
   {{ end }}
   {{ $strings = merge $strings (dict "open_in" (replace $strings.open_in "{language}" $graph.langName)) }}

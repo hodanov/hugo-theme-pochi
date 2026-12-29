@@ -240,7 +240,7 @@ test("F-27: finding a point shows what it connects to, by kind", async ({
     p.getByRole("list", { name: "Revisited by" }).getByRole("button"),
   ).toHaveText(["Post Without TOC"]);
   await expect(page.locator("[data-pochi-graph-status]")).toHaveText(
-    "Post With TOC selected, 3 connections",
+    "“Post With TOC” selected, 3 connections",
   );
 });
 
@@ -297,7 +297,7 @@ test("F-27: where to go can be left to chance", async ({ page }) => {
     .getByRole("button", { name: "Find a way from here" })
     .click();
   await surprise(page).click();
-  await expect(heading2(page)).toHaveText(/^From Sample Post One to /);
+  await expect(heading2(page)).toHaveText(/^From “Sample Post One” to “.+”$/);
 });
 
 test("F-27: the slider takes the map back through the years", async ({
@@ -381,10 +381,12 @@ test("F-27: the way between two points is listed step by step", async ({
   await pick(page, "Sample Post One");
   const p = panel(page);
   await p.getByRole("button", { name: "Find a way from here" }).click();
-  await expect(p).toContainText("From Sample Post One: now select");
+  // The name is apart from the sentence around it
+  await expect(heading2(page)).toHaveText("Select where to go");
+  await expect(p).toContainText("Starting from “Sample Post One”.");
   await pick(page, "Pagination Post 5");
   await expect(p.getByRole("heading", { level: 2 })).toHaveText(
-    "From Sample Post One to Pagination Post 5",
+    "From “Sample Post One” to “Pagination Post 5”",
   );
   await expect(p.locator(".graph-path button")).toHaveText([
     "Sample Post One",

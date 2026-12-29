@@ -1216,10 +1216,10 @@
     }
 
     function showPicking() {
-      const text = t("path_pick", { name: nodes[wayFrom].label });
+      const start = t("path_start", { name: nodes[wayFrom].label });
       show(
-        text,
-        [el("p", {}, [t("path_help")])],
+        t("path_pick"),
+        [el("p", {}, [start]), el("p", {}, [t("path_help")])],
         [
           el(
             "ul",
@@ -1231,7 +1231,7 @@
         ],
         true,
       );
-      say(text);
+      say(start + " " + t("path_pick"));
     }
 
     function showWay(from, to, focus) {
@@ -1335,7 +1335,11 @@
         topic.label,
         [
           wayFrom >= 0 &&
-            el("p", {}, [t("path_pick", { name: nodes[wayFrom].label })]),
+            el("p", {}, [
+              t("path_start", { name: nodes[wayFrom].label }),
+              el("br"),
+              t("path_pick"),
+            ]),
           topic.period && el("p", { class: "graph-meta" }, [topic.period]),
           topic.summary && el("p", {}, [topic.summary]),
         ],
