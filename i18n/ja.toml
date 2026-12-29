@@ -251,6 +251,9 @@ other = "記事"
 [ask_short]
 other = "ショート"
 
+[ask_page]
+other = "ページ"
+
 [ask_not_found]
 other = "記事には、答えになる内容が見つかりませんでした。"
 

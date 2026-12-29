@@ -132,6 +132,11 @@
   position: absolute;
 }
 
+/* Turnstile's box, when it shows: beside the submit, not a row of its own */
+.ask-check {
+  margin-inline-end: auto;
+}
+
 .ask-check:empty {
   display: none;
 }

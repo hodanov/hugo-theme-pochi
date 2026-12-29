@@ -253,6 +253,9 @@ other = "Post"
 [ask_short]
 other = "Short"
 
+[ask_page]
+other = "Page"
+
 [ask_not_found]
 other = "No answer was found in the posts."
 

@@ -93,7 +93,7 @@ ask:
 - Without `endpoint` the page says that asking is not available yet (`ask_unavailable`).
 - The question is the page's largest text. Once sent, the part around it shrinks and the question, still in its field, heads the answer below, with the posts it rests on beside it (below it on a narrow screen). Edit it to ask again, or start over with "Ask another question". Pointing at an `[n]` in the answer marks its post. Ctrl+Enter (Cmd+Enter) sends.
 - `examples` are per language: give them in `languages.<lang>.params.ask.examples` on a multilingual site.
-- With `turnstileSiteKey`, the page loads Cloudflare Turnstile (`https://challenges.cloudflare.com`; allow it in a Content Security Policy) and sends its token with each question. The widget shows only when the reader must be asked something (`appearance: interaction-only`); a question sent before the check is done goes when it is. Without it, no third-party script loads and no token is sent.
+- With `turnstileSiteKey`, the page loads Cloudflare Turnstile (`https://challenges.cloudflare.com`; allow it in a Content Security Policy) and sends its token with each question. The widget shows only when the reader must be asked something (`appearance: interaction-only`); a question sent before the check is done goes when it is. Each question needs a check of its own; after an answer, the next one starts when the reader turns to the question again, so its box does not show over the answer. Without it, no third-party script loads and no token is sent.
 - The strings are `ask_*` in `i18n/`, and a site can override any of them in its own `i18n/`. `ask_caution` (the answer can be wrong) is shown with every answer. `ask_note` is the site's to add, below the examples, such as what it keeps of a question; the theme has none.
 
 ### API
@@ -137,7 +137,7 @@ ask:
 `status` may also be `"busy"` (no more answers for now), with `related` as for `not_found`.
 
 - `answer` is plain text: paragraphs are split on blank lines, and each `[n]` that names a source becomes a link to it. It is never read as HTML, and links come only from `sources` and `related`, never from the answer.
-- `section` (the heading the source was found under) may be empty. `kind`, `"post"` or `"short"`, is optional, in `sources` and `related`: it is shown before the date.
+- `section` (the heading the source was found under) may be empty. `kind`, `"post"`, `"short"` or `"page"`, is optional, in `sources` and `related`: it is shown before the date. `publishDate` may be empty, and no date is shown.
 - `429` says the reader asked too often, `403` that the Turnstile check failed; any other error says the question could not be answered just now.
 
 `workers/ask-hodalog/` in the hodalog.com repository is an implementation on Cloudflare Workers AI.
