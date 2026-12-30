@@ -167,7 +167,7 @@ for (const shot of ["375-light", "1280-light", "1280-dark"]) {
       await topic.locator("summary").click();
       await topic.locator(".graph-topic-show").click();
       await page
-        .locator(".graph-members button", { hasText: "Post With TOC" })
+        .getByRole("button", { name: "Show on the map: Post With TOC" })
         .click();
       await topic.locator("summary").click();
       await expect(page.locator(".graph-panel h2")).toHaveText("Post With TOC");
@@ -176,6 +176,31 @@ for (const shot of ["375-light", "1280-light", "1280-dark"]) {
       await expect(page).toHaveScreenshot(`graph-selected-${shot}.png`, {
         fullPage: true,
       });
+    });
+  });
+}
+
+// A topic in the panel: its subjects and its posts
+for (const shot of ["375-light", "1280-dark"]) {
+  const [width, theme] = shot.split("-");
+  test.describe(`graph-topic @${shot}`, () => {
+    test.use({
+      viewport: VIEWPORTS[width],
+      colorScheme: theme,
+      reducedMotion: "reduce",
+    });
+
+    test("matches baseline", async ({ page }) => {
+      await page.goto("/page/graph/");
+      await settle(page, { theme, waitFor: ".graph[data-ready]" });
+      const topic = page.locator(".graph-topic").nth(1);
+      await topic.locator("summary").click();
+      await topic.locator(".graph-topic-show").click();
+      await expect(page.locator(".graph-panel .graph-fold")).toBeVisible();
+      await page.evaluate(() => document.activeElement.blur());
+      await expect(page.locator(".graph-panel")).toHaveScreenshot(
+        `graph-topic-${shot}.png`,
+      );
     });
   });
 }

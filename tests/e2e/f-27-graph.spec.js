@@ -39,12 +39,19 @@ async function pick(page, text) {
   await page.locator(".graph-topic-show").nth(topic).focus();
   await page.keyboard.press("Enter");
   await expect(heading2(page)).toBeFocused();
+  // On a phone the subjects are folded
+  const folded = panel(page).locator(".graph-fold:not([open]) summary");
+  if (await folded.count()) {
+    await folded.focus();
+    await page.keyboard.press("Enter");
+  }
   const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const points = panel(page).locator(".graph-members button");
+  // Each starts with its name: a subject's is the button, a post's a link
+  const points = panel(page).locator(".graph-members li > :first-child");
   const exact = points.filter({ hasText: new RegExp(`^${escaped}$`, "i") });
   const all = (await exact.count()) ? exact : points.filter({ hasText: text });
   const name = await all.first().textContent();
-  await all.first().focus();
+  await all.first().locator("..").getByRole("button").focus();
   await page.keyboard.press("Enter");
   await expect(heading2(page)).toContainText(name);
   await expect(heading2(page)).toBeFocused();
@@ -404,15 +411,99 @@ test("F-27: no way between parts that do not connect", async ({ page }) => {
   await expect(p).toContainText("No way was found");
 });
 
-test("F-27: without the similar lines, they are not connections", async ({
+test("F-27: the lines between similar posts can be left out, and only they", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  const lines = page.getByRole("checkbox", { name: /similar/ });
+  const key = page.locator(".graph-legend [data-key=similar]");
+  await expect(lines).toBeChecked();
+  await expect(key).toBeVisible();
+  const all = await drawn(page);
+  await lines.uncheck();
+  await expect.poll(() => drawn(page)).toBeLessThan(all);
+  await expect(key).toBeHidden();
+  // What a post is similar to is still told
+  await pick(page, "Image Size");
+  await expect(
+    panel(page).getByRole("list", { name: "Similar" }),
+  ).toBeVisible();
+});
+
+test("F-27: on a phone the lines between similar posts start left out", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const lines = page.getByRole("checkbox", { name: /similar/ });
+  await expect(lines).not.toBeChecked();
+  await pick(page, "Image Size");
+  await expect(
+    panel(page).getByRole("list", { name: "Similar" }),
+  ).toBeVisible();
+  // The reader's choice is not undone by turning the phone
+  await lines.check();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(lines).toBeChecked();
+});
+
+test("F-27: a topic's posts are apart from its subjects, to be read at once", async ({
   page,
 }) => {
   await open(page);
-  await pick(page, "Image Size");
-  const similar = panel(page).getByRole("list", { name: "Similar" });
-  await expect(similar).toBeVisible();
-  await page.getByRole("checkbox", { name: /similar/ }).uncheck();
-  await expect(similar).toHaveCount(0);
+  const topic = topicNamed(page, "Headings and contents");
+  await topic.locator("summary").click();
+  await topic.locator(".graph-topic-show").click();
+  const p = panel(page);
+  const posts = p.getByRole("list", { name: "Post", exact: true });
+  const subjects = p.getByRole("list", { name: "Subject", exact: true });
+  await expect(posts.getByRole("listitem")).toHaveCount(5);
+  await expect(subjects.getByRole("link")).toHaveCount(0);
+  await expect(subjects.getByRole("button", { name: "Hugo" })).toBeVisible();
+  // The newest first
+  const dates = await posts.locator("time").allTextContents();
+  expect(dates).toEqual([...dates].sort().reverse());
+  // To its point…
+  await posts
+    .getByRole("button", { name: "Show on the map: Post With TOC" })
+    .click();
+  await expect(heading2(page)).toHaveText("Post With TOC");
+  // …and back, to the post itself
+  await p.getByRole("button", { name: "Headings and contents" }).click();
+  await posts.getByRole("link", { name: "Post With TOC" }).click();
+  await expect(page).toHaveURL(/\/posts\/p-03-with-toc\/$/);
+});
+
+test("F-27: on a phone a topic's subjects start folded", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  const topic = topicNamed(page, "Headings and contents");
+  await topic.locator("summary").click();
+  await topic.locator(".graph-topic-show").click();
+  const p = panel(page);
+  await expect(p.getByRole("link", { name: "Post With TOC" })).toBeVisible();
+  await expect(p.getByRole("button", { name: "Hugo" })).toBeHidden();
+  await p.locator(".graph-fold summary").click();
+  await p.getByRole("button", { name: "Hugo" }).click();
+  await expect(heading2(page)).toHaveText("Hugo");
+});
+
+test("F-27: a topic's posts are where to go while a way is looked for", async ({
+  page,
+}) => {
+  await open(page);
+  await pick(page, "Sample Post One");
+  const p = panel(page);
+  await p.getByRole("button", { name: "Find a way from here" }).click();
+  await p.getByRole("button", { name: "Paging" }).click();
+  await expect(p.getByRole("link")).toHaveCount(0);
+  await p.getByRole("button", { name: "Pagination Post 5" }).click();
+  await expect(heading2(page)).toHaveText(
+    "From “Sample Post One” to “Pagination Post 5”",
+  );
 });
 
 // The middle of what the head, the panel and the legend leave of the map at

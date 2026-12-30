@@ -336,6 +336,9 @@ other = "How to use the map"
 [graph_help]
 other = "Select a point to see what it connects to. “Surprise me” picks a post for you. The slider shows only what had been written by that month. Drag to move; pinch, or scroll with Ctrl or ⌘ held, to zoom. Esc clears the selection."
 
+[graph_help_key]
+other = "The bigger a point, the more posts and subjects it connects (shorts are all one size). Posts and shorts have the color of their topic; there are six colors, so different topics may share one."
+
 [graph_details]
 other = "Selected"
 
@@ -461,6 +464,13 @@ other = "Connection"
 
 [graph_legend_similar]
 other = "Similar posts"
+
+# What a post's color says, and what a point's size says
+[graph_legend_color]
+other = "Color: topic"
+
+[graph_legend_size]
+other = "Size: connections"
 
 [graph_legend_old]
 other = "Not written about lately"

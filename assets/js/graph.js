@@ -55,6 +55,7 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const forcedColors = window.matchMedia("(forced-colors: active)");
   const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
+  const phone = window.matchMedia("(width < 768px)");
   let current = null; // the graph on the page
 
   function el(tag, attrs, children) {
@@ -108,6 +109,9 @@
     const slider = find("years");
     const player = find("play");
     const clockText = find("clock");
+
+    // Too many lines for a phone's map: there they start left out
+    if (phone.matches) similar.checked = false;
 
     let nodes = [];
     let edges = [];
@@ -258,13 +262,9 @@
       return n.born <= clock;
     }
 
-    function shown(link) {
-      return similar.checked || link.type !== "similar";
-    }
-
-    // An edge that is on the map in the month it shows
+    // An edge that is there in the month the map shows
     function isDrawn(e) {
-      return shown(e) && isBorn(nodes[e.from]) && isBorn(nodes[e.to]);
+      return isBorn(nodes[e.from]) && isBorn(nodes[e.to]);
     }
 
     function topicOf(n) {
@@ -290,7 +290,7 @@
         if (at < 0) return null;
         if (at === to) break;
         done.add(at);
-        links[at].filter(shown).forEach(function (link) {
+        links[at].forEach(function (link) {
           const c = cost[at] + (COST[link.type] || 2);
           if (c < cost[link.to]) {
             cost[link.to] = c;
@@ -386,7 +386,7 @@
       }
       if (state.node >= 0) {
         const set = new Set([state.node]);
-        links[state.node].filter(shown).forEach(function (link) {
+        links[state.node].forEach(function (link) {
           set.add(link.to);
         });
         return set;
@@ -425,9 +425,14 @@
       return e.type !== "similar";
     }
 
+    // The lines between similar posts are many, and can be left out here. It
+    // is only about this web of all lines: what is selected keeps its own,
+    // and the panel and the ways know them too.
     function strokeAll(g) {
       const visible = edges.filter(isDrawn);
-      strokeEdges(g, visible.filter(isSimilar), colors.edge, 1, [1, 4]);
+      if (similar.checked) {
+        strokeEdges(g, visible.filter(isSimilar), colors.edge, 1, [1, 4]);
+      }
       strokeEdges(g, visible.filter(isSure), colors.edge, 1);
     }
 
@@ -1085,6 +1090,80 @@
       );
     }
 
+    // A post of a topic: to be read at once, or to be seen on the map
+    function postItem(i) {
+      const n = nodes[i];
+      // While the reader picks where to go, a post is that and not a way out
+      if (wayFrom >= 0 || !n.url) return el("li", {}, [nodeButton(i)]);
+      return el("li", {}, [
+        el(
+          "a",
+          Object.assign(
+            { href: n.url },
+            langOf(n),
+            n.lang && { hreflang: n.lang },
+          ),
+          [n.label],
+        ),
+        el("p", { class: "graph-meta" }, [
+          n.date && el("time", { datetime: n.date }, [n.date]),
+          button(
+            t("topic_show"),
+            function () {
+              select(i, { focus: true, center: true });
+            },
+            {
+              class: "graph-link",
+              "aria-label": t("topic_show") + ": " + n.label,
+            },
+          ),
+        ]),
+      ]);
+    }
+
+    // A topic's posts, under its subjects. A phone's panel is low: there the
+    // subjects start folded, so that the posts are in sight.
+    function membersOf(members) {
+      const part = function (isSubject) {
+        return members.filter(function (i) {
+          return (nodes[i].kind === "entity") === isSubject;
+        });
+      };
+      const subjects = part(true);
+      const posts = part(false).sort(byDate);
+      const list = function (id, items, item) {
+        return el(
+          "ul",
+          { class: "graph-members", "aria-labelledby": id },
+          items.map(item),
+        );
+      };
+      return [
+        subjects.length > 0 &&
+          el(
+            "details",
+            Object.assign(
+              { class: "graph-fold" },
+              !phone.matches && { open: "" },
+            ),
+            [
+              el("summary", {}, [
+                el("h3", { id: "graph-members-subjects" }, [t("kind_entity")]),
+                el("span", {}, [String(subjects.length)]),
+              ]),
+              list("graph-members-subjects", subjects, function (i) {
+                return el("li", {}, [nodeButton(i)]);
+              }),
+            ],
+          ),
+        posts.length > 0 &&
+          el("div", { class: "graph-group" }, [
+            el("h3", { id: "graph-members-posts" }, [t("kind_post")]),
+            list("graph-members-posts", posts, postItem),
+          ]),
+      ];
+    }
+
     // The heading, what is known of it, what can be done, then the rest
     // (which may be long). Returns the paragraph with the buttons.
     function show(title, about, rest, focus) {
@@ -1109,9 +1188,15 @@
       return actions;
     }
 
+    // The newest post first; what has no date by how much it matters
+    function byDate(a, b) {
+      const dates = [nodes[b].date || "", nodes[a].date || ""];
+      return dates[0].localeCompare(dates[1]) || nodes[b].rank - nodes[a].rank;
+    }
+
     function connections(i) {
       const groups = new Map();
-      links[i].filter(shown).forEach(function (link) {
+      links[i].forEach(function (link) {
         const type = TYPES.includes(link.type) ? link.type : "other";
         // Being similar has no direction
         const key = (type === "similar" ? "out" : link.dir) + "_" + type;
@@ -1128,13 +1213,7 @@
         })
         .map(function (key) {
           const id = "graph-group-" + key;
-          // The newest post first; what has no date by how much it matters
-          const members = Array.from(groups.get(key)).sort(function (a, b) {
-            const dates = [nodes[b].date || "", nodes[a].date || ""];
-            return (
-              dates[0].localeCompare(dates[1]) || nodes[b].rank - nodes[a].rank
-            );
-          });
+          const members = Array.from(groups.get(key)).sort(byDate);
           return el("div", { class: "graph-group" }, [
             el("h3", { id: id }, [t(key)]),
             el(
@@ -1300,7 +1379,7 @@
           from: i,
           start: performance.now() + (options.after || 0),
           hit: new Set(
-            links[i].filter(shown).map(function (link) {
+            links[i].map(function (link) {
               return link.to;
             }),
           ),
@@ -1310,7 +1389,7 @@
       say(
         t("selected", {
           name: nodes[i].label,
-          count: links[i].filter(shown).length,
+          count: links[i].length,
         }),
       );
       if (options.center) {
@@ -1341,17 +1420,9 @@
               t("path_pick"),
             ]),
           topic.period && el("p", { class: "graph-meta" }, [topic.period]),
-          topic.summary && el("p", {}, [topic.summary]),
+          topic.summary && el("p", { class: "graph-summary" }, [topic.summary]),
         ],
-        [
-          el(
-            "ul",
-            { class: "graph-members" },
-            members.map(function (i) {
-              return el("li", {}, [nodeButton(i)]);
-            }),
-          ),
-        ],
+        membersOf(members),
         true,
       );
       fit(
@@ -1520,12 +1591,7 @@
       bindPointer();
       bindYears();
       on(surprise, "click", pickAny);
-      on(similar, "change", function () {
-        // A way may have used those lines
-        if (state.way) clear(false);
-        else if (state.node >= 0 && wayFrom < 0) showNode(state.node, false);
-        invalidate();
-      });
+      on(similar, "change", invalidate);
       root
         .querySelectorAll("[data-pochi-graph-zoom]")
         .forEach(function (control) {
