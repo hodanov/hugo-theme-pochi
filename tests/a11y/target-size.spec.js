@@ -57,6 +57,16 @@ const CASES = [
     ],
   },
   {
+    path: "/page/year/",
+    width: 375,
+    selectors: [
+      ".year-read",
+      "[data-pochi-year-position]",
+      ".year-stars button",
+      ".year-topics button",
+    ],
+  },
+  {
     path: "/page/ask/",
     width: 375,
     selectors: ["#ask-question", ".ask-submit", ".ask-examples-list button"],

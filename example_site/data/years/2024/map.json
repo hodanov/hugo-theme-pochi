@@ -1,0 +1,439 @@
+{
+  "stats": {
+    "nodes": 20,
+    "edges": 27,
+    "communities": 3,
+    "modularity": 0.5
+  },
+  "communities": [
+    {
+      "id": 0,
+      "label": "目次と見出し",
+      "en": "Headings and contents",
+      "summary": "見出しから目次を作る記事のまとまり。",
+      "summaryEn": "Posts on headings and the table of contents made from them.",
+      "size": 7,
+      "top": ["e:hugo", "e:toc"],
+      "freshness": 2.58
+    },
+    {
+      "id": 1,
+      "label": "2024年のページ送り",
+      "en": "Paging in 2024",
+      "summary": "一覧をページに分ける記事のまとまり。",
+      "summaryEn": "Posts that fill the paged lists.",
+      "size": 6,
+      "top": ["e:pagination"],
+      "freshness": 2.89
+    },
+    {
+      "id": 2,
+      "label": "本文の部品",
+      "en": "Parts of a post",
+      "summary": "画像、コード、脚注など、本文の部品の記事。",
+      "summaryEn": "Posts on images, code blocks and footnotes.",
+      "size": 7,
+      "top": ["e:markdown", "e:pochi", "e:images"],
+      "freshness": 2.21
+    }
+  ],
+  "nodes": [
+    {
+      "id": "d:p-00-archive-2023",
+      "kind": "post",
+      "label": "Archive Sample 2023",
+      "url": "/posts/p-00-archive-2023/",
+      "date": "2023-11-15",
+      "x": -420,
+      "y": -60,
+      "rank": 0.6,
+      "community": 0,
+      "betweenness": 0,
+      "freshness": 0.477
+    },
+    {
+      "id": "d:p-01-sample-1",
+      "kind": "post",
+      "label": "Sample Post One",
+      "url": "/posts/p-01-sample-1/",
+      "date": "2024-01-10",
+      "x": -330,
+      "y": 90,
+      "rank": 0.8,
+      "community": 0,
+      "betweenness": 0.05,
+      "freshness": 0.503
+    },
+    {
+      "id": "d:p-01-sample-2",
+      "kind": "post",
+      "label": "Sample Post Two",
+      "url": "/posts/p-01-sample-2/",
+      "date": "2024-02-15",
+      "x": -250,
+      "y": -130,
+      "rank": 0.7,
+      "community": 0,
+      "betweenness": 0,
+      "freshness": 0.521
+    },
+    {
+      "id": "d:p-03-with-toc",
+      "kind": "post",
+      "label": "Post With TOC",
+      "url": "/posts/p-03-with-toc/",
+      "date": "2024-03-10",
+      "x": -120,
+      "y": 20,
+      "rank": 1.4,
+      "community": 0,
+      "betweenness": 0.42,
+      "freshness": 0.533
+    },
+    {
+      "id": "d:p-04-no-toc",
+      "kind": "post",
+      "label": "Post Without TOC",
+      "url": "/posts/p-04-no-toc/",
+      "date": "2024-04-12",
+      "x": -190,
+      "y": 190,
+      "rank": 0.9,
+      "community": 0,
+      "betweenness": 0,
+      "freshness": 0.55
+    },
+    {
+      "id": "d:p-06-pagination-1",
+      "kind": "post",
+      "label": "Pagination Post 1",
+      "url": "/posts/p-06-pagination-1/",
+      "date": "2024-06-01",
+      "x": 260,
+      "y": -200,
+      "rank": 0.8,
+      "community": 1,
+      "betweenness": 0,
+      "freshness": 0.576
+    },
+    {
+      "id": "d:p-06-pagination-2",
+      "kind": "post",
+      "label": "Pagination Post 2",
+      "url": "/posts/p-06-pagination-2/",
+      "date": "2024-06-02",
+      "x": 340,
+      "y": -120,
+      "rank": 0.8,
+      "community": 1,
+      "betweenness": 0,
+      "freshness": 0.577
+    },
+    {
+      "id": "d:p-06-pagination-3",
+      "kind": "post",
+      "label": "Pagination Post 3",
+      "url": "/posts/p-06-pagination-3/",
+      "date": "2024-06-03",
+      "x": 420,
+      "y": -210,
+      "rank": 0.7,
+      "community": 1,
+      "betweenness": 0,
+      "freshness": 0.577
+    },
+    {
+      "id": "d:p-06-pagination-4",
+      "kind": "post",
+      "label": "Pagination Post 4",
+      "url": "/posts/p-06-pagination-4/",
+      "date": "2024-06-04",
+      "x": 380,
+      "y": -310,
+      "rank": 0.7,
+      "community": 1,
+      "betweenness": 0,
+      "freshness": 0.578
+    },
+    {
+      "id": "d:p-06-pagination-5",
+      "kind": "post",
+      "label": "Pagination Post 5",
+      "url": "/posts/p-06-pagination-5/",
+      "date": "2024-06-05",
+      "x": 190,
+      "y": -90,
+      "rank": 1.1,
+      "community": 1,
+      "betweenness": 0.3,
+      "freshness": 0.578
+    },
+    {
+      "id": "d:p-14-lightbox",
+      "kind": "post",
+      "label": "Lightbox Test",
+      "url": "/posts/p-14-lightbox/",
+      "date": "2024-05-20",
+      "x": 180,
+      "y": 210,
+      "rank": 0.8,
+      "community": 2,
+      "betweenness": 0.1,
+      "freshness": 0.57
+    },
+    {
+      "id": "d:p-15-code-copy",
+      "kind": "post",
+      "label": "Post With Code Blocks",
+      "url": "/posts/p-15-code-copy/",
+      "date": "2024-03-15",
+      "x": 60,
+      "y": 310,
+      "rank": 0.8,
+      "community": 2,
+      "betweenness": 0,
+      "freshness": 0.535
+    },
+    {
+      "id": "d:p-16-footnotes",
+      "kind": "post",
+      "label": "Post With Footnotes",
+      "url": "/posts/p-16-footnotes/",
+      "date": "2024-03-16",
+      "x": -40,
+      "y": 230,
+      "rank": 0.7,
+      "community": 2,
+      "betweenness": 0,
+      "freshness": 0.536
+    },
+    {
+      "id": "d:p-19-image-size",
+      "kind": "post",
+      "label": "Image Size Hints",
+      "url": "/posts/p-19-image-size/",
+      "date": "2024-05-19",
+      "x": 280,
+      "y": 300,
+      "rank": 0.7,
+      "community": 2,
+      "betweenness": 0,
+      "freshness": 0.569
+    },
+    {
+      "id": "e:hugo",
+      "kind": "entity",
+      "type": "tech",
+      "label": "Hugo",
+      "en": "Hugo",
+      "x": 10,
+      "y": -60,
+      "rank": 3.4,
+      "community": 0,
+      "betweenness": 0.3,
+      "freshness": 0.578
+    },
+    {
+      "id": "e:toc",
+      "kind": "entity",
+      "type": "concept",
+      "label": "目次",
+      "en": "Table of contents",
+      "x": -230,
+      "y": 40,
+      "rank": 1.6,
+      "community": 0,
+      "betweenness": 0,
+      "freshness": 0.55
+    },
+    {
+      "id": "e:pagination",
+      "kind": "entity",
+      "type": "concept",
+      "label": "ページ送り",
+      "en": "Pagination",
+      "x": 330,
+      "y": -215,
+      "rank": 2.6,
+      "community": 1,
+      "betweenness": 0,
+      "freshness": 0.578
+    },
+    {
+      "id": "e:images",
+      "kind": "entity",
+      "type": "thing",
+      "label": "画像",
+      "en": "Images",
+      "x": 200,
+      "y": 320,
+      "rank": 1.8,
+      "community": 2,
+      "betweenness": 0,
+      "freshness": 0.57
+    },
+    {
+      "id": "e:markdown",
+      "kind": "entity",
+      "type": "tech",
+      "label": "Markdown",
+      "en": "Markdown",
+      "x": 60,
+      "y": 190,
+      "rank": 2.2,
+      "community": 2,
+      "betweenness": 0.2,
+      "freshness": 0.55
+    },
+    {
+      "id": "e:pochi",
+      "kind": "entity",
+      "type": "project",
+      "label": "pochi",
+      "en": "pochi",
+      "x": 90,
+      "y": 40,
+      "rank": 2,
+      "community": 2,
+      "betweenness": 0.1,
+      "freshness": 0.57
+    }
+  ],
+  "edges": [
+    {
+      "source": "d:p-01-sample-1",
+      "target": "e:hugo",
+      "type": "about"
+    },
+    {
+      "source": "d:p-01-sample-2",
+      "target": "e:hugo",
+      "type": "mentions"
+    },
+    {
+      "source": "d:p-00-archive-2023",
+      "target": "e:toc",
+      "type": "mentions"
+    },
+    {
+      "source": "d:p-03-with-toc",
+      "target": "e:toc",
+      "type": "about"
+    },
+    {
+      "source": "d:p-03-with-toc",
+      "target": "e:hugo",
+      "type": "about"
+    },
+    {
+      "source": "d:p-04-no-toc",
+      "target": "e:toc",
+      "type": "mentions"
+    },
+    {
+      "source": "d:p-04-no-toc",
+      "target": "e:markdown",
+      "type": "mentions"
+    },
+    {
+      "source": "d:p-04-no-toc",
+      "target": "d:p-03-with-toc",
+      "type": "revisits"
+    },
+    {
+      "source": "d:p-01-sample-2",
+      "target": "d:p-01-sample-1",
+      "type": "continues"
+    },
+    {
+      "source": "d:p-06-pagination-1",
+      "target": "e:pagination",
+      "type": "about"
+    },
+    {
+      "source": "d:p-06-pagination-2",
+      "target": "e:pagination",
+      "type": "about"
+    },
+    {
+      "source": "d:p-06-pagination-3",
+      "target": "e:pagination",
+      "type": "about"
+    },
+    {
+      "source": "d:p-06-pagination-4",
+      "target": "e:pagination",
+      "type": "about"
+    },
+    {
+      "source": "d:p-06-pagination-5",
+      "target": "e:pagination",
+      "type": "about"
+    },
+    {
+      "source": "d:p-06-pagination-2",
+      "target": "d:p-06-pagination-1",
+      "type": "continues"
+    },
+    {
+      "source": "d:p-06-pagination-3",
+      "target": "d:p-06-pagination-2",
+      "type": "continues"
+    },
+    {
+      "source": "d:p-06-pagination-4",
+      "target": "d:p-06-pagination-3",
+      "type": "similar"
+    },
+    {
+      "source": "d:p-06-pagination-5",
+      "target": "e:hugo",
+      "type": "mentions"
+    },
+    {
+      "source": "d:p-14-lightbox",
+      "target": "e:images",
+      "type": "about"
+    },
+    {
+      "source": "d:p-14-lightbox",
+      "target": "e:pochi",
+      "type": "mentions"
+    },
+    {
+      "source": "d:p-19-image-size",
+      "target": "e:images",
+      "type": "about"
+    },
+    {
+      "source": "d:p-19-image-size",
+      "target": "d:p-14-lightbox",
+      "type": "similar"
+    },
+    {
+      "source": "d:p-15-code-copy",
+      "target": "e:markdown",
+      "type": "about"
+    },
+    {
+      "source": "d:p-16-footnotes",
+      "target": "e:markdown",
+      "type": "about"
+    },
+    {
+      "source": "d:p-16-footnotes",
+      "target": "d:p-15-code-copy",
+      "type": "links"
+    },
+    {
+      "source": "d:p-01-sample-1",
+      "target": "d:p-04-no-toc",
+      "type": "similar"
+    },
+    {
+      "source": "e:pochi",
+      "target": "e:hugo",
+      "type": "broader"
+    }
+  ]
+}

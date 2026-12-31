@@ -1,0 +1,189 @@
+{{/* A look back at a year (layout: year): a map on a canvas
+  (js/graph-year.js), then the page's text and, from the same data, the
+  topics that grew and everything written that year. The canvas is hidden from
+  assistive technology: what it shows is in the lists, and what can be done
+  with it is done by the buttons and the slider.
+
+  `headline` in the front matter is the year in one line: the heading of the
+  page's text, and what the replay ends with.
+
+  Without JavaScript the map is not shown (graph.css) and the rest is all
+  there. The page never says what was not written: a month or a topic without
+  posts is left out, not shown as empty.
+*/}}
+{{ $year := partial "helpers/year_data.html" . }}
+{{ if not $year.stars }}
+  {{ partial "molecules/breadcrumbs.html" . }}
+  <div class="l-container graph-below">
+    <h1>{{ .Title }}</h1>
+    {{ partial "atoms/content.html" . }}
+    <p>{{ T "graph_unavailable" }}</p>
+  </div>
+{{ else }}
+  {{ $map := dict "stars" $year.stars "subjects" $year.subjects "lines" $year.lines "old" $year.old }}
+  {{ $data := $map | jsonify | resources.FromString (printf "graph/year-%s.%s.json" $year.year site.Language.Lang) | fingerprint }}
+  {{ $strings := dict }}
+  {{ range slice "play" "resume" "again" "figure" "count" "show" }}
+    {{ $strings = merge $strings (dict . (replace (T (printf "year_%s" .)) "{year}" $year.year)) }}
+  {{ end }}
+  {{ range slice "failed" "pause" "open" "open_in" "close" "kind_post" "kind_short" }}
+    {{ $strings = merge $strings (dict . (T (printf "graph_%s" .))) }}
+  {{ end }}
+  {{ $strings = merge $strings (dict "open_in" (replace $strings.open_in "{language}" $year.langName)) }}
+  {{ $config := dict "url" $data.RelPermalink "strings" $strings }}
+  <div class="graph year" data-pochi-year>
+    <script type="application/json" data-pochi-year-config>
+      {{ $config | jsonify | safeJS }}
+    </script>
+    <section
+      class="graph-view"
+      aria-labelledby="year-title"
+      data-pochi-year-view
+    >
+      <div class="graph-head">
+        <div class="graph-lead" data-pochi-year-lead>
+          <h1 id="year-title">{{ .Title }}</h1>
+          {{/* The month of the replay, in the title's place */}}
+          <p
+            class="year-now"
+            aria-hidden="true"
+            data-pochi-year-now
+            hidden
+          ></p>
+          <p class="year-count" data-pochi-year-count>
+            {{- $counts := slice }}
+            {{- with $year.posts }}
+              {{ $counts = $counts | append (printf "%s %d" (T "graph_kind_post") .) }}
+            {{ end }}
+            {{- with $year.shorts }}
+              {{ $counts = $counts | append (printf "%s %d" (T "graph_kind_short") .) }}
+            {{ end }}
+            {{- with $year.new }}
+              {{ $counts = $counts | append (printf "%s %d" (T "year_new") .) }}
+            {{ end }}
+            {{- delimit $counts " · " -}}
+          </p>
+        </div>
+      </div>
+      <div class="graph-stage" data-pochi-year-stage>
+        <canvas aria-hidden="true"></canvas>
+        <div class="graph-zoom">
+          <button
+            type="button"
+            class="graph-still"
+            aria-label="{{ T "graph_still" }}"
+            aria-pressed="false"
+            data-pochi-graph-still
+          ></button>
+        </div>
+      </div>
+      <div class="graph-under" data-pochi-year-under>
+        {{/* What has just lit up, newest first. The list below has it all. */}}
+        <ul
+          class="year-lit"
+          aria-hidden="true"
+          data-pochi-year-lit
+          hidden
+        ></ul>
+        {{ with .Params.headline }}
+          <p
+            class="year-headline"
+            aria-hidden="true"
+            data-pochi-year-headline
+            hidden
+          >
+            {{- . -}}
+          </p>
+        {{ end }}
+        <a class="btn btn-action year-read" href="#year-text" data-pochi-year-read
+          >{{ T "year_read" }}<span aria-hidden="true">&nbsp;↓</span></a
+        >
+        <div class="graph-years">
+          <input
+            type="range"
+            min="0"
+            max="{{ add (len $year.stars) 1 }}"
+            value="0"
+            aria-label="{{ T "year_position" }}"
+            data-pochi-year-position
+            disabled
+          />
+        </div>
+        <button
+          type="button"
+          class="btn btn-action year-play"
+          data-pochi-year-play
+          disabled
+        >
+          {{ $strings.play }}
+        </button>
+      </div>
+      <div
+        class="year-card"
+        role="group"
+        aria-label="{{ T "graph_details" }}"
+        data-pochi-year-card
+        hidden
+      ></div>
+      <p class="u-visually-hidden" role="status" data-pochi-year-status></p>
+    </section>
+    {{ partial "molecules/breadcrumbs.html" . }}
+    <div class="l-container graph-below">
+      <article class="year-text" data-pochi-year-text>
+        <h2 id="year-text">{{ .Params.headline | default (T "year_read") }}</h2>
+        {{ partial "atoms/content.html" . }}
+      </article>
+      {{ with $year.topics }}
+        {{ $most := 1 }}
+        {{ range . }}{{ $most = math.Max $most .now }}{{ end }}
+        <section class="year-topics" aria-labelledby="year-topics-title">
+          <h2 id="year-topics-title">{{ T "year_topics" }}</h2>
+          <p>
+            {{ replace (replace (T "year_topics_help") "{before}" $year.before) "{year}" $year.year }}
+          </p>
+          <ul>
+            {{ range . }}
+              <li style="--year-share: {{ mul (div (float .now) $most) 100 | lang.FormatNumber 0 }}%">
+                <span class="year-topic">{{ .label }}</span>
+                <span class="year-grown"
+                  >{{ with .before }}{{ . }} →{{ end }}
+                  {{ .now }}</span
+                >
+                <button
+                  type="button"
+                  class="graph-link"
+                  aria-label="{{ T "year_show" }}: {{ .label }}"
+                  aria-pressed="false"
+                  data-pochi-year-topic="{{ .id }}"
+                  hidden
+                >
+                  {{ T "year_show" }}
+                </button>
+              </li>
+            {{ end }}
+          </ul>
+        </section>
+      {{ end }}
+      <section class="year-written" aria-labelledby="year-written-title">
+        <h2 id="year-written-title">
+          {{ replace (T "year_written") "{year}" $year.year }}
+        </h2>
+        {{ range $year.months }}
+          <h3>{{ .date | time.Format "January" }}</h3>
+          <ul class="graph-posts">
+            {{ range .stars }}
+              <li>
+                <a
+                  href="{{ .url }}"
+                  {{ with .lang }}lang="{{ . }}" hreflang="{{ . }}"{{ end }}
+                  >{{ .label }}</a
+                >
+                <time datetime="{{ .date }}">{{ .date }}</time>
+              </li>
+            {{ end }}
+          </ul>
+        {{ end }}
+      </section>
+    </div>
+  </div>
+{{ end }}

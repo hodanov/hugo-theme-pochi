@@ -479,3 +479,42 @@ other = "{count}本・{years}年"
 
 [graph_years]
 other = "{from}〜{to}"
+
+# 一年の振り返り（layouts/partials/molecules/year.html、js/graph-year.js）。
+# {year}・{before} は 2026 のような年、{count} は本数。
+[year_play]
+other = "{year}年を再生する"
+
+[year_resume]
+other = "つづきから"
+
+[year_again]
+other = "もう一度"
+
+[year_position]
+other = "再生の位置"
+
+# 再生の最後に、その年の星がつながってできる星座の名前
+[year_figure]
+other = "{year}年座"
+
+[year_count]
+other = "ここまで {count} 本"
+
+[year_new]
+other = "新しいキーワード"
+
+[year_read]
+other = "どんな年だったか"
+
+[year_show]
+other = "星で見る"
+
+[year_topics]
+other = "伸びた話題"
+
+[year_topics_help]
+other = "話題ごとの本数です（{before}年 → {year}年）。"
+
+[year_written]
+other = "{year}年に書いたもの"

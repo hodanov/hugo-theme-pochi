@@ -17,14 +17,29 @@
   page a post that is translated has its translation's title and link; one
   that is not keeps its own, and "lang" says which language that is (for
   lang and hreflang), with its name in "langName".
+
+  Give it the page. For another graph than the site's (the year page's, kept
+  as it was at the end of the year), give it a dict: "page", "computed" (the
+  graph, in the same shape) and "threads" (true: a node that stands for
+  several shorts, by its "members", says how many more in "more").
 */}}
+{{- $page := . -}}
+{{- $computed := "" -}}
+{{- $threads := false -}}
+{{- if reflect.IsMap . -}}
+  {{- $page = .page -}}
+  {{- $computed = .computed -}}
+  {{- $threads = .threads -}}
+{{- else -}}
+  {{- with hugo.Data.graph }}{{ $computed = .computed }}{{ end -}}
+{{- end -}}
 {{- $out := dict -}}
 {{- $en := eq site.Language.Lang "en" -}}
 {{- $translated := newScratch -}}
 {{- $origin := false -}}
 {{- $langName := "" -}}
 {{- if not site.Language.IsDefault -}}
-  {{- range partialCached "core/get_languages.html" . -}}
+  {{- range partialCached "core/get_languages.html" $page -}}
     {{- if .Language.IsDefault }}
       {{ $origin = .Language }}{{ $langName = .Language.Label }}
     {{ end -}}
@@ -36,68 +51,69 @@
   {{- end -}}
 {{- end -}}
 {{- $translations := $translated.Get "of" | default dict -}}
-{{- with hugo.Data.graph -}}
-  {{- with .computed -}}
-    {{- $index := newScratch -}}
-    {{- $nodes := slice -}}
-    {{- range $i, $n := .nodes -}}
-      {{- $index.SetInMap "at" $n.id $i -}}
-      {{- $node := dict "id" $n.id "kind" $n.kind "label" (cond (and $en (ne ($n.en | default "") "")) $n.en $n.label) "x" $n.x "y" $n.y "rank" $n.rank "topic" $n.community -}}
-      {{- with $n.type }}{{ $node = merge $node (dict "type" .) }}{{ end -}}
-      {{- with $n.date }}{{ $node = merge $node (dict "date" .) }}{{ end -}}
-      {{- with $n.url }}
-        {{ $url := strings.TrimPrefix "/" . | relURL }}
-        {{ with index $translations $url }}
-          {{ $node = merge $node (dict "url" .RelPermalink "label" (partial "helpers/page_title.html" .)) }}
-        {{ else }}
-          {{ $node = merge $node (dict "url" $url) }}
-          {{ with $origin }}
-            {{ $node = merge $node (dict "lang" .Lang) }}
-          {{ end }}
+{{- with $computed -}}
+  {{- $index := newScratch -}}
+  {{- $nodes := slice -}}
+  {{- range $i, $n := .nodes -}}
+    {{- $index.SetInMap "at" $n.id $i -}}
+    {{- $node := dict "id" $n.id "kind" $n.kind "label" (cond (and $en (ne ($n.en | default "") "")) $n.en $n.label) "x" $n.x "y" $n.y "rank" $n.rank "topic" $n.community -}}
+    {{- with $n.type }}{{ $node = merge $node (dict "type" .) }}{{ end -}}
+    {{- with $n.date }}{{ $node = merge $node (dict "date" .) }}{{ end -}}
+    {{- with $n.url }}
+      {{ $url := strings.TrimPrefix "/" . | relURL }}
+      {{ with index $translations $url }}
+        {{ $node = merge $node (dict "url" .RelPermalink "label" (partial "helpers/page_title.html" .)) }}
+      {{ else }}
+        {{ $node = merge $node (dict "url" $url) }}
+        {{ with $origin }}
+          {{ $node = merge $node (dict "lang" .Lang) }}
         {{ end }}
-      {{ end -}}
-      {{- if isset $n "freshness" }}
-        {{ $node = merge $node (dict "fresh" (div (math.Round (mul $n.freshness 100.0)) 100.0)) }}
-      {{ end -}}
-      {{- with $n.betweenness }}
-        {{ $node = merge $node (dict "between" .) }}
-      {{ end -}}
-      {{- $index.SetInMap "name" $n.label $node.label -}}
-      {{- $nodes = $nodes | append $node -}}
+      {{ end }}
+    {{ end -}}
+    {{- if isset $n "freshness" }}
+      {{ $node = merge $node (dict "fresh" (div (math.Round (mul $n.freshness 100.0)) 100.0)) }}
+    {{ end -}}
+    {{- if $threads }}
+      {{ with $n.members }}{{ $node = merge $node (dict "more" (len .)) }}{{ end }}
+    {{ end -}}
+    {{- with $n.betweenness }}
+      {{ $node = merge $node (dict "between" .) }}
+    {{ end -}}
+    {{- $index.SetInMap "name" $n.label $node.label -}}
+    {{- $nodes = $nodes | append $node -}}
+  {{- end -}}
+  {{- $at := $index.Get "at" | default dict -}}
+  {{- $names := $index.Get "name" | default dict -}}
+  {{- $edges := slice -}}
+  {{- range .edges -}}
+    {{- if and (isset $at .source) (isset $at .target) -}}
+      {{- $edges = $edges | append (dict "from" (index $at .source) "to" (index $at .target) "type" .type) -}}
+    {{- else -}}
+      {{- warnf "graph: edge %s -> %s names a node that is not in the graph" .source .target -}}
     {{- end -}}
-    {{- $at := $index.Get "at" | default dict -}}
-    {{- $names := $index.Get "name" | default dict -}}
-    {{- $edges := slice -}}
-    {{- range .edges -}}
-      {{- if and (isset $at .source) (isset $at .target) -}}
-        {{- $edges = $edges | append (dict "from" (index $at .source) "to" (index $at .target) "type" .type) -}}
-      {{- else -}}
-        {{- warnf "graph: edge %s -> %s names a node that is not in the graph" .source .target -}}
+  {{- end -}}
+  {{- $topics := slice -}}
+  {{- $communities := .communities -}}
+  {{- $fresh := gt (len (where $communities "freshness" "gt" 0)) 0 -}}
+  {{- if $fresh -}}
+    {{- $communities = sort $communities "freshness" "desc" -}}
+  {{- end -}}
+  {{- range $communities -}}
+    {{- $posts := sort (where (where $nodes "topic" .id) "kind" "ne" "entity") "date" -}}
+    {{- $period := "" -}}
+    {{- with $posts -}}
+      {{- $from := substr (index . 0).date 0 4 -}}
+      {{- $to := substr (index (last 1 .) 0).date 0 4 -}}
+      {{- $years := $from -}}
+      {{- if ne $from $to -}}
+        {{- $years = replace (replace (T "graph_years") "{from}" $from) "{to}" $to -}}
       {{- end -}}
+      {{- $period = replace (replace (T "graph_period") "{count}" (string (len .))) "{years}" $years -}}
     {{- end -}}
-    {{- $topics := slice -}}
-    {{- $communities := .communities -}}
-    {{- $fresh := gt (len (where $communities "freshness" "gt" 0)) 0 -}}
-    {{- if $fresh -}}
-      {{- $communities = sort $communities "freshness" "desc" -}}
-    {{- end -}}
-    {{- range $communities -}}
-      {{- $posts := sort (where (where $nodes "topic" .id) "kind" "ne" "entity") "date" -}}
-      {{- $period := "" -}}
-      {{- with $posts -}}
-        {{- $from := substr (index . 0).date 0 4 -}}
-        {{- $to := substr (index (last 1 .) 0).date 0 4 -}}
-        {{- $years := $from -}}
-        {{- if ne $from $to -}}
-          {{- $years = replace (replace (T "graph_years") "{from}" $from) "{to}" $to -}}
-        {{- end -}}
-        {{- $period = replace (replace (T "graph_period") "{count}" (string (len .))) "{years}" $years -}}
-      {{- end -}}
-      {{- $topics = $topics | append (dict "id" .id "label" (cond (and $en (ne (.en | default "") "")) .en (index $names .label | default .label)) "summary" (cond (and $en (ne (.summaryEn | default "") "")) .summaryEn (.summary | default "")) "size" .size "period" $period) -}}
-    {{- end -}}
-    {{- if $nodes -}}
-      {{- $out = dict "topics" $topics "nodes" $nodes "edges" $edges "fresh" $fresh "langName" $langName -}}
-    {{- end -}}
+    {{- $topics = $topics | append (dict "id" .id "label" (cond (and $en (ne (.en | default "") "")) .en (index $names .label | default .label)) "summary" (cond (and $en (ne (.summaryEn | default "") "")) .summaryEn (.summary | default "")) "size" .size "period" $period) -}}
+  {{- end -}}
+  {{- if $nodes -}}
+    {{- $out = dict "topics" $topics "nodes" $nodes "edges" $edges "fresh" $fresh "langName" $langName -}}
   {{- end -}}
 {{- end -}}
 {{- return $out -}}

@@ -31,6 +31,13 @@ const PAGES = [
     waitFor: ".graph[data-ready]",
     shots: ["1280-light", "1280-dark"],
   },
+  // With reduced motion, as here, the year's figure is there from the start
+  {
+    id: "year",
+    path: "/page/year/",
+    waitFor: ".year[data-ready]",
+    shots: ["375-light", "1280-light", "375-dark", "1280-dark"],
+  },
   {
     id: "post-no-toc",
     path: "/posts/p-04-no-toc/",
@@ -231,6 +238,12 @@ const FORCED = [
     path: "/page/graph/",
     width: "1280",
     waitFor: ".graph[data-ready]",
+  },
+  {
+    id: "year",
+    path: "/page/year/",
+    width: "1280",
+    waitFor: ".year[data-ready]",
   },
 ];
 

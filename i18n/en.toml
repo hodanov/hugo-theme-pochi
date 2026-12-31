@@ -481,3 +481,42 @@ other = "Posts: {count} · {years}"
 
 [graph_years]
 other = "{from}–{to}"
+
+# A look back at a year (layouts/partials/molecules/year.html,
+# js/graph-year.js). {year} and {before} are years, {count} is a number.
+[year_play]
+other = "Play {year}"
+
+[year_resume]
+other = "Go on"
+
+[year_again]
+other = "Play again"
+
+[year_position]
+other = "Place in the replay"
+
+# The figure the year's stars join into at the end of the replay
+[year_figure]
+other = "The {year} constellation"
+
+[year_count]
+other = "{count} so far"
+
+[year_new]
+other = "New subjects"
+
+[year_read]
+other = "What kind of year it was"
+
+[year_show]
+other = "Show its stars"
+
+[year_topics]
+other = "Topics that grew"
+
+[year_topics_help]
+other = "How many posts each topic has ({before} → {year})."
+
+[year_written]
+other = "Written in {year}"

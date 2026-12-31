@@ -1,0 +1,139 @@
+{{/* What the year page (layout: year) shows of the site's graph, for the year
+  in the page's `year`, in the page's language. Nothing when there is no graph
+  or nothing dated in that year.
+
+  The graph is data/years/<year>/map.json, a copy of computed.json from the
+  end of the year (README "Year"), so that the year keeps its shape; without
+  one it is the site's graph as it is now.
+
+  - "stars": the year's posts and shorts in the order they were written, as
+    {"label", "url", "lang"?, "kind", "date", "x", "y", "rank", "topic",
+    "more"?}; "more" is how many shorts follow in its thread
+  - "subjects": what they are about, as {"x", "y", "rank"}
+  - "lines": which of these connect, as {"from", "to"}: positions in stars
+    followed by subjects. Posts that are only similar are not connected here.
+  - "old": all that was there before, as {"x", "y", "topic"}, a subject
+    without its topic. Posts of later years are left out.
+  - "months": the stars of each month that has any
+  - "topics": the topics with more posts than the year before, the most grown
+    first, as {"id", "label", "before", "now"}
+  - "posts", "shorts", "new": how many, with every short of a thread counted;
+    "new" are the subjects that no post had named before the year
+*/}}
+{{- $out := dict -}}
+{{- $year := printf "%v" (.Params.year | default "") -}}
+{{- if not (findRE `^\d{4}$` $year) -}}
+  {{- errorf "year: %s needs `year` in its front matter, as in `year: 2026`" .File.Path -}}
+{{- end -}}
+{{- $computed := "" -}}
+{{- with hugo.Data.graph }}{{ $computed = .computed }}{{ end -}}
+{{- with hugo.Data.years -}}
+  {{- with index . $year }}
+    {{ with .map }}{{ $computed = . }}{{ end }}
+  {{ end -}}
+{{- end -}}
+{{- $graph := partial "helpers/graph_data.html" (dict "page" . "computed" $computed "threads" true) -}}
+{{- with $graph -}}
+  {{- $nodes := .nodes -}}
+  {{- $langName := .langName -}}
+  {{- $before := string (sub (int $year) 1) -}}
+  {{- $s := newScratch -}}
+  {{/* The year's own, and how many posts each topic had in the two years */}}
+  {{- $stars := slice -}}
+  {{- range $i, $n := $nodes -}}
+    {{- with $n.date -}}
+      {{- $in := substr . 0 4 -}}
+      {{- $s.SetInMap "in" (string $i) $in -}}
+      {{- if in (slice $before $year) $in -}}
+        {{- $key := printf "%s/%v" $in $n.topic -}}
+        {{- $s.SetInMap "count" $key (add 1 (index ($s.Get "count" | default dict) $key | default 0)) -}}
+      {{- end -}}
+      {{- if eq $in $year -}}
+        {{- $stars = $stars | append (dict "at" $i "order" (printf "%s %s" . $n.url) "node" $n) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $in := $s.Get "in" | default dict -}}
+  {{- $count := $s.Get "count" | default dict -}}
+  {{/* The subjects of these posts, and which of them older posts named too */}}
+  {{- $sure := where .edges "type" "ne" "similar" -}}
+  {{- range $sure -}}
+    {{- $from := index $nodes .from -}}
+    {{- $to := index $nodes .to -}}
+    {{- if and (ne $from.kind "entity") (eq $to.kind "entity") -}}
+      {{- $when := index $in (string .from) | default "" -}}
+      {{- if eq $when $year -}}
+        {{- $s.SetInMap "own" (string .to) true -}}
+      {{- else if and $when (lt (int $when) (int $year)) -}}
+        {{- $s.SetInMap "known" (string .to) true -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $own := $s.Get "own" | default dict -}}
+  {{- $known := $s.Get "known" | default dict -}}
+  {{- with sort $stars "order" -}}
+    {{- $points := slice -}}
+    {{- $posts := 0 -}}
+    {{- $shorts := 0 -}}
+    {{- range $i, $star := . -}}
+      {{- $n := $star.node -}}
+      {{- $s.SetInMap "place" (string $star.at) $i -}}
+      {{- if eq $n.kind "short" -}}
+        {{- $shorts = add $shorts 1 ($n.more | default 0) -}}
+      {{- else -}}
+        {{- $posts = add $posts 1 -}}
+      {{- end -}}
+      {{- $point := dict "label" $n.label "url" $n.url "kind" $n.kind "date" $n.date "x" $n.x "y" $n.y "rank" $n.rank "topic" $n.topic -}}
+      {{- with $n.lang }}{{ $point = merge $point (dict "lang" .) }}{{ end -}}
+      {{- with $n.more }}{{ $point = merge $point (dict "more" .) }}{{ end -}}
+      {{- $points = $points | append $point -}}
+    {{- end -}}
+    {{- $subjects := slice -}}
+    {{- $new := 0 -}}
+    {{- $old := slice -}}
+    {{- range $i, $n := $nodes -}}
+      {{- $key := string $i -}}
+      {{- if eq $n.kind "entity" -}}
+        {{- if index $own $key -}}
+          {{- $s.SetInMap "place" $key (add (len $points) (len $subjects)) -}}
+          {{- $subjects = $subjects | append (dict "x" $n.x "y" $n.y "rank" $n.rank) -}}
+          {{- if not (index $known $key) }}{{ $new = add $new 1 }}{{ end -}}
+        {{- else if index $known $key -}}
+          {{- $old = $old | append (dict "x" $n.x "y" $n.y) -}}
+        {{- end -}}
+      {{- else if lt (int (index $in $key | default "0")) (int $year) -}}
+        {{- $old = $old | append (dict "x" $n.x "y" $n.y "topic" $n.topic) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $place := $s.Get "place" -}}
+    {{- $lines := slice -}}
+    {{- range $sure -}}
+      {{- $from := string .from -}}
+      {{- $to := string .to -}}
+      {{- if and (isset $place $from) (isset $place $to) -}}
+        {{- $lines = $lines | append (dict "from" (index $place $from) "to" (index $place $to)) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $months := slice -}}
+    {{- range $month := seq 1 12 -}}
+      {{- $prefix := printf "%s-%02d" $year $month -}}
+      {{- $these := slice -}}
+      {{- range $points -}}
+        {{- if hasPrefix .date $prefix }}{{ $these = $these | append . }}{{ end -}}
+      {{- end -}}
+      {{- with $these -}}
+        {{- $months = $months | append (dict "date" (printf "%s-01" $prefix) "stars" .) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $topics := slice -}}
+    {{- range $graph.topics -}}
+      {{- $then := index $count (printf "%s/%v" $before .id) | default 0 -}}
+      {{- $now := index $count (printf "%s/%v" $year .id) | default 0 -}}
+      {{- if and (gt $now 1) (gt $now $then) -}}
+        {{- $topics = $topics | append (dict "id" .id "label" .label "before" $then "now" $now "grown" (sub $now $then)) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $out = dict "year" $year "before" $before "langName" $langName "stars" $points "subjects" $subjects "lines" $lines "old" $old "months" $months "topics" (sort $topics "grown" "desc") "posts" $posts "shorts" $shorts "new" $new -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

@@ -1,0 +1,253 @@
+/* The look back at a year (molecules/year.html, js/graph-year.js). It comes
+   after graph.css and graph-cosmos.css, whose map, colors and forced-colors
+   rules it uses; here is only what differs. The map is a picture to watch,
+   not one to move around in, so at every width it fills the window with the
+   title over its top and the controls over its bottom, and a finger on it
+   scrolls the page. */
+.year .graph-view {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  block-size: clamp(34rem, calc(100svh - var(--pochi-nav-height)), 68rem);
+}
+
+.year .graph-view > * {
+  grid-area: 1 / 1;
+}
+
+.year .graph-stage {
+  block-size: 100%;
+}
+
+.year .graph-stage canvas {
+  cursor: auto;
+  touch-action: pan-y;
+}
+
+/* The words let the map have its taps; the controls do not */
+.year :is(.graph-head, .graph-under) {
+  pointer-events: none;
+}
+
+.year .graph-under :is(a, button, input) {
+  pointer-events: auto;
+}
+
+.year .graph-head {
+  align-self: start;
+  inline-size: auto;
+}
+
+.year .graph-lead {
+  background: none;
+}
+
+.year .graph-lead h1,
+.year-now {
+  margin: 0;
+  font-size: var(--pochi-step-5);
+  font-weight: bold;
+  line-height: var(--pochi-leading-heading);
+}
+
+.year .graph-lead .year-count {
+  margin-block-start: 0.25rem;
+  color: var(--pochi-text-muted);
+}
+
+/* From the bottom up: the controls, what they start with or end in, and the
+   titles that have just lit up */
+.year .graph-under {
+  align-self: end;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  inline-size: min(100%, 42rem);
+  margin: 0;
+  padding-block-end: 1rem;
+}
+
+.year-lit,
+.year-headline,
+.year-read {
+  grid-column: 1 / -1;
+}
+
+.year-read {
+  justify-self: start;
+  text-decoration: none;
+}
+
+.year .graph-under .graph-years {
+  grid-row: 4;
+  grid-column: 2;
+  max-inline-size: none;
+}
+
+.year-play {
+  grid-row: 4;
+  grid-column: 1;
+  border-color: var(--pochi-accent);
+  background-color: var(--pochi-accent);
+  color: var(--pochi-on-accent);
+  font-weight: bold;
+}
+
+/* Three lines of room, so that nothing moves as they come */
+.year-lit {
+  min-block-size: 4.8em;
+  margin: 0;
+  padding: 0;
+  color: var(--pochi-text-muted);
+  font-size: var(--pochi-step-0);
+  line-height: 1.6;
+  list-style: none;
+}
+
+.year-lit li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.year-lit li:first-child {
+  color: var(--pochi-text);
+  font-weight: bold;
+}
+
+.year-lit small {
+  margin-inline-end: 0.5em;
+  color: var(--pochi-link);
+  font-size: var(--pochi-step--1);
+  font-weight: normal;
+}
+
+.year-headline {
+  margin: 0;
+  font-size: var(--pochi-step-2);
+  font-weight: bold;
+  line-height: var(--pochi-leading-heading);
+  text-wrap: balance;
+}
+
+.year-headline:lang(ja) {
+  word-break: auto-phrase;
+}
+
+/* A star that was picked on the map */
+.year-card {
+  z-index: var(--pochi-z-content);
+  align-self: end;
+  justify-self: center;
+  inline-size: min(100% - 2rem, 40rem);
+  margin-block-end: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--pochi-graph-edge-strong);
+  border-radius: var(--pochi-radius-lg);
+  background: color-mix(in srgb, var(--pochi-graph-bg) 94%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.year-card p {
+  margin: 0;
+}
+
+.year-card .graph-actions {
+  margin-block-start: 0.75rem;
+}
+
+.year-card-title {
+  font-size: var(--pochi-step-1);
+  line-height: var(--pochi-leading-heading);
+  overflow-wrap: anywhere;
+}
+
+/* The stop button of the sparkle, clear of the title and the controls */
+.year .graph-zoom {
+  inset-block: 1rem auto;
+}
+
+/* With reduced motion the year is there at once: nothing to play */
+@media (prefers-reduced-motion: reduce) {
+  .year-play {
+    display: none;
+  }
+
+  .year .graph-under .graph-years {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Under the map: the year in words, then the lists */
+.year-text h2,
+.year-topics h2,
+.year-written h2 {
+  margin: 0 0 0.5em;
+  padding: 0;
+  border: 0;
+  font-size: var(--pochi-step-4);
+  font-weight: 600;
+}
+
+.year :is(.year-text, .year-topics, .year-written) {
+  max-inline-size: 45rem;
+  margin-inline: auto;
+}
+
+.year :is(.year-topics, .year-written) {
+  margin-block-start: 4rem;
+}
+
+/* The page's links and the button that shows their stars */
+.year-stars {
+  margin-block: 0.5rem 0;
+}
+
+.year .graph-link {
+  min-block-size: var(--pochi-target-min);
+}
+
+.year .graph-link[aria-pressed="true"] {
+  font-weight: bold;
+  text-decoration-thickness: 2px;
+}
+
+.year-topics ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The bar says the same as the number after the arrow */
+.year-topics li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0 1rem;
+  align-items: center;
+  border-block-end: 3px solid var(--pochi-graph-grid);
+  border-image: linear-gradient(
+      90deg,
+      var(--pochi-graph-edge-strong) var(--year-share),
+      var(--pochi-graph-grid) var(--year-share)
+    )
+    1;
+}
+
+.year-grown {
+  color: var(--pochi-text-muted);
+  font-family: var(--pochi-font-mono);
+  font-size: var(--pochi-step--1);
+  white-space: nowrap;
+}
+
+.year-written h3 {
+  margin: 1.5rem 0 0.25rem;
+  padding: 0;
+  border: 0;
+  font-size: var(--pochi-step-1);
+}
+
+.year-written ul {
+  padding: 0;
+}

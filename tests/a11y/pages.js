@@ -32,6 +32,14 @@ module.exports = [
     click: ".graph-topic:first-of-type summary",
     waitFor: ".graph-topic[open] .graph-topic-show",
   },
+  { id: "year", path: "/page/year/", waitFor: ".year[data-ready]" },
+  {
+    id: "year@375",
+    path: "/page/year/",
+    viewport: 375,
+    waitFor: ".year[data-ready]",
+  },
+  { id: "ja-year", path: "/ja/page/year/", waitFor: ".year[data-ready]" },
   {
     id: "search",
     path: "/search/?q=TOC",

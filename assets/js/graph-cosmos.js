@@ -737,7 +737,12 @@
         // Stopped by the button it settles at once, else slowly
         calm += (goal - calm) * (stopped ? 0.3 : 0.04);
         if (Math.abs(goal - calm) < 0.01) calm = goal;
-        if (!light.held && awake) {
+        // The page can lead the light (graph-year.js); the graph's does not
+        const led = map.lead && map.lead(now);
+        if (led) {
+          light.toX = led[0];
+          light.toY = led[1];
+        } else if (!light.held && awake) {
           light.toX = map.width * (0.5 + 0.42 * Math.sin(now / 6100));
           light.toY = map.height * (0.42 + 0.36 * Math.sin(now / 4700 + 1));
         }
@@ -828,6 +833,7 @@
       draw: draw,
       spark: spark,
       bands: bands,
+      point: drawPoint,
       bind: bind,
     };
   }

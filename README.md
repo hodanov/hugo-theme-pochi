@@ -237,6 +237,45 @@ In `cosmos` a point sparkles as much as it is recent (`freshness`). The sparkle 
 - The canvas is hidden from assistive technology. The buttons, the slider and the panel do all it does: every point can be reached from the list of topics ("Show on the map", then the point in the panel). The list is there without JavaScript too.
 - The script (`js/graph.js`), the styles (`css/components/graph.css`), those of the look (`graph-cosmos.js` and `graph-cosmos.css`, for `cosmos` only) and the map's data load on this page only. The strings are `graph_*` in `i18n/`, the colors `--pochi-graph-*` in `tokens.css`.
 
+## Year
+
+A look back at a year, on the graph: the year's posts and shorts light up one by one in the order they were written, light runs from each to its subjects, and at the end they join into a constellation of the year's own. Under the map come the page's text (what kind of year it was), the topics that grew and everything written that year.
+
+### Adding the page
+
+```markdown
+---
+title: "2026 in Review"
+layout: "year"
+year: 2026
+headline: "The year in one line"
+---
+
+### A thing that was done
+
+What was done and what came of it, with [links to the posts](/posts/a-post/).
+```
+
+- `year` is required: a build without it fails. `headline` is optional; the replay ends with it, and it is the heading (h2) of the page's text, so start the text's own headings at h3.
+- Each part of the text (a heading and what follows it) that links to posts of the year gets a button that leaves only their stars on the map. The links are all it needs.
+- The page tells only what was written. A month or a topic without posts is left out, not shown as empty: a blog does not know what its writer did besides.
+
+### Data
+
+The graph is `data/years/<year>/map.json`, in the shape of `data/graph/computed.json` ([Graph](#graph)); without it the page uses `data/graph/computed.json` itself. Copy the graph there once the year is over. The places of the points change whenever the graph is worked out anew, so without the copy the year's constellation would change its shape with every new post. Posts later than the year are left out.
+
+A node of a thread of shorts may have the others' ids in `members`: they count as shorts, and are one star.
+
+### What readers can do
+
+- Play the year, about 25 seconds for 50 posts and shorts. It never starts by itself, and it can be paused. A post takes longer than a short, so that its title can be read.
+- Go through the year with the slider, a post a step.
+- Click a star to open its post, or show a part of the text or a topic on the map.
+- With reduced motion the finished constellation is there from the start and nothing plays; the slider still works. The sparkle has the graph page's stop button and stops by itself as there.
+- The canvas is hidden from assistive technology: all that is on it is in the page's text and lists, without JavaScript too.
+
+The map is drawn as the graph page's `cosmos` (stars in dark, gems in light), whatever `params.graph.look` is, and plainly with forced colors. The script (`js/graph-year.js`, with `graph-cosmos.js`) and the styles (`css/components/graph-year.css`, after the graph's) load on this page only. The strings are `year_*` in `i18n/`, some `graph_*` too.
+
 ## Template Contract
 
 - Each page template must render exactly one `.main-content` wrapper. PJAX navigation relies on swapping this node.

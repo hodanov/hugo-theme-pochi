@@ -1,0 +1,26 @@
+{{/* A look back at a year: set `layout: year` and `year: 2026` on a page
+  (see README "Year"). The year's posts light up one by one on the site's
+  knowledge graph and join into a figure of their own; under the map come the
+  page's text (what kind of year it was) and the lists of what was written.
+
+  The map is drawn by the graph page's "cosmos" look (js/graph-cosmos.js),
+  and the page starts from that page's styles; js/graph-year.js is what goes
+  on in it. They load here only. The styles go into the bundle's components
+  layer, and navigation.js handles both on a PJAX visit, as on the graph page
+  (_default/graph.html).
+*/}}
+{{ define "main" }}
+  <main id="main-content" class="main-content">
+    {{ $open := resources.FromString "css/layers/graph-open.css" "@layer components {\n" }}
+    {{ $close := resources.FromString "css/layers/graph-close.css" "}\n" }}
+    {{ $css := slice $open (resources.Get "css/components/graph.css") (resources.Get "css/components/graph-cosmos.css") (resources.Get "css/components/graph-year.css") $close | resources.Concat "css/year-page.css" | resources.Minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $css.RelPermalink }}" />
+    {{ partial "molecules/year.html" . }}
+    {{ $script := slice (resources.Get "js/graph-cosmos.js") (resources.Get "js/graph-year.js") | resources.Concat "js/year-page.js" | resources.Minify | fingerprint }}
+    <script
+      defer
+      src="{{ $script.RelPermalink }}"
+      data-pochi-page-script
+    ></script>
+  </main>
+{{ end }}
