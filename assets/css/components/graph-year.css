@@ -177,6 +177,17 @@
   }
 }
 
+/* Without the script: only the title, then the text and the lists */
+@media (scripting: none) {
+  .year .graph-view {
+    block-size: auto;
+  }
+
+  .year .graph-under {
+    display: none;
+  }
+}
+
 /* Under the map: the year in words, then the lists */
 .year-text h2,
 .year-topics h2,
@@ -220,7 +231,7 @@
 }
 
 /* The bar says the same as the number after the arrow */
-.year-topics li {
+.year-topics-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 0 1rem;
@@ -246,6 +257,12 @@
   padding: 0;
   border: 0;
   font-size: var(--pochi-step-1);
+}
+
+/* A date follows each link, so color alone would not tell it apart */
+.year-written a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .year-written ul {

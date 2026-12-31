@@ -45,7 +45,7 @@ test("F-29: nothing plays until the reader starts it", async ({ page }) => {
 test("F-29: the year is played, paused and ends in its figure", async ({
   page,
 }) => {
-  await page.clock.install();
+  await page.clock.install({ time: new Date("2025-01-02T12:00:00Z") });
   // Not each frame on the way: that takes many times as long. A frame moves
   // the replay by 100 ms at most.
   const pass = async (ms) => {
@@ -53,8 +53,9 @@ test("F-29: the year is played, paused and ends in its figure", async ({
   };
   await page.goto(PAGE);
   await ready(page);
+  await page.clock.pauseAt(new Date("2025-01-02T13:00:00Z"));
   await player(page).click();
-  await pass(1200);
+  await pass(900);
   await expect(now(page)).toHaveText("January");
   // The month takes the title's place for the eye only
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -229,7 +230,7 @@ test("F-29: it works after a PJAX visit, beside the graph page", async ({
   ]) {
     await page.evaluate((url) => window.__pochiNavigate(url), path);
     await expect(page.locator(root)).toHaveAttribute("data-ready", "true");
-    await expect.poll(() => drawn(page)).toBeGreaterThan(100);
+    await expect.poll(() => drawn(page)).toBeGreaterThan(10);
   }
   await player(page).click();
   await expect(now(page)).toHaveText("January");

@@ -1,0 +1,20 @@
+- banner
+  - navigation "メインナビゲーション"
+- main
+  - region "2024年の振り返り"
+    - heading "2024年の振り返り" [level=1]
+  - heading "記事に目次がついた年" [level=2]
+  - heading "見出しが進んだ" [level=3]
+  - heading "最初の記事" [level=3]
+  - region "伸びた話題"
+    - heading "伸びた話題" [level=2]
+  - region "2024年に書いたもの"
+    - heading "2024年に書いたもの" [level=2]
+    - heading "1月" [level=3]
+    - heading "2月" [level=3]
+    - heading "3月" [level=3]
+    - heading "4月" [level=3]
+    - heading "5月" [level=3]
+    - heading "6月" [level=3]
+- contentinfo
+  - navigation "フッターナビゲーション"

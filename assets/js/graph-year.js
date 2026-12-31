@@ -152,7 +152,7 @@
     const card = find("card");
     const status = find("status");
     const still = root.querySelector("[data-pochi-graph-still]");
-    const total = countText.textContent;
+    const total = countText.textContent.trim();
 
     let stars = []; // the year's posts, in order
     let own = []; // stars, then subjects

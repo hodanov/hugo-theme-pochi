@@ -1,0 +1,21 @@
+- banner
+  - navigation "Main navigation"
+- main
+  - region "2024 in Review"
+    - heading "2024 in Review" [level=1]
+  - heading "The year the posts got a table of contents" [level=2]
+  - heading "Headings led the way" [level=3]
+  - heading "Parts of a post" [level=3]
+  - heading "What comes next" [level=3]
+  - region "Topics that grew"
+    - heading "Topics that grew" [level=2]
+  - region "Written in 2024"
+    - heading "Written in 2024" [level=2]
+    - heading "January" [level=3]
+    - heading "February" [level=3]
+    - heading "March" [level=3]
+    - heading "April" [level=3]
+    - heading "May" [level=3]
+    - heading "June" [level=3]
+- contentinfo
+  - navigation "Footer navigation"

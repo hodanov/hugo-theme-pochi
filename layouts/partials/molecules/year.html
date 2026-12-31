@@ -44,12 +44,7 @@
         <div class="graph-lead" data-pochi-year-lead>
           <h1 id="year-title">{{ .Title }}</h1>
           {{/* The month of the replay, in the title's place */}}
-          <p
-            class="year-now"
-            aria-hidden="true"
-            data-pochi-year-now
-            hidden
-          ></p>
+          <p class="year-now" aria-hidden="true" data-pochi-year-now hidden></p>
           <p class="year-count" data-pochi-year-count>
             {{- $counts := slice }}
             {{- with $year.posts }}
@@ -79,12 +74,7 @@
       </div>
       <div class="graph-under" data-pochi-year-under>
         {{/* What has just lit up, newest first. The list below has it all. */}}
-        <ul
-          class="year-lit"
-          aria-hidden="true"
-          data-pochi-year-lit
-          hidden
-        ></ul>
+        <ul class="year-lit" aria-hidden="true" data-pochi-year-lit hidden></ul>
         {{ with .Params.headline }}
           <p
             class="year-headline"
@@ -95,7 +85,10 @@
             {{- . -}}
           </p>
         {{ end }}
-        <a class="btn btn-action year-read" href="#year-text" data-pochi-year-read
+        <a
+          class="btn btn-action year-read"
+          href="#year-text"
+          data-pochi-year-read
           >{{ T "year_read" }}<span aria-hidden="true">&nbsp;↓</span></a
         >
         <div class="graph-years">
@@ -143,7 +136,10 @@
           </p>
           <ul>
             {{ range . }}
-              <li style="--year-share: {{ mul (div (float .now) $most) 100 | lang.FormatNumber 0 }}%">
+              <li
+                class="year-topics-item"
+                style="--year-share: {{ mul (div (float .now) $most) 100 | lang.FormatNumber 0 }}%"
+              >
                 <span class="year-topic">{{ .label }}</span>
                 <span class="year-grown"
                   >{{ with .before }}{{ . }} →{{ end }}

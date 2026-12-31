@@ -74,7 +74,9 @@
       {{ $node = merge $node (dict "fresh" (div (math.Round (mul $n.freshness 100.0)) 100.0)) }}
     {{ end -}}
     {{- if $threads }}
-      {{ with $n.members }}{{ $node = merge $node (dict "more" (len .)) }}{{ end }}
+      {{ with $n.members }}
+        {{ $node = merge $node (dict "more" (len .)) }}
+      {{ end }}
     {{ end -}}
     {{- with $n.betweenness }}
       {{ $node = merge $node (dict "between" .) }}

@@ -7,18 +7,18 @@
   one it is the site's graph as it is now.
 
   - "stars": the year's posts and shorts in the order they were written, as
-    {"label", "url", "lang"?, "kind", "date", "x", "y", "rank", "topic",
-    "more"?}; "more" is how many shorts follow in its thread
+  {"label", "url", "lang"?, "kind", "date", "x", "y", "rank", "topic",
+  "more"?}; "more" is how many shorts follow in its thread
   - "subjects": what they are about, as {"x", "y", "rank"}
   - "lines": which of these connect, as {"from", "to"}: positions in stars
-    followed by subjects. Posts that are only similar are not connected here.
+  followed by subjects. Posts that are only similar are not connected here.
   - "old": all that was there before, as {"x", "y", "topic"}, a subject
-    without its topic. Posts of later years are left out.
+  without its topic. Posts of later years are left out.
   - "months": the stars of each month that has any
   - "topics": the topics with more posts than the year before, the most grown
-    first, as {"id", "label", "before", "now"}
+  first, as {"id", "label", "before", "now"}
   - "posts", "shorts", "new": how many, with every short of a thread counted;
-    "new" are the subjects that no post had named before the year
+  "new" are the subjects that no post had named before the year
 */}}
 {{- $out := dict -}}
 {{- $year := printf "%v" (.Params.year | default "") -}}
@@ -119,7 +119,9 @@
       {{- $prefix := printf "%s-%02d" $year $month -}}
       {{- $these := slice -}}
       {{- range $points -}}
-        {{- if hasPrefix .date $prefix }}{{ $these = $these | append . }}{{ end -}}
+        {{- if hasPrefix .date $prefix }}
+          {{ $these = $these | append . }}
+        {{ end -}}
       {{- end -}}
       {{- with $these -}}
         {{- $months = $months | append (dict "date" (printf "%s-01" $prefix) "stars" .) -}}
