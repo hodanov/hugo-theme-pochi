@@ -14,9 +14,15 @@
       {{ replace $toc `<nav id="TableOfContents">` `<nav id="TableOfContents" aria-labelledby="toc-heading">` | safeHTML }}
     </div>
   {{ else }}
-    <div class="table-of-contents">
-      <p id="toc-heading-inline"><span>{{ T "table_of_contents" }}</span></p>
+    {{/* Folded: on a phone the whole list would push the text a screen
+      down. <details> needs no script.
+    */}}
+    <details class="toc-fold">
+      <summary id="toc-heading-inline">
+        {{ T "table_of_contents" }}
+        {{ partial "atoms/icon.html" (dict "id" "icon-chevron-up") }}
+      </summary>
       {{ replace $toc `<nav id="TableOfContents">` `<nav id="TableOfContents-inline" aria-labelledby="toc-heading-inline">` | safeHTML }}
-    </div>
+    </details>
   {{ end }}
 {{ end }}

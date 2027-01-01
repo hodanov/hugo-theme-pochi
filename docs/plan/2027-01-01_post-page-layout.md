@@ -36,7 +36,7 @@
 1. **余白をひとつにする**（`feat/post-page-margin`）：768px 未満で `article`、コメント、関連記事、広告を画面幅の帯にする。`--pochi-card-padding` を 1rem にし、画像の `sizes` を合わせる。360px で 20 字以上を測る。
 2. **見出しの間隔と線**（`feat/post-page-headings`）：h2 は左の帯だけにして上を広く空ける。h3 は線をなくす。PC も変わる。h4〜h6 も帯をやめて太字にそろえる（帯が残ると h3 より目立つ）。
 3. **画像と表を画面の端まで**（`feat/post-page-bleed`）：768px 未満で、単独の画像、アイキャッチ、表の枠を端まで広げる。タイトルまわりの空きを詰める。
-4. **目次をたたむ**（`feat/post-page-toc`）：768px 未満の目次を `<details>` にする。
+4. **目次をたたむ**（`feat/post-page-toc`）：768px 未満の目次を、閉じた `<details>` にする。PC の目次（右の列）は変えない。
 
 ## Risks and mitigations
 
