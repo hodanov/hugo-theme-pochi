@@ -132,7 +132,7 @@ The map has two looks (`params.graph.look`, `helpers/graph_look.html`): `graph.j
 
 ### Visits left out of analytics and ads
 
-`head/visit_exclusion.html` (README "Visits left out of analytics and ads") decides once per full load, before the Google Analytics and AdSense tags, and leaves the result in `window.__pochiVisit` and `<html data-pochi-visit="excluded">`. Keep it above both tags. Whatever asks for an ad or counts a visit from a script (as `initAdSense()` in `navigation.js`) checks `window.__pochiVisit.excluded` first. It is all left out of a site with neither tag, as `example_site` is: `f-29-visit-exclusion.spec.js` runs against a second server that `playwright.config.js` starts with made-up IDs, and stubs Google. Playwright's browser is an automated one, so a test of an ordinary visitor has to hide `navigator.webdriver`.
+`head/visit_exclusion.html` (README "Visits left out of analytics and ads") decides once per full load, before the Google Analytics and AdSense tags, and leaves the result in `window.__pochiVisit` and `<html data-pochi-visit="excluded">`. Keep it above both tags. Whatever asks for an ad or counts a visit from a script (as `requestAds()` in `navigation.js`) checks `window.__pochiVisit.excluded` first. It is all left out of a site with neither tag, as `example_site` is: `f-29-visit-exclusion.spec.js` runs against a second server that `playwright.config.js` starts with made-up IDs, and stubs Google (`google-tags.js`, shared with `f-30-ads-after-swap.spec.js`). Playwright's browser is an automated one, so a test of an ordinary visitor has to hide `navigator.webdriver`.
 
 ### Markdown image size hints
 

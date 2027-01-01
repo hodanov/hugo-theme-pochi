@@ -358,6 +358,46 @@
     return true;
   }
 
+  // Google AdSense after a PJAX swap. The scripts in the swapped-in ad code
+  // (the loader and the push) are clones that do not run, so load the library
+  // if this window has not yet, and ask once for each new unit.
+  const AD_LOADER =
+    "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";
+  // Whether a loader that runs is there: one of the first page's (init), or
+  // ours. A loader found in the page after a swap may be a clone.
+  let adLoaderRuns = false;
+
+  function requestAds() {
+    // A visit left out of ads asks for none (head/visit_exclusion.html)
+    if (window.__pochiVisit && window.__pochiVisit.excluded) return;
+    const units = document.querySelectorAll(
+      "ins.adsbygoogle:not([data-adsbygoogle-status])",
+    );
+    if (units.length === 0) return;
+
+    if (!adLoaderRuns) {
+      const unit = document.querySelector("ins.adsbygoogle[data-ad-client]");
+      if (!unit) return;
+      const loader = document.createElement("script");
+      loader.async = true;
+      loader.src = `${AD_LOADER}?client=${encodeURIComponent(unit.dataset.adClient)}`;
+      loader.crossOrigin = "anonymous";
+      document.head.appendChild(loader);
+      adLoaderRuns = true;
+    }
+
+    // Until the library is there, requests wait in an array, and each takes
+    // whichever unit is on the page by then. Count those left by a page the
+    // reader has already moved on from, so that no unit is asked for twice.
+    window.adsbygoogle = window.adsbygoogle || [];
+    const waiting = Array.isArray(window.adsbygoogle)
+      ? window.adsbygoogle.length
+      : 0;
+    for (let i = waiting; i < units.length; i += 1) {
+      window.adsbygoogle.push({});
+    }
+  }
+
   function afterSwapInit() {
     // Re-initialize search after PJAX swap.
     // The search page loads Fuse.js + Mark.js via inline <script defer> which
@@ -400,66 +440,8 @@
         old.replaceWith(neu);
       });
 
-    // Re-initialize Google AdSense after PJAX swap
-    // - Inline <script>(adsbygoogle...).push({})</script> inside content will not execute
-    //   when DOM is swapped via clone/replace, so we need to trigger it manually.
-    // - Ensure loader script exists once; if missing (e.g., navigated from a page without
-    //   AdSense), inject it using data-ad-client from the first ad unit.
     try {
-      (function initAdSense() {
-        // A visit left out of ads asks for none (head/visit_exclusion.html)
-        if (window.__pochiVisit && window.__pochiVisit.excluded) return;
-        const adUnits = document.querySelectorAll(
-          "ins.adsbygoogle:not([data-adsbygoogle-status])",
-        );
-        if (adUnits.length === 0) return; // nothing to do
-
-        // Ensure loader exists (added on first article load normally; PJAX may skip head include)
-        const hasLoader = !!document.querySelector(
-          'script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]',
-        );
-
-        function renderPendingUnits() {
-          try {
-            // Initialize each pending unit. The library consumes the next pending <ins> per push.
-            window.adsbygoogle = window.adsbygoogle || [];
-            adUnits.forEach(() => {
-              try {
-                window.adsbygoogle.push({});
-              } catch (_) {}
-            });
-          } catch (_) {}
-        }
-
-        if (hasLoader && window.adsbygoogle) {
-          renderPendingUnits();
-          return;
-        }
-
-        // Inject loader using client from the first ad unit if available
-        const firstWithClient = document.querySelector(
-          "ins.adsbygoogle[data-ad-client]",
-        );
-        if (!hasLoader && firstWithClient) {
-          const client = firstWithClient.getAttribute("data-ad-client");
-          if (client) {
-            const s = document.createElement("script");
-            s.async = true;
-            s.src =
-              "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
-              encodeURIComponent(client);
-            s.crossOrigin = "anonymous";
-            s.addEventListener("load", renderPendingUnits, { once: true });
-            document.head.appendChild(s);
-            // Fallback: also try a delayed render in case onload didn’t fire
-            setTimeout(renderPendingUnits, 1200);
-            return;
-          }
-        }
-
-        // Last resort: if loader might be present but not ready yet, try a short delay
-        setTimeout(renderPendingUnits, 400);
-      })();
+      requestAds();
     } catch (_) {}
 
     // Re-initialize Giscus comments after PJAX swap
@@ -612,6 +594,7 @@
   };
 
   function init() {
+    adLoaderRuns = !!document.querySelector(`script[src^="${AD_LOADER}"]`);
     setupPrefetching();
     setupClickNavigation();
     setupPopState();
