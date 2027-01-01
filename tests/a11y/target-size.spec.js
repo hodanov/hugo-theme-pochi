@@ -17,6 +17,7 @@ const CASES = [
       "#action-bar-mobile .like-btn",
       "#action-bar-mobile .share-btn",
       "#action-bar-mobile .scroll-top-btn",
+      ".toc-fold > summary",
     ],
   },
   {

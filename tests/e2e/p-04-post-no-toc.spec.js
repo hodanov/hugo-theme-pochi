@@ -7,7 +7,7 @@ test.describe("P-04 Post without TOC", () => {
     await expect(page.locator(".main-content")).toBeVisible();
     await expect(page).toHaveTitle(/.+/);
 
-    const toc = page.locator(".table-of-contents");
+    const toc = page.locator(".table-of-contents, .toc-fold");
     await expect(toc).toHaveCount(0);
   });
 });

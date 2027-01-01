@@ -1,22 +1,77 @@
-/* Table of contents */
+/* Table of contents (molecules/toc.html). Both copies are in the page; one
+   shows at each width. */
+
+/* On a phone the list is above the text, folded to one row (molecules/
+   toc.html). The <details> opens and closes at once: nothing transitions. */
+.toc-fold {
+  margin-bottom: 2rem;
+  border-block: 1px solid var(--pochi-border);
+  font-size: var(--pochi-step--1);
+}
+
+.toc-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 3rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.toc-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The chevron points down while closed, up while open */
+.toc-fold > summary .icon-chevron-up {
+  inline-size: 1em;
+  block-size: 1em;
+  transform: rotate(180deg);
+}
+
+.toc-fold[open] > summary .icon-chevron-up {
+  transform: none;
+}
+
+/* Each link is a full row, so a thumb does not have to aim at the words */
+.toc-fold nav {
+  padding-bottom: 0.75rem;
+}
+
+.toc-fold ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc-fold li li {
+  padding-left: 1rem;
+}
+
+.toc-fold li a {
+  display: block;
+  padding-block: 0.5rem;
+  line-height: var(--pochi-leading-ui);
+  color: var(--pochi-text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .toc-fold li a:hover {
+    color: var(--pochi-link);
+  }
+}
+
+@media (width >= 768px) {
+  .toc-fold {
+    display: none;
+  }
+}
+
+/* From 768px the list is in the sidebar */
 .table-of-contents {
-  margin: 3rem 0;
-  padding: 0.5rem 0 1rem;
-  border: 1px solid var(--pochi-border);
-  border-radius: var(--pochi-radius-md);
-}
-
-/* Title: see section-heading.css */
-.table-of-contents p {
-  margin-bottom: 20px;
-}
-
-.table-of-contents p:before {
-  width: 70%;
-}
-
-.table-of-contents p span {
-  background: var(--pochi-card);
+  margin-bottom: 1rem;
 }
 
 .table-of-contents ol,
@@ -85,28 +140,14 @@
   vertical-align: top;
 }
 
-#sidebar .table-of-contents,
-#sidebar-left .table-of-contents,
-#sidebar-right .table-of-contents {
-  margin: 0 0 1rem;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-}
-
 #sidebar .table-of-contents nav ul,
 #sidebar-left .table-of-contents nav ul,
 #sidebar-right .table-of-contents nav ul {
   padding: 0;
 }
+
 #sidebar .table-of-contents nav li,
 #sidebar-left .table-of-contents nav li,
 #sidebar-right .table-of-contents nav li {
   line-height: var(--pochi-leading-body);
-}
-
-@media (width >= 768px) {
-  .has-toc-sidebar #contents .table-of-contents {
-    display: none;
-  }
 }

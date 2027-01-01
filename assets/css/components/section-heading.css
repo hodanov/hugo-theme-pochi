@@ -1,7 +1,6 @@
-/* Section heading: a centered caps title on a thin gradient line (sidebar,
-   footer and table of contents). Components set the margin, the line width
-   and the label background that hides the line behind the text. */
-.table-of-contents p,
+/* Section heading: a centered caps title on a thin gradient line (sidebar and
+   footer). Components set the margin, the line width and the label
+   background that hides the line behind the text. */
 #sidebar h2,
 #sidebar-left h2,
 #sidebar-right h2,
@@ -12,7 +11,6 @@ footer h2 {
   text-transform: uppercase;
 }
 
-.table-of-contents p:before,
 #sidebar h2:before,
 #sidebar-left h2:before,
 #sidebar-right h2:before,
@@ -36,7 +34,6 @@ footer h2:before {
   z-index: var(--pochi-z-raised);
 }
 
-.table-of-contents p span,
 #sidebar h2 span,
 #sidebar-left h2 span,
 #sidebar-right h2 span,
