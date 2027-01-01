@@ -25,6 +25,7 @@
     {{ end }}
     {{ block "footer" . }}
     {{ end }}
+    {{ partial "molecules/visit_notice.html" . }}
     {{ partial "core/resources_js.html" . }}
     {{/* A site's own scripts, on every page (see README "Template Contract") */}}
     {{ if templates.Exists "partials/hooks/body-end.html" }}

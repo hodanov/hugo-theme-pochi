@@ -8,5 +8,6 @@
 {{ $lightbox := resources.Get "js/lightbox.js" }}
 {{ $codeCopy := resources.Get "js/code-copy.js" }}
 {{ $ask := resources.Get "js/ask.js" }}
-{{ $bundle := slice $clipboard $main $nav $archives $scrollspy $like $share $lightbox $codeCopy $ask | resources.Concat "js/bundle.js" | resources.Minify | fingerprint }}
+{{ $visit := resources.Get "js/visit-notice.js" }}
+{{ $bundle := slice $clipboard $main $nav $archives $scrollspy $like $share $lightbox $codeCopy $ask $visit | resources.Concat "js/bundle.js" | resources.Minify | fingerprint }}
 <script defer src="{{ $bundle.RelPermalink }}"></script>

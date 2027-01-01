@@ -132,6 +132,15 @@ article h2 {
   min-block-size: 280px;
 }
 
+/* A visit left out of ads (head/visit_exclusion.html) asks for none, so its
+   slot takes no space. The slot keeps its width: AdSense reports an error
+   for a unit with no width, which display: none would give it. */
+:root[data-pochi-visit="excluded"] .ads-wrapper {
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
 .ads-wrapper:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
   display: none;
 }

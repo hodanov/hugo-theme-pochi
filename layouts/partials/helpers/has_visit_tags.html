@@ -1,0 +1,7 @@
+{{/* Whether the site loads tags that count visits or ads: Google Analytics
+  or AdSense. The exclusion (head/visit_exclusion.html) and its message
+  (molecules/visit_notice.html) are left out of a site with neither.
+*/}}
+{{- $analytics := site.Config.Services.GoogleAnalytics.ID -}}
+{{- $ads := or site.Params.GoogleAdsenseID site.Params.GoogleAdsenseCode -}}
+{{- return (or $analytics $ads | not | not) -}}

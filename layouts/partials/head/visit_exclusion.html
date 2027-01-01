@@ -1,0 +1,52 @@
+{{/* Leaves a visit out of Google Analytics and AdSense (README "Visits left
+  out of analytics and ads"): an automated browser, or a device that opened
+  a page with ?analytics=off. Must come before both tags: Google reads each
+  switch before the first gtag() call and the first ad request. PJAX swaps
+  keep the window, so the decision holds until the next full load.
+
+  A site's own analytics tag can read window.__pochiVisit.excluded.
+*/}}
+{{- if partial "helpers/has_visit_tags.html" . -}}
+  <script>
+    (function () {
+      var KEY = "pref-analytics";
+      var asked = null;
+      var stored = null;
+      try {
+        asked = new URLSearchParams(location.search).get("analytics");
+        if (asked === "off") localStorage.setItem(KEY, "off");
+        if (asked === "on") localStorage.removeItem(KEY);
+      } catch (e) {}
+      try {
+        stored = localStorage.getItem(KEY);
+      } catch (e) {}
+
+      var automated =
+        navigator.webdriver === true || /claude/i.test(navigator.userAgent);
+      var excluded = automated || stored === "off" || asked === "off";
+
+      // What visit-notice.js tells the reader, only when the URL asked
+      var notice = "";
+      if (asked === "off") notice = stored === "off" ? "off" : "unsaved";
+      if (asked === "on") notice = automated ? "automated" : "on";
+      window.__pochiVisit = { excluded: excluded, notice: notice };
+
+      // Take the parameter away, so that a shared or bookmarked URL does not
+      // switch another device off
+      if (notice) {
+        try {
+          var url = new URL(location.href);
+          url.searchParams.delete("analytics");
+          history.replaceState(history.state, "", url);
+        } catch (e) {}
+      }
+
+      if (!excluded) return;
+      document.documentElement.setAttribute("data-pochi-visit", "excluded");
+      {{- with site.Config.Services.GoogleAnalytics.ID }}
+        window["ga-disable-" + {{ . }}] = true;
+      {{- end }}
+      (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1;
+    })();
+  </script>
+{{- end -}}

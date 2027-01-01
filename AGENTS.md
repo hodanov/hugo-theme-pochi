@@ -130,6 +130,10 @@ A site's knowledge graph (`data/graph/computed.json`, shape in README "Graph"): 
 
 The map has two looks (`params.graph.look`, `helpers/graph_look.html`): `graph.js` draws the plain one, `cyber`, which every look falls back to with forced colors; `cosmos` is `graph-cosmos.js` (put before `graph.js` in the same bundle; it registers itself in `window.__pochiGraphLooks` and draws through the `map` object `graph.js` hands it) and `graph-cosmos.css` (after `graph.css`). `_default/graph.html` bundles only the chosen one. What readers can do belongs in `graph.js`, for both looks; only how it looks goes into a look's files. `cosmos` keeps the lines and the names on canvases of their own and redraws them only when the view or the selection changes (`invalidate()`), while the points sparkle frame by frame (`wake()`). Its stones run up to white, so their rims (`--pochi-graph-rim-*`) carry the contrast; the lattice's lit panes stay away from the words (`WORDS`). `/page/graph/` of `example_site` has `cosmos`, `/page/graph-cyber/` has `cyber`.
 
+### Visits left out of analytics and ads
+
+`head/visit_exclusion.html` (README "Visits left out of analytics and ads") decides once per full load, before the Google Analytics and AdSense tags, and leaves the result in `window.__pochiVisit` and `<html data-pochi-visit="excluded">`. Keep it above both tags. Whatever asks for an ad or counts a visit from a script (as `initAdSense()` in `navigation.js`) checks `window.__pochiVisit.excluded` first. It is all left out of a site with neither tag, as `example_site` is: `f-29-visit-exclusion.spec.js` runs against a second server that `playwright.config.js` starts with made-up IDs, and stubs Google. Playwright's browser is an automated one, so a test of an ordinary visitor has to hide `navigator.webdriver`.
+
 ### Markdown image size hints
 
 Markdown images resolve through `layouts/_default/_markup/render-image.html` and
