@@ -15,6 +15,9 @@
     if (url.origin !== location.origin) return false;
     if (url.protocol !== "http:" && url.protocol !== "https:") return false;
     if (url.href === location.href) return false;
+    // ?analytics=off / on is read by a script in the head, which a swap does
+    // not run (head/visit_exclusion.html)
+    if (url.searchParams.has("analytics")) return false;
     if (url.hash && url.pathname === location.pathname) return false; // in-page anchor
     const rel = (a.getAttribute("rel") || "").toLowerCase();
     if (rel.includes("external") || rel.includes("nofollow")) return false;
@@ -404,6 +407,8 @@
     //   AdSense), inject it using data-ad-client from the first ad unit.
     try {
       (function initAdSense() {
+        // A visit left out of ads asks for none (head/visit_exclusion.html)
+        if (window.__pochiVisit && window.__pochiVisit.excluded) return;
         const adUnits = document.querySelectorAll(
           "ins.adsbygoogle:not([data-adsbygoogle-status])",
         );

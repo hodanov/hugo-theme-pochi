@@ -481,3 +481,16 @@ other = "Posts: {count} · {years}"
 
 [graph_years]
 other = "{from}–{to}"
+
+# After a page is opened with ?analytics=off or ?analytics=on
+[visit_notice_off]
+other = "This device is no longer counted in analytics and shows no ads."
+
+[visit_notice_on]
+other = "This device is counted in analytics again."
+
+[visit_notice_automated]
+other = "The setting is cleared, but this browser is automated, so it is still not counted in analytics."
+
+[visit_notice_unsaved]
+other = "This page is not counted, but the browser did not let the setting be saved, so the next page will be."

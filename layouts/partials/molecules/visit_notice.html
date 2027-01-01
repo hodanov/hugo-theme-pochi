@@ -1,0 +1,15 @@
+{{/* Says that ?analytics=off or ?analytics=on worked (visit-notice.js fills
+  it in and shows it; the decision is made in head/visit_exclusion.html)
+*/}}
+{{- if partial "helpers/has_visit_tags.html" . -}}
+  <div class="visit-notice" data-pochi-visit-notice hidden>
+    <p
+      role="status"
+      data-off="{{ T "visit_notice_off" }}"
+      data-on="{{ T "visit_notice_on" }}"
+      data-automated="{{ T "visit_notice_automated" }}"
+      data-unsaved="{{ T "visit_notice_unsaved" }}"
+    ></p>
+    <button type="button" class="btn-action">{{ T "close" }}</button>
+  </div>
+{{- end -}}

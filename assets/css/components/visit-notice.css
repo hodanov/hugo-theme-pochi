@@ -1,0 +1,29 @@
+/* The message after ?analytics=off / on (molecules/visit_notice.html): a card
+   at the bottom of the screen, over the mobile action bar, until closed */
+.visit-notice {
+  position: fixed;
+  z-index: var(--pochi-z-chrome);
+  inset-inline: var(--pochi-gutter);
+  inset-block-end: 1rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  padding: 1rem;
+  color: var(--pochi-text);
+  background-color: var(--pochi-card);
+  border: 1px solid var(--pochi-border-control);
+  border-radius: var(--pochi-radius-md);
+  box-shadow: var(--pochi-shadow-elev-3);
+}
+
+.visit-notice[hidden] {
+  display: none;
+}
+
+.visit-notice p {
+  margin: 0;
+  line-height: var(--pochi-leading-ui);
+}

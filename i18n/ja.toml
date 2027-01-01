@@ -479,3 +479,16 @@ other = "{count}本・{years}年"
 
 [graph_years]
 other = "{from}〜{to}"
+
+# ?analytics=off か ?analytics=on を付けてページを開いたとき
+[visit_notice_off]
+other = "この端末のアクセスを、集計の対象から外しました。広告も表示しません。"
+
+[visit_notice_on]
+other = "この端末のアクセスを、集計の対象に戻しました。"
+
+[visit_notice_automated]
+other = "設定は消しましたが、自動操作のブラウザのため、集計の対象から外れたままです。"
+
+[visit_notice_unsaved]
+other = "このページは集計の対象から外れていますが、ブラウザに設定を保存できなかったため、次のページからは集計されます。"

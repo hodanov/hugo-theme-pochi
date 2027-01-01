@@ -405,6 +405,27 @@ The page asks `GET <endpoint>?q=<question>&lang=<language>&limit=10` and expects
 
 A result is shown as the card of the page in `index.json` with the same path; one that `index.json` does not hold (a post newer than the page) is shown from `title`, `summary` and `publishDate`.
 
+### Visits left out of analytics and ads
+
+With Google Analytics (`services.googleAnalytics.id`) or AdSense (`params.googleAdsenseID`, `params.googleAdsenseCode`) set up, some visits are left out of both, so that checking the site does not count as reading it:
+
+- an automated browser: `navigator.webdriver` is true, or the user agent contains `Claude`;
+- a device that opened any page with `?analytics=off`. The choice is kept in that browser (`localStorage`, key `pref-analytics`) until a page is opened with `?analytics=on`. A message at the bottom of the page says what happened, and the parameter is taken out of the address bar, so a shared URL does not switch other devices.
+
+A script in the head (`head/visit_exclusion.html`) decides before either tag runs and uses Google's own switches: [`window['ga-disable-<ID>']`](https://developers.google.com/tag-platform/security/guides/privacy) and AdSense's [`pauseAdRequests`](https://support.google.com/adsense/answer/7670312). The ad code itself is the same for every visitor. Google's two library files still load on a visit left out, but nothing is sent to Analytics and no ad is asked for, and the ad slot takes no space.
+
+To leave the same visits out of another tag, add it from a script in `layouts/partials/hooks/body-end.html` that reads `window.__pochiVisit`:
+
+```html
+<script>
+  if (!(window.__pochiVisit && window.__pochiVisit.excluded)) {
+    /* add the tag */
+  }
+</script>
+```
+
+`window.__pochiVisit` is there only on a site that has one of the two tags set up (`helpers/has_visit_tags.html`).
+
 ### Comments (Giscus)
 
 The Giscus iframe loads lazily (`data-loading="lazy"`), when the comments come near the screen, and the theme keeps the height of an empty comment form before it arrives. To load it with the page instead, set:
