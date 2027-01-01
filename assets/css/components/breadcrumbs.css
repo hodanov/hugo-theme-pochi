@@ -15,3 +15,13 @@
 #breadcrumbs li a {
   color: var(--pochi-text-muted);
 }
+
+/* On a phone the row above an article is as tall as its text needs. Lists
+   keep the space above their heading. */
+@media (width < 768px) {
+  .single-page #breadcrumbs,
+  .l-container:has(+ .single-page) #breadcrumbs {
+    padding-block: 0.75rem;
+    min-height: 0;
+  }
+}

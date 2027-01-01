@@ -5,13 +5,13 @@ const { test, expect } = require("./fixtures");
 
 // Same string as layouts/partials/atoms/content_sizes.html
 const CONTENT_SIZES =
-  "(min-width: 1200px) 672px, (min-width: 768px) calc((100vw - 384px) * 2 / 3 + 128px), calc(100vw - 32px)";
+  "(min-width: 1200px) 672px, (min-width: 768px) calc((100vw - 384px) * 2 / 3 + 128px), 100vw";
 
 // The width CONTENT_SIZES gives for a viewport width
 const contentWidth = (vw) => {
   if (vw >= 1200) return 672;
   if (vw >= 768) return ((vw - 384) * 2) / 3 + 128;
-  return vw - 32;
+  return vw;
 };
 
 test.describe("F-23 CWV layout", () => {
