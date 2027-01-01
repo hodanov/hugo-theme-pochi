@@ -7,10 +7,10 @@
   - 768px to 1199px: (100vw - 2 * 1rem container padding - 11 * 2rem gaps)
   * 8/12 + 7 * 2rem gaps - 2 * 3rem card padding
   = (100vw - 384px) * 2/3 + 128px.
-  - Narrower: one column, 0.75rem of gutter and of card padding on each
-  side, so 100vw - 48px.
+  - Narrower: one column to the screen's edges, with 1rem of padding on each
+  side, so 100vw - 32px.
 
   Change it together with those values. tests/e2e/f-23-cwv-layout.spec.js
   checks it against the rendered column.
 */}}
-{{- return "(min-width: 1200px) 672px, (min-width: 768px) calc((100vw - 384px) * 2 / 3 + 128px), calc(100vw - 48px)" -}}
+{{- return "(min-width: 1200px) 672px, (min-width: 768px) calc((100vw - 384px) * 2 / 3 + 128px), calc(100vw - 32px)" -}}

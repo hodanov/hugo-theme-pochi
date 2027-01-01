@@ -14,6 +14,13 @@
   list-style: none;
 }
 
+/* The article above and the comments below are bands there (article.css) */
+@media (width < 768px) {
+  .post-nav {
+    margin-block: 1.5rem;
+  }
+}
+
 @container (width >= 30rem) {
   .post-nav ul {
     grid-template-columns: 1fr 1fr;
