@@ -74,18 +74,28 @@ article h1 {
   margin: 1.2em 0 0.6em;
 }
 
+/* Two to three times as much space above a heading as below it, and more
+   above than between two paragraphs (1.8em), so it reads as the start of
+   what follows. The space shrinks with the level. */
 article h2 {
   font-size: var(--pochi-step-3);
   line-height: var(--pochi-leading-heading);
   font-weight: 600;
-  margin: 1.2em 0 0.6em;
+  margin: 2.25em 0 0.7em;
 }
 
 article h3 {
   font-size: var(--pochi-step-2);
   line-height: var(--pochi-leading-heading);
   font-weight: 600;
-  margin: 1.1em 0 0.5em;
+  margin: 2em 0 0.6em;
+}
+
+article :is(h4, h5, h6) {
+  font-size: var(--pochi-step-1);
+  line-height: var(--pochi-leading-heading);
+  font-weight: 600;
+  margin: 1.9em 0 0.5em;
 }
 
 a {
