@@ -15,6 +15,17 @@ article ul {
   padding-left: 2rem;
 }
 
+/* On a phone the markers stay, with less of the line's width before them */
+@media (width < 768px) {
+  .post-body ul {
+    padding-left: 1.5rem;
+  }
+
+  .post-body ol {
+    padding-left: 1.75rem;
+  }
+}
+
 article ul ul,
 article ol ol,
 article blockquote ol,

@@ -91,6 +91,19 @@ article .featured-image-wrapper {
   margin: 0 0 3rem;
 }
 
+/* A phone shows little at once: less space before the text begins, and the
+   featured image runs to the screen's edges like the images in the text
+   (media.css) */
+@media (width < 768px) {
+  article .post-info {
+    margin-bottom: 1.5rem;
+  }
+
+  article .featured-image-wrapper {
+    margin: 0 calc(var(--pochi-card-padding) * -1) 1.5rem;
+  }
+}
+
 /* Headings: the space above them splits the text (size and spacing:
    typography.css), so no line runs under them. Only an h2 carries the
    accent, as a bar on its left. */

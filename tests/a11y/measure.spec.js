@@ -104,6 +104,49 @@ test("heading links stay on the screen on mobile @360", async ({ page }) => {
   expect(cut).toEqual([]);
 });
 
+// On mobile, images in the text and tables use the article's padding too; a
+// table still starts in line with the text, and a small image is centered
+test("images and tables reach the screen's edges @375", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  const edges = (locator) =>
+    locator.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return [box.left, document.documentElement.clientWidth - box.right];
+    });
+
+  await page.goto("/posts/p-03-with-toc/");
+  await settle(page);
+  expect(await edges(page.locator("article .featured-image-wrapper"))).toEqual([
+    0, 0,
+  ]);
+
+  await page.goto("/posts/p-19-image-size/");
+  await settle(page);
+  const images = page.locator(".post-body > p > picture img");
+  expect(await edges(images.nth(0))).toEqual([0, 0]);
+  const [left, right] = await edges(images.nth(1));
+  expect(left).toBeCloseTo(37.5, 0);
+  expect(right).toBeCloseTo(37.5, 0);
+
+  // An SVG is a plain <img>: wide, then narrower than the screen
+  await page.goto("/posts/p-14-lightbox/");
+  await settle(page);
+  const diagram = page.locator(".post-body > p > img");
+  await diagram.evaluate((img) => (img.style.width = "800px"));
+  for (const gap of await edges(diagram)) expect(gap).toBeCloseTo(0, 0);
+  await diagram.evaluate((img) => (img.style.width = "200px"));
+  for (const gap of await edges(diagram)) expect(gap).toBeCloseTo(87.5, 0);
+
+  await page.goto("/ja/page/styleguide/");
+  await settle(page);
+  const region = page.locator(".table-scroll").first();
+  expect(await edges(region)).toEqual([0, 0]);
+  const table = await region
+    .locator("table")
+    .evaluate((t) => t.getBoundingClientRect().left);
+  expect(table).toBeCloseTo(16, 0);
+});
+
 // On mobile the content column fills the page, however short the page is
 // (L-10: it used to shrink to its content and sit in the middle).
 for (const path of [

@@ -23,6 +23,19 @@ table {
   min-inline-size: 6em;
 }
 
+/* On a phone the region runs to the screen's edges, so a wide table shows
+   more columns and is cut at the edge, where it reads as "scroll me"; at
+   rest the table still starts in line with the text. The focus ring moves
+   inside, or the edges would hide its sides. */
+@media (width < 768px) {
+  .post-body > .table-scroll {
+    max-inline-size: none;
+    margin-inline: calc(var(--pochi-card-padding) * -1);
+    padding-inline: var(--pochi-card-padding);
+    outline-offset: var(--pochi-focus-ring-offset-inset);
+  }
+}
+
 thead,
 tbody,
 tfoot,
@@ -44,6 +57,13 @@ blockquote {
   background-color: var(--pochi-blockquote-bg);
   padding: 2rem;
   margin: 3rem 0;
+}
+
+@media (width < 768px) {
+  blockquote {
+    padding: 1.25rem 1rem;
+    margin-block: 2rem;
+  }
 }
 
 blockquote cite {
