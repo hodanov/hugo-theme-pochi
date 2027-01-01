@@ -5,7 +5,7 @@
     {{ partial "molecules/post_meta_date.html" . }}
     {{ partial "molecules/post_meta_featured_image.html" . }}
     {{ partial "molecules/toc.html" (dict "Page" . "inSidebar" false) }}
-    <div>
+    <div class="post-body">
       {{ partial "atoms/content.html" . }}
     </div>
   </article>
