@@ -344,12 +344,13 @@
 /* Breakpoints: 768px and 1200px (mobile / tablet / desktop), written as
    `width < 768px` / `width >= 768px`. Custom properties cannot be used in
    media queries, so the numbers are repeated in each file. */
-/* On mobile the text keeps 20 full-width characters a line at 16px
-   (tests/a11y/measure.spec.js): 0.75rem of gutter and of card padding a
-   side. */
+/* On mobile the article runs to the screen's edges (components/article.css),
+   so its padding is the only margin beside the text: 1rem, about one
+   character, which keeps 20 full-width characters a line at 360px
+   (tests/a11y/measure.spec.js). Cards in lists keep the gutter outside. */
 @media (width < 768px) {
   :root {
-    --pochi-card-padding: 0.75rem;
+    --pochi-card-padding: 1rem;
     --pochi-gutter: 0.75rem;
   }
 }

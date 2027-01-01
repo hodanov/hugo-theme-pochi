@@ -51,6 +51,23 @@
   box-shadow: none;
 }
 
+/* On a phone the list stays a card with the gutter outside, so its entries
+   keep the gutter's width as their padding, and a code block in one still
+   ends at the card's edge (code.css). A thread on a short's own page is what
+   the page is about, like a post: a full-width band (article.css). */
+@media (width < 768px) {
+  .short-list:not(.short-thread-view) {
+    --pochi-card-padding: var(--pochi-gutter);
+  }
+
+  .short-thread-view {
+    margin-inline: calc(var(--pochi-gutter) * -1);
+    margin-bottom: 1.5rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
 /* A thread's follow-ups (inside the <details> below): a rule on the left
    instead of the card padding */
 .short-thread-list {

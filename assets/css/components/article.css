@@ -10,6 +10,30 @@ article,
   box-shadow: var(--pochi-shadow-card);
 }
 
+/* On a phone nothing sits beside the article, so the card has nothing to set
+   it apart from: its edges and the gutter outside it only took width from the
+   text. The article and the sections after it become full-width bands, with
+   the page's color between them. */
+@media (width < 768px) {
+  article,
+  .comments,
+  .mymenu-related-list {
+    margin-inline: calc(var(--pochi-gutter) * -1);
+    margin-bottom: 0.75rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  article {
+    padding-bottom: 2.5rem;
+  }
+
+  .comments,
+  .mymenu-related-list {
+    padding-block: 1.5rem;
+  }
+}
+
 .mymenu-related-list h2,
 .comments h2 {
   font-size: var(--pochi-step-2);
@@ -155,6 +179,17 @@ article h6 {
   .heading-anchor-wrapper--h6
 ) {
   --pochi-heading-anchor-size: var(--pochi-step-1);
+}
+
+/* On a phone the space on the left is only the article's padding: keep the
+   "#" and its focus ring inside it */
+@media (width < 768px) {
+  .heading-anchor {
+    inline-size: var(--pochi-card-padding);
+    padding-inline: 0;
+    text-align: center;
+    outline-offset: var(--pochi-focus-ring-offset-inset);
+  }
 }
 
 .heading-anchor:focus-visible {

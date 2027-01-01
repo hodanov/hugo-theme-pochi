@@ -6,6 +6,7 @@ const { settle } = require("../vrt/helpers");
 // characters fit on a line, measured on the first paragraph of the
 // styleguide's text section.
 const MEASURE = [
+  { width: 360, min: 20 },
   { width: 375, min: 20 },
   { width: 1280, min: 36, max: 42 },
 ];
@@ -62,6 +63,46 @@ for (const path of PAGES) {
     });
   }
 }
+
+// On mobile the article runs to the screen's edges, and its padding is the
+// only margin beside the text
+for (const path of ["/posts/p-03-with-toc/", "/page/about/"]) {
+  test(`article fills the screen on mobile: ${path} @360`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(path);
+    await settle(page);
+    const { left, right, padding } = await page
+      .locator("article")
+      .evaluate((article) => {
+        const box = article.getBoundingClientRect();
+        const cs = getComputedStyle(article);
+        return {
+          left: box.left,
+          right: document.documentElement.clientWidth - box.right,
+          padding: [cs.paddingLeft, cs.paddingRight],
+        };
+      });
+    expect(left).toBeCloseTo(0, 0);
+    expect(right).toBeCloseTo(0, 0);
+    expect(padding).toEqual(["16px", "16px"]);
+  });
+}
+
+// The "#" of a heading link, shown on focus, sits in that padding
+test("heading links stay on the screen on mobile @360", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/ja/page/styleguide/");
+  await settle(page);
+  const cut = await page.locator(".heading-anchor").evaluateAll((links) =>
+    links
+      .filter((a) => {
+        const mark = a.querySelector("span").getBoundingClientRect();
+        return Math.min(a.getBoundingClientRect().left, mark.left) < 0;
+      })
+      .map((a) => a.getAttribute("href")),
+  );
+  expect(cut).toEqual([]);
+});
 
 // On mobile the content column fills the page, however short the page is
 // (L-10: it used to shrink to its content and sit in the middle).
